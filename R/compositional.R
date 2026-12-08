@@ -1,0 +1,219 @@
+# Rigorous Compositional Zero-Replacement and Transformations
+#
+# Implementation of the Martin-Fernandez et al. (2003) Bayesian Multiplicative
+# Replacement algorithm for compositions containing zeros.
+# Preserves the exact log-ratio sub-compositional geometry among non-zero parts.
+
+#' Bayesian Multiplicative Zero Replacement
+#'
+#' Replaces zeros in a compositional vector or matrix while preserving all pairwise
+#' log-ratios between non-zero components:
+#' r_j = delta_j  for x_j == 0
+#' r_j = x_j * (1 - sum_\{k in Z\} delta_k)  for x_j > 0
+#' followed by simplex closure.
+#'
+#' @param x Compositional vector or matrix containing non-negative values.
+#' @param delta Positive replacement value on the closed (proportion) scale
+#'   (default half the smallest closed positive part).
+#' @return Composition with zeros replaced, strictly preserving log-ratios.
+#' @examples
+#' multiplicative_zero_replacement(c(0, 0.4, 0.6))
+#' @export
+multiplicative_zero_replacement <- function(x, delta = NULL) {
+  replace_vec <- function(v) {
+    v <- as.numeric(v)
+    d <- length(v)
+    is_zero <- (v <= 0 | is.na(v))
+    n_zeros <- sum(is_zero)
+    if (n_zeros == 0) return(v / sum(v))
+    if (n_zeros == d) stop("Composition contains only zeros; cannot impute")
+
+    # The replacement is defined on the closed composition (Martin-Fernandez et al.
+    # 2003): close the positive parts first, so counts and unclosed inputs work.
+    v_pos <- v[!is_zero] / sum(v[!is_zero])
+    min_pos <- min(v_pos)
+    d_val <- if (is.null(delta)) 0.5 * min_pos else delta
+    if (d_val * n_zeros >= 1) {
+      d_val <- 0.1 * min_pos / n_zeros
+    }
+
+    out <- numeric(d)
+    out[is_zero] <- d_val
+    out[!is_zero] <- v_pos * (1 - d_val * n_zeros)
+    return(out / sum(out))
+  }
+
+  if (is.vector(x)) {
+    return(replace_vec(x))
+  }
+
+  if (is.matrix(x) || is.data.frame(x)) {
+    m <- as.matrix(x)
+    for (i in seq_len(nrow(m))) {
+      m[i, ] <- replace_vec(m[i, ])
+    }
+    return(m)
+  }
+
+  stop("Input must be a numeric vector, matrix, or data.frame")
+}
+
+#' Closure Operation
+#'
+#' Rescales a positive vector or rows of a matrix to sum to 1.
+#'
+#' @param x Numeric vector or matrix with non-negative entries.
+#' @return Closed composition summing to 1.
+#' @export
+simplex_closure <- function(x) {
+  if (is.vector(x)) {
+    s <- sum(x)
+    if (s <= 0) stop("Sum of vector must be strictly positive")
+    return(x / s)
+  }
+  if (is.matrix(x) || is.data.frame(x)) {
+    m <- as.matrix(x)
+    rs <- rowSums(m)
+    if (any(rs <= 0)) stop("All row sums must be strictly positive")
+    return(m / rs)
+  }
+  stop("Input must be a numeric vector, matrix, or data.frame")
+}
+
+#' Aitchison Perturbation (Simplex Addition)
+#'
+#' Computes x \%oplus\% y = C(x1*y1, ..., xD*yD)
+#'
+#' @param x First composition on S^D.
+#' @param y Second composition on S^D.
+#' @return Perturbed composition on S^D.
+#' @export
+aitchison_perturbation <- function(x, y) {
+  if (length(x) != length(y)) stop("Compositions must have the same dimension")
+  simplex_closure(x * y)
+}
+
+#' Aitchison Powering (Simplex Scalar Multiplication)
+#'
+#' Computes alpha \%odot\% x = C(x1^alpha, ..., xD^alpha)
+#'
+#' @param alpha Scalar real number.
+#' @param x Composition on S^D.
+#' @return Powered composition on S^D.
+#' @export
+aitchison_powering <- function(alpha, x) {
+  simplex_closure(x^alpha)
+}
+
+#' Centered Log-Ratio (CLR) Transformation
+#'
+#' Maps S^D to the hyperplane \{ z in R^D : sum(z) == 0 \}
+#' clr(x)_i = ln(x_i / g(x)), where g(x) is the geometric mean.
+#'
+#' @param x Vector or matrix of compositions.
+#' @param zero_handling Character string: "multiplicative" (Martín-Fernández 2003) or "none".
+#' @param delta Detection threshold for zero replacement.
+#' @return Vector or matrix in CLR coordinates.
+#' @export
+clr_transform <- function(x, zero_handling = c("multiplicative", "none"), delta = NULL) {
+  zero_handling <- match.arg(zero_handling)
+  if (zero_handling == "multiplicative") {
+    x <- multiplicative_zero_replacement(x, delta = delta)
+  } else {
+    x <- simplex_closure(x)
+  }
+
+  if (is.vector(x)) {
+    geom_mean <- exp(mean(log(x)))
+    return(log(x / geom_mean))
+  }
+  if (is.matrix(x) || is.data.frame(x)) {
+    m <- as.matrix(x)
+    log_m <- log(m)
+    geom_means <- rowMeans(log_m)
+    return(log_m - geom_means)
+  }
+  stop("Input must be vector, matrix, or data.frame")
+}
+
+#' Inverse Centered Log-Ratio (Inverse CLR / Softmax)
+#'
+#' Maps CLR coordinates back onto the simplex S^D.
+#'
+#' @param z Vector or matrix with sum of elements equal to 0.
+#' @return Composition on the simplex.
+#' @export
+clr_inverse <- function(z) {
+  if (is.vector(z)) {
+    return(simplex_closure(exp(z)))
+  }
+  if (is.matrix(z) || is.data.frame(z)) {
+    return(simplex_closure(exp(as.matrix(z))))
+  }
+  stop("Input must be vector, matrix, or data.frame")
+}
+
+#' Aitchison Fréchet Center (Geometric Mean Barycenter)
+#'
+#' Computes the true compositional mean of a sample of observations on S^D:
+#' x_bar_A = C( exp( mean(log(x_1)) ), ..., exp( mean(log(x_D)) ) )
+#'
+#' @param data Matrix or data.frame with D columns where each row is an observation.
+#' @param zero_handling Character string for zero strategy ("multiplicative" or "none").
+#' @return Compositional mean vector of length D.
+#' @export
+aitchison_center <- function(data, zero_handling = c("multiplicative", "none")) {
+  zero_handling <- match.arg(zero_handling)
+  m <- as.matrix(data)
+  if (zero_handling == "multiplicative") {
+    m <- multiplicative_zero_replacement(m)
+  } else {
+    m <- simplex_closure(m)
+  }
+  log_m <- log(m)
+  means <- colMeans(log_m)
+  return(simplex_closure(exp(means)))
+}
+
+#' Aitchison Distance
+#'
+#' Computes the Euclidean distance in CLR space between two compositions:
+#' d_A(x, y) = || clr(x) - clr(y) ||_2
+#'
+#' @param x Composition vector on S^D.
+#' @param y Composition vector on S^D.
+#' @return Non-negative scalar distance.
+#' @export
+aitchison_distance <- function(x, y) {
+  cx <- clr_transform(x)
+  cy <- clr_transform(y)
+  sqrt(sum((cx - cy)^2))
+}
+
+#' Compositional Variation Matrix
+#'
+#' Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)).
+#' In compositional data, this replaces the flawed standard covariance matrix.
+#'
+#' @param data Matrix or data.frame of compositional observations.
+#' @return D x D symmetric matrix of pairwise log-ratio variances.
+#' @export
+compositional_variation_matrix <- function(data) {
+  m <- multiplicative_zero_replacement(data)
+  d <- ncol(m)
+  tau <- matrix(0, nrow = d, ncol = d)
+  col_names <- colnames(data)
+  if (is.null(col_names)) col_names <- paste0("V", seq_len(d))
+  rownames(tau) <- col_names
+  colnames(tau) <- col_names
+
+  for (i in seq_len(d)) {
+    for (j in seq_len(d)) {
+      if (i != j) {
+        log_ratio <- log(m[, i] / m[, j])
+        tau[i, j] <- stats::var(log_ratio)
+      }
+    }
+  }
+  return(tau)
+}

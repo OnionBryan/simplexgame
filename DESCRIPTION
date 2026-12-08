@@ -1,0 +1,35 @@
+Package: simplexgame
+Title: Simplex Dynamics, Compositional Geometry, and Game Theoretic Solutions
+Version: 0.1.0
+Authors@R: person("Bryan", "Gibson", email = "bgibson12@student.gsu.edu", role = c("aut", "cre"))
+Description: Tools for evolutionary, cooperative and differential games on the
+    probability simplex. Provides replicator and replicator-mutator dynamics with
+    fixed-step Runge-Kutta and adaptive Cash-Karp integration (Taylor and Jonker
+    (1978) <doi:10.1016/0025-5564(78)90077-9>; Hofbauer and Sigmund (1998)
+    <doi:10.1017/CBO9781139173179>), tangent-space stability and evolutionarily
+    stable strategy checks, Aitchison compositional geometry with isometric and
+    centred log-ratio transforms (Aitchison (1982)
+    <doi:10.1111/j.2517-6161.1982.tb01195.x>), exact cooperative solutions
+    including the Shapley value (Shapley (1953) <doi:10.1515/9781400881970-018>),
+    Owen and Banzhaf values, the least core and the nucleolus (Schmeidler (1969)
+    <doi:10.1137/0117107>), zero-sum and bimatrix game solvers, differential games
+    on Friedman delta-grids, linear and quadratic programming, community detection,
+    and 'ggplot2' phase portraits on the simplex.
+License: MIT + file LICENSE
+URL: https://github.com/OnionBryan/simplexgame
+BugReports: https://github.com/OnionBryan/simplexgame/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    ggplot2,
+    rlang,
+    stats,
+    utils,
+    Rcpp
+Suggests:
+    Matrix
+LinkingTo:
+    Rcpp
+SystemRequirements: C++17
+Config/roxygen2/version: 8.1.0

@@ -1,0 +1,11 @@
+^.*\.Rcheck$
+^.*\.Rproj$
+^\.Rproj\.user$
+^tests/demo_.*\.pdf$
+^tools$
+^\.gitignore$
+^\.github$
+^cran-comments\.md$
+^LICENSE\.md$
+^.*\.tar\.gz$
+^\.DS_Store$

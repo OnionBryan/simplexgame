@@ -1,0 +1,141 @@
+#' Spectrum of the simplex, and the Langlands shadow on its dual group
+#'
+#' The 1-skeleton of the (n-1)-simplex is the complete graph K_n. Its
+#' combinatorial Laplacian is L = n I - J. The kernel is the constants.
+#' The eigenvalue n has multiplicity n-1, and its eigenspace is the tangent
+#' space of the simplex, the image of the Helmert frame. Replicator motion
+#' and fibrewise velocities live in that eigenspace.
+#'
+#' The Langlands dual of GL_2 has compact form SU(2). Sato-Tate measure is
+#' the pushforward of Haar measure under the trace, a probability measure on
+#' [-2, 2] whose even moments are Catalan numbers. An elliptic curve supplies
+#' a Hecke eigenvalue a_p, and the Newton slopes of its Dieudonne isocrystal
+#' are the point of \eqn{\mathrm{Bun}_{\mathrm{GL}_2}} that paper5 records: (0, 1) when ordinary and
+#' (1/2, 1/2) when supersingular. The Bruhat-Tits tree is the building those
+#' local parameters act on.
+
+#' Combinatorial Laplacian of the simplex 1-skeleton
+#'
+#' @param n Number of vertices, at least 2.
+#' @return The n by n integer matrix L = n I - J.
+#' @export
+simplex_laplacian <- function(n) {
+  c_sg_simplex_laplacian(as.integer(n))
+}
+
+#' Spectral decomposition of the simplex Laplacian
+#'
+#' @param n Number of vertices.
+#' @return A list with the Laplacian, the zero eigenvalue on the constants,
+#'   and the eigenvalue n on each Helmert column.
+#' @export
+simplex_spectrum <- function(n) {
+  c_sg_simplex_spectrum(as.integer(n))
+}
+
+#' Moments of Sato-Tate measure on [-2, 2]
+#'
+#' The k-th moment is 0 when k is odd, and the Catalan number \eqn{C_{k/2}} when
+#' k is even. C_0 = 1 is the total mass.
+#'
+#' @param k Moment order, a nonnegative integer.
+#' @return An integer.
+#' @export
+sato_tate_moment <- function(k) {
+  c_sg_sato_tate_moment(as.integer(k))
+}
+
+#' Newton slopes of an elliptic curve over a prime field
+#'
+#' Ordinary curves give slopes (0, 1). Supersingular curves, those with
+#' p dividing a_p, give the basic isocrystal of slope 1/2.
+#'
+#' @param ap Frobenius trace.
+#' @param p The prime.
+#' @return A length-2 numeric vector of slopes.
+#' @export
+newton_slopes <- function(ap, p) {
+  c_sg_newton_slopes(as.integer(ap), as.integer(p))
+}
+
+#' Hodge split of a function on the vertices
+#'
+#' The Laplacian is self-adjoint, so vertex functions split orthogonally as
+#' the kernel plus the image. The kernel is the harmonic functions, which
+#' are the cohomology H^0. The image is the sum-zero complement, the tangent
+#' space, which is the image of the coboundary adjoint.
+#'
+#' @param x A numeric vector, one value per vertex.
+#' @return A list with `harmonic`, `coexact`, and the original `value`.
+#' @export
+hodge_split <- function(x) {
+  c_sg_hodge_split(as.numeric(x))
+}
+
+#' Betti numbers of the simplex 1-skeleton
+#'
+#' K_n is connected, so b_0 = 1. The cycle space is the dual of the cut
+#' space: b_1 = |E| - |V| + 1 = (n-1)(n-2)/2, and the cut space has
+#' dimension n-1. These two subspaces split the edge space.
+#'
+#' @param n Number of vertices.
+#' @return A list of Betti numbers and the dimensions of the split.
+#' @export
+simplex_betti <- function(n) {
+  c_sg_simplex_betti(as.integer(n))
+}
+
+#' Poles of the Laplacian resolvent
+#'
+#' \eqn{(L - z I)^{-1}} has a simple pole at each eigenvalue. The residue at 0 is
+#' minus the projection onto the cohomology. The residue at n is minus the
+#' projection onto the tangent space.
+#'
+#' @param n Number of vertices.
+#' @return The two poles and the ranks of their residues.
+#' @export
+laplacian_poles <- function(n) {
+  c_sg_laplacian_poles(as.integer(n))
+}
+
+#' Reciprocal Ihara zeta of the complete graph, from the Laplacian spectrum
+#'
+#' Bass's formula writes \eqn{Z(u)^{-1}} from the adjacency eigenvalues. Those are
+#' \eqn{d - \mu} where \eqn{\mu} runs over the Laplacian spectrum and \eqn{d = n - 1} is the degree.
+#' The factor (1 - u)^2 coming from the kernel is the pole of Z at u = 1,
+#' the cohomology pole. Marcolli identifies this determinant with an L-factor
+#' of the dual graph.
+#'
+#' @param n Number of vertices, at least 3 so the graph has a cycle.
+#' @return Integer coefficients of \eqn{Z(u)^{-1}}, low degree first.
+#' @examples
+#' ihara_from_spectrum(4)
+#' @export
+ihara_from_spectrum <- function(n) {
+  c_sg_ihara_from_spectrum(as.integer(n))
+}
+
+#' Whether the Newton polygon of an elliptic curve splits into two slopes
+#'
+#' An ordinary curve splits as the sum of isocrystals of slopes 0 and 1.
+#' A supersingular curve is basic, one slope, and does not split.
+#'
+#' @param ap,p Frobenius trace and the prime.
+#' @return TRUE when the isocrystal splits.
+#' @export
+isocrystal_splits <- function(ap, p) {
+  c_sg_isocrystal_splits(as.integer(ap), as.integer(p))
+}
+
+#' Point count of y^2 = x^3 + a x + b over F_p
+#'
+#' Includes the point at infinity. This is the independent count the Hecke
+#' trace a_p = p + 1 - #E(F_p) is checked against.
+#'
+#' @param a,b Weierstrass coefficients.
+#' @param p An odd prime.
+#' @return The number of projective points.
+#' @export
+ec_point_count <- function(a, b, p) {
+  c_sg_ec_point_count(as.integer(a), as.integer(b), as.integer(p))
+}

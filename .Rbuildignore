@@ -9,3 +9,4 @@
 ^LICENSE\.md$
 ^.*\.tar\.gz$
 ^\.DS_Store$
+^llms\.txt$

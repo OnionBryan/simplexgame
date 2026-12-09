@@ -1,0 +1,114 @@
+---
+title: "Introduction to simplexgame"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to simplexgame}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+`simplexgame` provides compiled C++17 solvers and R interfaces for evolutionary, cooperative, and
+differential games on the probability simplex, Aitchison compositional geometry, exact optimization,
+community detection, and discrete exterior calculus.
+
+```{r setup}
+library(simplexgame)
+```
+
+## 1. Evolutionary Dynamics, Stability, and ESS
+
+Given a symmetric payoff matrix $A$, `replicator_trajectory()` and `adaptive_replicator_trajectory()`
+integrate $\dot{x}_i = x_i ((Ax)_i - x^T A x)$ on $\Delta^{n-1}$. `check_ess()` tests both the Nash
+equilibrium condition and Maynard Smith's invasion-stability condition on the best-response face
+using deterministic tangent-space eigenvalue checks and Halton perturbations (leaving R's `.Random.seed`
+untouched).
+
+```{r evolutionary}
+# Hawk-Dove game (V = 2, C = 4): mixed ESS at (0.5, 0.5)
+A_hd <- matrix(c(-1, 2,
+                  0, 1), nrow = 2, byrow = TRUE)
+ess_hd <- check_ess(c(0.5, 0.5), A_hd)
+ess_hd
+
+# Rock-Paper-Scissors: (1/3, 1/3, 1/3) is Nash, neutrally stable, not an ESS
+A_rps <- matrix(c( 0, -1,  1,
+                   1,  0, -1,
+                  -1,  1,  0), nrow = 3, byrow = TRUE)
+check_ess(c(1/3, 1/3, 1/3), A_rps)
+analyze_equilibrium_stability(c(1/3, 1/3, 1/3), A_rps)$stability
+
+# Smith pairwise-comparison dynamic converges to the Nash equilibrium
+smith <- evolutionary_trajectory(c(0.6, 0.3, 0.1), A_rps, dynamic = "smith", t_max = 15)
+tail(smith$trajectory, 3)
+```
+
+## 2. Aitchison Compositional Geometry
+
+For compositional data on the simplex (including raw counts or compositions with structural zeros),
+`multiplicative_zero_replacement()` applies Martin-Fernandez et al. (2003) Bayesian multiplicative
+imputation while preserving log-ratios among positive parts. `clr_transform()` and `ilr_transform()`
+map isometrically to Euclidean space.
+
+```{r compositional}
+comp_raw <- c(0, 10, 20)
+comp_imp <- multiplicative_zero_replacement(comp_raw)
+comp_imp
+
+# Check log-ratio preservation among positive components
+stopifnot(abs(log(comp_imp[3] / comp_imp[2]) - log(2)) < 1e-12)
+
+# Isometric log-ratio (ILR) round-trip
+y <- ilr_transform(comp_imp)
+ilr_inverse(y)
+```
+
+## 3. Cooperative Games and Voting Power
+
+Characteristic functions `v` for `n`-player TU games use bitmask indexing of length `2^n` (`v[1] = 0`,
+`v[mask + 1]` = value of coalition whose 1-based players have bits `i - 1` set). Exact solvers
+include `game_shapley()`, `game_owen()`, `game_banzhaf()`, `game_least_core()`, and `game_nucleolus()`.
+
+```{r cooperative}
+# 3-player glove game: player 1 has a left glove, players 2 & 3 have right gloves
+v <- c(0, 0, 0, 1, 0, 1, 0, 1)
+game_shapley(v)
+nuc <- game_nucleolus(v)
+nuc
+game_core_check(nuc$allocations, v)
+game_properties(v)
+
+# Weighted voting game [4; 3, 2, 1] via exact generating functions
+voting_power(quota = 4, weights = c(3, 2, 1))
+```
+
+## 4. Zero-Sum Games, Optimization, and Network Communities
+
+`ky_fan_minimax()`, `bimatrix_nash()`, and `correlated_equilibrium()` solve non-cooperative games;
+`lp_solve()`, `qp_equality()`, `dp_knapsack()`, and `semiring_closure()` expose the compiled
+optimization and path-algebra kernels; `graph_communities()` runs Leiden and Louvain modularity
+maximization.
+
+```{r optimization_networks}
+# Zero-sum and bimatrix equilibria
+ky_fan_minimax(matrix(c(1, -1, -1, 1), nrow = 2, byrow = TRUE))
+
+# Linear program: max 3*x1 + 2*x2 s.t. x1 + x2 <= 4, 2*x1 + x2 <= 5, x >= 0
+A_lp <- matrix(c(1, 1, 2, 1), nrow = 2, byrow = TRUE)
+lp_solve(c(3, 2), A_lp, c("<=", "<="), c(4, 5), maximize = TRUE)
+
+# Tropical shortest paths (min-plus semiring)
+W <- matrix(c(0, 3, Inf, 2, 0, 1, Inf, Inf, 0), nrow = 3, byrow = TRUE)
+semiring_closure(W, semiring = "min_plus")
+
+# Community detection on two triangles joined by a bridge
+G <- matrix(0, 6, 6)
+G[1:3, 1:3] <- 1; G[4:6, 4:6] <- 1; G[3, 4] <- G[4, 3] <- 1; diag(G) <- 0
+graph_communities(G, method = "leiden")
+```

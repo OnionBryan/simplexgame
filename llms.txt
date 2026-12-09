@@ -1,0 +1,128 @@
+# simplexgame
+
+> R package for evolutionary, cooperative, and differential games on the probability simplex, Aitchison compositional geometry, exact optimization, community detection, and discrete exterior calculus, backed by C++17 kernels.
+
+## Key Conventions & Gotchas
+
+- **Coalition bitmask indexing (`v`):** For an `n`-player TU game (`n <= 25` for exact enumeration, `n <= 12` for nucleolus/least-core), `v` is a numeric vector of length `2^n` indexed by `mask + 1`, where `mask = sum(2^(S - 1))` for coalition `S ⊆ {1, ..., n}` (`v[1]` = empty coalition `v(∅) = 0`, `v[2^n]` = grand coalition `v(N)`). Use `weighted_voting_game(quota, weights)` or `game_from_dividends(d)` to construct `v`, or pass a function `v(S)` taking 1-based integer player indices.
+- **Graph Laplacian sign (`L`):** `walrasian_tatonnement_rk4()` uses Jost's sign `L = A - D` (negative semidefinite, zero row sums, negative diagonal). Passing `D - A` reverses diffusion and triggers a warning.
+- **Game argument (`game`):** Evolutionary functions (`replicator_deriv()`, `replicator_trajectory()`, `adaptive_replicator_trajectory()`, `evolutionary_deriv()`, `evolutionary_trajectory()`, `check_ess()`, `find_simplex_equilibria()`, `nash_gap()`) accept either an `n x n` payoff matrix `A` (where `F(x) = A %*% x`) or a fitness function `function(x, ...)` returning a numeric vector of length `n`. `check_ess()` requires a matrix `A`.
+- **Engine parameter:** `walrasian_tatonnement_rk4(engine = "native")` requires a static numeric vector `Z` (not a function `Z(p)`); use `engine = "auto"` or `"r"` for functional `Z(p)` or sparse `Matrix::dgCMatrix`. `ky_fan_minimax(engine = "exact")` solves via exact simplex LP; `"native"` and `"r"` run Korpelevich extragradient.
+- **No RNG side effects:** `check_ess()` uses deterministic Halton quasi-random sequences and never mutates `.Random.seed` or `.GlobalEnv`.
+- **Optional native backends:** `SIMPLEXGAME_FNEON_ARCHIVE` (compile-time arm64) and `SIMPLEXGAME_PAPER5_DYLIB` (runtime Linux/macOS) are optional; every function has a built-in C++ implementation. Check active backends with `native_status()`.
+
+## Exports by Domain (131 functions)
+
+### 1. Evolutionary Dynamics & Stability
+- `replicator_deriv(x, game, ...)` -> numeric `dx/dt`
+- `rk4_step(x, dt, game, ...)` -> next state on simplex
+- `discrete_replicator_step(x, game, ...)` -> discrete replicator update `x_i * w_i / w_bar`
+- `replicator_trajectory(x0, game, t_max = 50, dt = 0.02, tol = 1e-06, ...)` -> `data.frame` (`step`, `time`, `p1..pn`, `speed`, plus `x_2d`, `y_2d` when `n == 3`)
+- `adaptive_replicator_trajectory(x0, game, t_max = 50, atol = 1e-08, rtol = 1e-06, dt_init = 0.01, max_steps = 20000)` -> list (`trajectory`, `n_steps`, `n_rejected`, `min_dt`, `max_dt`, `converged`, `left_simplex_retries`)
+- `cash_karp_step(x, dt, deriv_fn)` -> list (`y_5`, `y_4`, `err`, `left_simplex`)
+- `replicator_mutator_deriv(x, game, Q)` -> numeric `dx/dt` with row-stochastic mutation matrix `Q`
+- `evolutionary_deriv(x, game, dynamic = c("replicator", "bnn", "smith", "logit"), eta = 0.1, ...)` -> numeric `dx/dt`
+- `evolutionary_trajectory(x0, game, dynamic = c("replicator", "bnn", "smith", "logit"), t_max = 50, eta = 0.1, atol = 1e-08, rtol = 1e-06, dt_init = 0.01, max_steps = 20000)` -> list (`trajectory`, `dynamic`, `n_steps`, `n_rejected`, `converged`)
+- `nash_gap(x, game, ...)` -> `max_i F_i(x) - x' F(x)` (0 iff `x` is Nash)
+- `replicator_lyapunov(x, x_star)` -> Kullback-Leibler relative entropy `sum(x_star * log(x_star / x))`
+- `tangent_projection(n)` -> `n x n` orthogonal projector `I - 11'/n` onto `T Delta^{n-1}`
+- `helmert_tangent_basis(n)` -> `n x (n-1)` orthonormal basis `V` (`V'V = I_{n-1}`)
+- `replicator_jacobian(x, game, eps = 1e-07)` -> `n x n` Jacobian
+- `analyze_equilibrium_stability(x_eq, game)` -> list (`jacobian_full`, `jacobian_tangent`, `eigenvalues`, `max_real_part`, `stability`)
+- `check_ess(x_candidate, game, n_perturbations = 500, tol = 1e-06)` -> list (`is_nash`, `is_ess`, `min_invasion_margin`)
+- `find_simplex_equilibria(game, grid_res = 20, tol = 1e-05, n_dim = 3)` -> list of equilibria (`state`, `face`, `stability`, `eigenvalues`, `max_real_part`, `continuum_dim`)
+
+### 2. Simplex & Aitchison Compositional Geometry
+- `project_to_simplex(v)` -> Euclidean projection onto `Delta^{n-1}`
+- `simplex_closure(x)` -> `x / sum(x)` (row-wise for matrices/data.frames)
+- `simplex_project_2d(p)` -> equilateral 2D coordinates `(x, y)` for 3-part compositions
+- `simplex_invert_2d(x, y = NULL, clamp = TRUE)` -> inverse map from 2D to 3-part simplex
+- `multiplicative_zero_replacement(x, delta = NULL)` -> Martin-Fernandez et al. (2003) Bayesian multiplicative zero replacement
+- `aitchison_perturbation(x, y)` -> `closure(x * y)`
+- `aitchison_powering(alpha, x)` -> `closure(x^alpha)`
+- `aitchison_inner_product(x, y = NULL)` -> Aitchison inner product `<x, y>_a`
+- `aitchison_distance(x, y)` -> `||clr(x) - clr(y)||_2`
+- `aitchison_center(data, zero_handling = c("multiplicative", "none"))` -> geometric mean barycenter
+- `clr_transform(x, zero_handling = c("multiplicative", "none"), delta = NULL)` / `clr_inverse(z)`
+- `helmert_ilr_basis(d)` -> `d x (d-1)` orthonormal ILR contrast matrix
+- `ilr_transform(x, psi = NULL)` / `ilr_inverse(y, psi = NULL)`
+- `compositional_variation_matrix(data)` -> `var(log(x_i / x_j))` matrix
+- `simplex_confidence_ellipse(data, level = 0.95, n_points = 120)` -> list (`contour_2d`, `contour_simplex`, `center`, `ilr_cov`)
+- `simplex_cluster_reduce(data, clusters)` -> subcompositional cluster amalgamation
+
+### 3. Visualization (`ggplot2`)
+- `simplex_frame_data(labels = c("Strategy 1", "Strategy 2", "Strategy 3"), grid_intervals = seq(0.2, 0.8, by = 0.2))`
+- `simplex_vector_field(game, n_grid = 30, ...)`
+- `theme_simplex()`
+- `plot_simplex_phase(vector_field = NULL, trajectories = NULL, empirical_data = NULL, confidence_level = NULL, equilibria = NULL, labels = ..., arrow_scale = 0.025, show_grid = TRUE)`
+
+### 4. Cooperative Games & Weighted Voting
+- `game_shapley(v, n = NULL, player_names = NULL, engine = c("auto", "native", "r"))` -> `coop_solution`
+- `game_shapley_mc(v, n, n_samples = 10000, player_names = NULL, antithetic = FALSE, conf_level = 0.95)` -> `coop_solution`
+- `game_owen(v, partition, n = NULL, player_names = NULL)` -> `coop_solution` (two-level coalition structure)
+- `game_banzhaf(v, n = NULL, player_names = NULL)` -> `coop_solution` (`raw_banzhaf`, `allocations`)
+- `game_least_core(v, n = NULL)` -> `coop_solution` (`epsilon`, `allocations`)
+- `game_nucleolus(v, n = NULL, player_names = NULL)` -> `coop_solution` (exact Maschler sequential LPs, `n <= 12`)
+- `game_tau_value(v, n = NULL, player_names = NULL)` -> `coop_solution` (Tijs compromise value)
+- `game_myerson(v, edges, n = NULL, player_names = NULL)` -> `coop_solution` (graph-restricted Shapley)
+- `game_aumann_dreze(v, partition, n = NULL, player_names = NULL)` -> `coop_solution`
+- `multilinear_extension(t, v, n = NULL)` -> Owen (1972) multilinear extension at `t in [0,1]^n`
+- `harsanyi_dividends(v, n = NULL)` / `game_from_dividends(d)` -> Möbius transform pair
+- `game_core_check(x, v)` -> list (`in_core`, `max_excess`, `blocking_coalitions`)
+- `game_core_bounds(v, n = NULL)` -> min/max core bounds per player via LPs
+- `game_cost_of_stability(v, n = NULL)` -> minimum relative subsidy `>= 1` to make core non-empty
+- `game_properties(v, n = NULL, tol = 1e-09)` -> list (`monotone`, `superadditive`, `convex`, `balanced`, `core_nonempty`, `least_core_epsilon`)
+- `game_prekernel_check(x, v, tol = 1e-06)` / `game_kohlberg_check(x, v, type = c("prenucleolus", "nucleolus"), tol = 1e-06)`
+- `coalition_structure_optimal(v, n = NULL)` -> exact dynamic programming over partitions
+- `game_partition_stability(v, partition, n = NULL, tol = 1e-07)` -> core & Nash stability of a partition
+- `weighted_voting_game(quota, weights)` -> characteristic vector `v` of `[q; w_1, ..., w_n]`
+- `voting_power(quota, weights, player_names = NULL)` -> exact generating-function `shapley_shubik`, `banzhaf_raw`, `banzhaf_normalized`, `swings`, `exact`
+
+### 5. Non-Cooperative, Network & Growth Games
+- `solve_zerosum_matrix(payoff)` -> `zerosum_solution` (`row_strategy`, `col_strategy`, `value`, `iterations`)
+- `ky_fan_minimax(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-06, engine = c("exact", "native", "r"))` -> `zerosum_solution`
+- `regret_matching_zerosum(payoff, iters = 25000, engine = c("native", "r"))` -> `zerosum_solution`
+- `bimatrix_nash(A, B = -A, tol = 1e-09)` -> list (`equilibria` of `(x, y, payoff_row, payoff_col, support_row, support_col)`)
+- `correlated_equilibrium(A, B = -A, objective = c("welfare", "row", "col"))` -> list (`distribution`, `payoff_row`, `payoff_col`, `welfare`, `max_regret`)
+- `walrasian_deriv(state, n, Z, L, alpha, beta, gamma)`
+- `walrasian_tatonnement_rk4(p_init, v_init = NULL, Z, L, alpha = 1, beta = 0.5, gamma = 0.3, dt = 0.02, steps = 500, engine = c("auto", "native", "r"))` -> `walrasian_sim` (`trajectory`, `final_prices`, `final_velocities`, `laplacian_energy`; has `plot()` and `summary()`)
+- `von_neumann_dirac_growth(D, M, psi_init = NULL, lr = 0.02, steps = 1000, tol = 1e-07, mode = c("rayleigh_ascent", "lagrangian_descent"))` -> list (`alpha`, `psi`, `residual_norm`, `convergence_history`)
+
+### 6. Differential Games (Friedman Delta-Grids & Isaacs Examples)
+- `dg_affine_flow(x, alpha, b, t)` -> exact linear ODE step `exp(alpha*t)*x + ...`
+- `dg_delta_trajectory(x0, y, z, t_end, delta, dt, alpha = 0, beta_y = 1, beta_z = 1, beta_yz = 0, gamma = 0)`
+- `dg_value_grid(x, t_end, delta, y, z, ..., phi_x = 1, phi_c = 0, phi = NULL, run_x = 0, ...)`
+- `dg_capture_time_grid(x, delta, y, z, ...)`
+- `dg_nilpotent_trajectory(x1, x2, t_end, dt)` / `dg_fixed_duration(x, y, t_end, slabs)` / `dg_integrator_game(x1, x2, t_end, slabs, x1_0, x2_0)`
+- `dg_pursuit(x, y, vp, ve, radius, n_heading = 8, delta = 0.05, max_iter = 80, tol = 1e-04)` / `dg_aiming(...)` / `dg_battle(...)` / `dg_survival(...)` / `dg_restricted(...)` / `dg_dispersal(...)`
+- `dg_rm1391_automobile(...)` / `dg_rm1391_example1(...)` / `dg_rm1391_example2(...)` / `dg_rm1399_examples(...)`
+- `dg_lq_saddle(x0 = 1, horizon = 40, dt = 0.002, a = -1, b1 = 1, b2 = 1, q = 1, r = 1, s = 1)` -> Riccati vs exact Hamiltonian comparison
+- `dg_lq_nash(x0 = 1, horizon = 40, dt = 0.002, n = 3L, a = -1, b = 1, q = 1, r = 1)` -> N-player open-loop vs feedback Nash
+
+### 7. Optimization, Semirings & Community Detection
+- `lp_solve(objective, A, dir, rhs, maximize = FALSE, free = NULL)` -> list (`status`, `objective`, `solution`)
+- `lp_max_le(objective, A, rhs)` -> list (`status`, `objective`, `solution`, `shadow_prices`, `objective_check`)
+- `qp_equality(Q, c, A = matrix(0, 0, length(c)), b = numeric(0))` -> list (`status`, `solution`, `multipliers`, `objective`)
+- `dp_knapsack(weights, values, capacity)` -> list (`value`, `items`)
+- `dp_allocate(returns, budget)` -> list (`value`, `allocation`)
+- `semiring_matmul(A, B, semiring = c("min_plus", "max_plus", "bottleneck", "viterbi", "boolean", "log"))`
+- `semiring_closure(W, semiring = c("min_plus", "max_plus", "bottleneck", "viterbi", "boolean"))`
+- `simd_backend()` -> active SIMD path (`"neon"`, `"avx2"`, `"sse2"`, or `"scalar"`)
+- `graph_modularity(graph, membership, resolution = 1, directed = FALSE, n = NULL)`
+- `graph_communities(graph, method = c("leiden", "louvain", "louvain_one_level"), resolution = 1, directed = FALSE, n = NULL, n_orders = 1)` -> `graph_communities` (`membership`, `modularity`, `n_communities`, `sizes`, `connected`, `levels`)
+- `graph_modularity_exact(graph, resolution = 1, n = NULL, max_nodes = 5e+07, n_orders = 10)` -> branch-and-bound exact modularity optimum
+- `partition_agreement(a, b)` -> list (`adjusted_rand`, `nmi`, `identical`)
+
+### 8. Discrete Exterior Calculus, Spectral Graph Theory & Native Bridge
+- `native_status()` -> active backends (`paper5cat_loaded`, `fneon_hardware_archive`, `dec_engine`)
+- `dec_complex(simplices, k = 0L)` / `dec_persistent_betti(K, L, q)` / `dec_stokes(simplices, k, cochain, chain)` / `fneon_exterior(x, k, n_vertices)`
+- `homology_profile(faces, k)` / `smith_normal_form(mat)` / `critical_group(n, edges)` / `ihara_zeta(nv, edges)`
+- `simplex_laplacian(n)` / `simplex_spectrum(n)` / `hodge_split(x)` / `simplex_betti(n)` / `laplacian_poles(n)` / `ihara_from_spectrum(n)`
+- `sato_tate_moment(k)` / `newton_slopes(ap, p)` / `isocrystal_splits(ap, p)` / `ec_point_count(a, b, p)` / `ec_frobenius_trace(a, b, p)` / `bruhat_tits_tree(p, r, q_num, q_den, g = 1L)` / `nilpotent_flow(x1, x2, t_num, t_den = 1L)`
+
+### 9. Saddle Bundles & Empirical Syndicate Helpers
+- `control_bundle(base, fiber_n, fiber_m)` / `fiber_hamiltonian(cotangent, velocity)` / `fiber_saddle(cotangent, velocity, tangent = FALSE, tol = 1e-08)` / `equilibrium_section(bundle, cotangents, velocity, tangent = FALSE)` / `saddle_topology(n, m, ambient = c("finite_simplex", "banach_unbounded"))`
+- `syndicate_load_panel(adv_data, comp_data = NULL, min_size = 2L, max_size = 10L)` / `syndicate_characteristic_values(...)` / `syndicate_solve(...)` / `syndicate_panel_metrics(...)`
+
+### 10. S3 Methods
+- `print.coop_solution`, `as.data.frame.coop_solution`, `summary.walrasian_sim`, `plot.walrasian_sim`, `print.walrasian_sim`, `print.zerosum_solution`, `print.dg_grid`, `print.graph_communities`, `print.game_properties`

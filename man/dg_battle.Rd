@@ -26,3 +26,8 @@ line at constant speeds, choosing a sign on each slab. The capture label is
 evader's side. That curve is the Apollonius boundary for simple motion
 (Weintraub, Pachter, and Garcia, arXiv:2003.05013).
 }
+\examples{
+g <- dg_battle(evader = seq(0.5, 4, by = 0.5), pursuer = seq(0.5, 8, by = 0.5),
+               vp = 2, ve = 1)
+g
+}

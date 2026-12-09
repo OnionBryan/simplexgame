@@ -12,7 +12,7 @@ syndicate_panel_metrics(
 )
 }
 \arguments{
-\item{panel_data}{Cleaned syndicate panel from `syndicate_load_panel`.}
+\item{panel_data}{Cleaned syndicate panel from \code{syndicate_load_panel}.}
 
 \item{model}{Valuation model: "diversity" or "scale".}
 
@@ -26,4 +26,11 @@ A data.frame with one row per syndicate deal.
 \description{
 Computes coalition stability, Shapley allocations, and Aitchison ILR coordinates
 across all syndicates in a panel dataset, producing an analysis-ready data frame.
+}
+\examples{
+adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+                  adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+panel <- syndicate_load_panel(adv, comp)
+syndicate_panel_metrics(panel)
 }

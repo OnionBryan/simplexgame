@@ -1,7 +1,5 @@
-// simplexgame: vendored from Forged-lab native/src/optimize with one change. The NEON intrinsics that were
-// compiled only on Apple arm64 are replaced by sg_simd.h, which gives the same NEON loop on every ARM machine,
-// SSE2 or AVX2 on x86-64, and the scalar loop elsewhere. On Apple arm64 the results are bit-identical to the
-// original source.
+// simplexgame: the vector loops are those of sg_simd.h, which gives NEON on every ARM machine,
+// SSE2 or AVX2 on x86-64, and the scalar loop elsewhere.
 // lp_neon.cpp — NEON tableau simplex for the product-mix LP (item 3):
 //   maximise cᵀx  subject to  A x ≤ b (b ≥ 0),  x ≥ 0.
 // With b ≥ 0 the origin is feasible, so a single-phase Dantzig simplex (Bland's
@@ -16,7 +14,7 @@
 
 #include "sg_simd.h"
 
-extern "C" double forged_lp_max_le(int32_t n, int32_t m, const double *c,
+extern "C" double sgk_lp_max_le(int32_t n, int32_t m, const double *c,
                                    const double *A, const double *b, double *x,
                                    int32_t *status) {
     const int cols = n + m; // structural + one slack per constraint

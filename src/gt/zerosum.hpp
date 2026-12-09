@@ -1,9 +1,8 @@
 #pragma once
-// Two-player zero-sum matrix games — C++ port of the Go-only remainder of
-// forged/internal/gametheory: exact LP minimax (matrixgame.go), regret
-// matching self-play (regret.go, Hart & Mas-Colell 2000), and the Duchi
-// Euclidean simplex projection (aubin.go). The Ky Fan extragradient solver is
-// already native (linarm_ky_fan_minimax_f64) and cross-checks these.
+// Two-player zero-sum matrix games: exact LP minimax, regret
+// matching self-play (Hart & Mas-Colell 2000), and the Duchi
+// Euclidean simplex projection. The Ky Fan extragradient solver
+// (sgk_ky_fan_minimax_f64) cross-checks these.
 #include <algorithm>
 #include <cmath>
 #include <string>

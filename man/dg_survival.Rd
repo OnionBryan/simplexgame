@@ -20,3 +20,7 @@ An object of class \code{dg_grid}.
 Separation \eqn{x > 0}, target \eqn{x <= 0}, running cost equal to the
 separation, speeds \code{vp > ve}. The saddle cost is \eqn{x^2 / (2(v_p - v_e))}.
 }
+\examples{
+g <- dg_survival(seq(0, 2, length.out = 21), vp = 2, ve = 1)
+g$value[21]    # close to 2^2 / (2 * (2 - 1)) = 2
+}

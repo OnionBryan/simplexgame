@@ -2,7 +2,7 @@
 % Please edit documentation in R/differential_games.R
 \name{dg_affine_flow}
 \alias{dg_affine_flow}
-\title{Differential games on a Friedman delta-grid}
+\title{Exact flow of the scalar affine dynamics}
 \usage{
 dg_affine_flow(x, alpha, b, t)
 }
@@ -13,22 +13,16 @@ dg_affine_flow(x, alpha, b, t)
 
 \item{b}{Constant drift, already including the frozen controls.}
 
-\item{t}{Time. A numeric vector. Recycled against `x` when both have length greater than 1.}
+\item{t}{Time. A numeric vector. Recycled against \code{x} when both have length greater than 1.}
 }
 \value{
-The state at time `t`.
+The state at time \code{t}.
 }
 \description{
-Scalar affine/bilinear dynamics under piecewise-constant controls. The
-maximizer owns the pure actions `y` and the minimizer owns `z`, the same
-row/column convention as [solve_zerosum_matrix()]. Inside each slab the inner
-saddle is that Forged-lab zero-sum LP. The slab map is the exact affine flow
-(variation of constants), which is what a semi-Lagrangian step needs once
-the controls are frozen.
-Exact flow of the scalar affine dynamics
-}
-\details{
 Solves \eqn{x' = \alpha x + b} in closed form. This is the one-dimensional
 variation-of-constants formula used as the reference for the RK4 slab
 integrator.
+}
+\examples{
+dg_affine_flow(x = 1, alpha = -0.5, b = 1, t = c(0, 1, 2))
 }

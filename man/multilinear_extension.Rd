@@ -7,7 +7,7 @@
 multilinear_extension(t, v, n = NULL)
 }
 \arguments{
-\item{t}{Numeric vector of length n with intensities in [0, 1].}
+\item{t}{Numeric vector of length n with intensities in \eqn{[0, 1]}.}
 
 \item{v}{Characteristic vector of length 2^n or function v(S).}
 
@@ -17,6 +17,13 @@ multilinear_extension(t, v, n = NULL)
 Scalar value of the multilinear extension at t.
 }
 \description{
-Evaluates f(t_1, ..., t_n) = sum_\{S\} [ prod_\{i in S\} t_i * prod_\{j notin S\} (1 - t_j) ] * v(S)
-for continuous participation intensities t in [0, 1]^n.
+Evaluates
+\deqn{f(t_1, \ldots, t_n) = \sum_{S \subseteq N} \Big[ \prod_{i \in S} t_i \prod_{j \notin S} (1 - t_j) \Big] v(S)}
+for continuous participation intensities \eqn{t \in [0, 1]^n}.
+}
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+multilinear_extension(c(1, 1, 1), v)          # v(N)
+multilinear_extension(c(0.5, 0.5, 0.5), v)    # expected worth of a random coalition
 }

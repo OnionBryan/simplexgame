@@ -41,3 +41,8 @@ bounded by the perpendicular bisector of \eqn{PE} nearest to \eqn{C}. Also simul
 the progressive penalty when E plays nonoptimally along line \eqn{L} (Figure 2b) and
 when P plays nonoptimally (Figure 2c).
 }
+\examples{
+res <- dg_rm1391_example2()
+res$saddle_point
+res$value
+}

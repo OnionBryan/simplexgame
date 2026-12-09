@@ -30,7 +30,7 @@ dg_value_grid(
 
 \item{t_end}{Horizon.}
 
-\item{delta}{Requested slab width. See [dg_delta_trajectory()].}
+\item{delta}{Requested slab width. See \code{\link[=dg_delta_trajectory]{dg_delta_trajectory()}}.}
 
 \item{y}{Pure actions of the maximizer.}
 
@@ -39,28 +39,41 @@ dg_value_grid(
 \item{alpha, beta_y, beta_z, beta_yz, gamma}{Coefficients of
 \eqn{x' = \alpha x + \beta_y y + \beta_z z + \beta_{yz} y z + \gamma}.}
 
-\item{phi_x, phi_c}{Terminal payoff \eqn{\phi_x x + \phi_c} used when `phi` is `NULL`.}
+\item{phi_x, phi_c}{Terminal payoff \eqn{\phi_x x + \phi_c} used when \code{phi} is \code{NULL}.}
 
 \item{phi}{Optional custom terminal payoff: either a numeric vector of length
-`length(x)` or a function `phi(x)` evaluated on `x`.}
+\code{length(x)} or a function \code{phi(x)} evaluated on \code{x}.}
 
 \item{run_x, run_y, run_z, run_yz, run_const}{Running cost
 \eqn{r_x x + r_y y + r_z z + r_{yz} y z + r_0}.}
 }
 \value{
-An object of class `dg_grid`. `value` is the game value at time 0.
-  `y_mix` and `z_mix` are the saddle mixed actions at time 0, one row per state.
-  `y_policy` and `z_policy` are lists of mixed-strategy matrices across all slabs.
+An object of class \code{dg_grid}. \code{value} is the game value at time 0.
+\code{y_mix} and \code{z_mix} are the saddle mixed actions at time 0, one row per state.
+\code{y_policy} and \code{z_policy} are lists of mixed-strategy matrices across all slabs.
 }
 \description{
 Backward dynamic programming for the Mayer/Bolza payoff. On each slab the
 payoff matrix over pure actions is the running cost along the exact affine
-flow plus the interpolated value at the arrival state. The Forged zero-sum
-LP solves that matrix. `y` maximizes and `z` minimizes.
+flow plus the interpolated value at the arrival state. The zero-sum
+LP solves that matrix. \code{y} maximizes and \code{z} minimizes.
 }
 \details{
 An arrival off the grid is continued with the slope of the nearest
 interval. That extension is exact while the value is affine in the state,
 and it is the wrong continuation past a kink, so a capture barrier still
 belongs inside the grid.
+
+The dynamics are scalar and affine or bilinear under piecewise-constant
+controls, with the same row/column convention as \code{\link[=solve_zerosum_matrix]{solve_zerosum_matrix()}}.
+Inside each slab the inner saddle is that zero-sum linear program, and the
+slab map is the exact affine flow (variation of constants), which is what a
+semi-Lagrangian step needs once the controls are frozen.
+}
+\examples{
+# x' = y + z with terminal payoff x: each side pushes at full speed and they cancel
+g <- dg_value_grid(seq(-2, 2, length.out = 21), t_end = 1, delta = 0.25,
+                   y = c(-1, 1), z = c(-1, 1))
+g
+round(g$value[11], 10)    # the value at x = 0
 }

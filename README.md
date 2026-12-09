@@ -10,8 +10,8 @@ phase portraits. The numerical kernels are compiled C++17 (with NEON, AVX2 or SS
 chosen at build time and a portable scalar path everywhere else); the only runtime dependencies are
 `Rcpp`, `ggplot2` and `rlang`.
 
-For a compact machine-readable index of all 131 exported functions and their signatures, see
-[`llms.txt`](llms.txt). For a longer guided walkthrough, see `vignette("simplexgame-intro")`.
+For a compact machine-readable index of all 130 exported functions and their signatures, see
+[`llms.txt`](https://github.com/OnionBryan/simplexgame/blob/main/llms.txt). For a longer guided walkthrough, see `vignette("simplexgame-intro")`.
 
 ## Installation
 
@@ -28,21 +28,21 @@ on macOS).
 
 | Task | Function(s) | Key return fields |
 | :--- | :--- | :--- |
-| Simulate replicator dynamics (fixed RK4 or adaptive Cash-Karp) | `replicator_trajectory()`, `adaptive_replicator_trajectory()` | `data.frame` (`time`, `p1..pn`, `speed`) / `$trajectory` |
-| Simulate BNN, Smith, or logit revision dynamics | `evolutionary_trajectory()`, `evolutionary_deriv()` | `$trajectory`, `$converged` |
+| Simulate replicator dynamics (fixed RK4 or adaptive Cash-Karp) | `replicator_trajectory()`, `adaptive_replicator_trajectory()` | `data.frame` (`time`, `p1..pn`, `speed`; plus `dt` for the adaptive version) |
+| Simulate BNN, Smith, or logit revision dynamics | `evolutionary_trajectory()`, `evolutionary_deriv()` | `data.frame` (`time`, `dt`, `p1..pn`, `speed`) / numeric `dx/dt` |
 | Find all equilibria & check Maynard Smith ESS | `find_simplex_equilibria()`, `analyze_equilibrium_stability()`, `check_ess()` | `$state`, `$stability`, `$is_ess`, `$min_invasion_margin` |
 | Impute zeros & transform compositions (CLR / ILR) | `multiplicative_zero_replacement()`, `clr_transform()`, `ilr_transform()` | closed composition / coordinates |
 | Plot ternary phase portrait + confidence ellipse | `simplex_vector_field()`, `plot_simplex_phase()` | `ggplot2` object |
-| Compute exact or MC Shapley, Owen, Banzhaf, Least-Core, Nucleolus | `game_shapley()`, `game_shapley_mc()`, `game_owen()`, `game_least_core()`, `game_nucleolus()` | `coop_solution` (`$allocations`, `$grand_value`) |
-| Check core membership, convexity, Kohlberg criterion | `game_core_check()`, `game_properties()`, `game_kohlberg_check()` | `$in_core`, `$convex`, `$balanced` |
+| Compute exact or MC Shapley, Owen, Banzhaf, Least-Core, Nucleolus | `game_shapley()`, `game_shapley_mc()`, `game_owen()`, `game_least_core()`, `game_nucleolus()` | `coop_solution` (`$allocations`, `$grand_value`); least core: `$epsilon_star`, `$least_core_allocation` |
+| Check core membership, convexity, Kohlberg criterion | `game_core_check()`, `game_properties()`, `game_kohlberg_check()` | `$in_core`, `$convex`, `$balanced`, `$satisfied` |
 | Compute weighted voting power indices `[q; w]` | `weighted_voting_game()`, `voting_power()` | `$shapley_shubik`, `$banzhaf_normalized`, `$swings` |
-| Solve zero-sum, bimatrix Nash, or correlated equilibria | `solve_zerosum_matrix()`, `ky_fan_minimax()`, `bimatrix_nash()`, `correlated_equilibrium()` | `$row_strategy`, `$col_strategy`, `$value` |
+| Solve zero-sum, bimatrix Nash, or correlated equilibria | `solve_zerosum_matrix()`, `ky_fan_minimax()`, `bimatrix_nash()`, `correlated_equilibrium()` | `$row_strategy`, `$col_strategy`, `$value`; `$equilibria`; `$distribution` |
 | Simulate networked Walrasian tatonnement | `walrasian_tatonnement_rk4()` | `$trajectory`, `$final_prices`, `$laplacian_energy` |
 | Solve Von Neumann-Dirac spatial growth | `von_neumann_dirac_growth()` | `$alpha`, `$psi`, `$residual_norm` |
-| Solve Friedman delta-grid or LQ differential games | `dg_value_grid()`, `dg_capture_time_grid()`, `dg_lq_saddle()`, `dg_lq_nash()` | `$value`, `$saddle`, `$nash` |
+| Solve Friedman delta-grid or LQ differential games | `dg_value_grid()`, `dg_capture_time_grid()`, `dg_lq_saddle()`, `dg_lq_nash()` | `$value`, `$y_mix`, `$z_mix`; `$feedback_gain_u`, `$feedback_value` |
 | Solve LP, equality-constrained QP, knapsack, semiring closure | `lp_solve()`, `lp_max_le()`, `qp_equality()`, `dp_knapsack()`, `semiring_closure()` | `$status`, `$objective`, `$solution` |
 | Detect communities or find exact modularity optimum | `graph_communities()`, `graph_modularity()`, `graph_modularity_exact()` | `$membership`, `$modularity`, `$connected` |
-| Compute simplicial homology, DEC Hodge Laplacian, sandpile group | `homology_profile()`, `dec_complex()`, `dec_persistent_betti()`, `critical_group()` | `$betti`, `$L_k`, `$jacobian_order_str` |
+| Compute simplicial homology, DEC Hodge Laplacian, sandpile group | `homology_profile()`, `dec_complex()`, `dec_persistent_betti()`, `critical_group()` | `$betti`, `$hodge_laplacian`, `$jacobian_order_str` |
 
 ## Conventions & Common Gotchas
 
@@ -193,14 +193,6 @@ the Hawk-Dove ESS; the rock-paper-scissors invariant $x_1 x_2 x_3$ (RK4 error fa
 tangent eigenvalues $\pm i/\sqrt{3}$; the Aitchison isometry of the ILR; the Perron root for von
 Neumann growth; and the Walrasian equilibrium of the damped tatonnement.
 
-## Optional native backends
-
-On Apple silicon the package can link an external FNEON kernel archive named by the environment
-variable `SIMPLEXGAME_FNEON_ARCHIVE` at install time, and can open an external exact-arithmetic
-library named by `SIMPLEXGAME_PAPER5_DYLIB` at run time (macOS and Linux). Neither is needed: without
-them every function uses its built-in exact C++ implementation, and `native_status()` reports which
-backend answered.
-
 ## License
 
-MIT, see [LICENSE.md](LICENSE.md).
+MIT, see [LICENSE.md](https://github.com/OnionBryan/simplexgame/blob/main/LICENSE.md).

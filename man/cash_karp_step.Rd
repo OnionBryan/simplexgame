@@ -2,7 +2,7 @@
 % Please edit documentation in R/adaptive_integrator.R
 \name{cash_karp_step}
 \alias{cash_karp_step}
-\title{High-Precision Adaptive ODE Integration and Replicator-Mutator Dynamics}
+\title{Embedded Runge-Kutta Cash-Karp 5(4) Single Step}
 \usage{
 cash_karp_step(x, dt, deriv_fn)
 }
@@ -14,16 +14,18 @@ cash_karp_step(x, dt, deriv_fn)
 \item{deriv_fn}{Derivative function taking (x).}
 }
 \value{
-A list with `x5` (5th order), `x4` (4th order), `err` (embedded error estimate) and
-  `left_simplex`: TRUE when an intermediate stage left the simplex and was projected back,
-  which voids the tableau's order conditions (the adaptive driver rejects such steps).
+A list with \code{x5} (5th order), \code{x4} (4th order), \code{err} (embedded error estimate) and
+\code{left_simplex}: TRUE when an intermediate stage left the simplex and was projected back,
+which voids the tableau's order conditions (the adaptive driver rejects such steps).
 }
 \description{
-Embedded Cash-Karp Runge-Kutta 5(4) with adaptive step size control,
-local truncation error estimation, and the Page-Nowak Replicator-Mutator model.
-Embedded Runge-Kutta Cash-Karp 5(4) Single Step
-}
-\details{
 Evaluates 6-stage Cash-Karp Butcher tableau to compute both 4th and 5th order
 solutions and estimate local truncation error.
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+step <- cash_karp_step(c(0.5, 0.3, 0.2), dt = 0.05,
+                       deriv_fn = function(x) replicator_deriv(x, A))
+step$x5                # fifth-order state
+max(abs(step$err))     # embedded error estimate
 }

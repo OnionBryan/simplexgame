@@ -11,7 +11,7 @@ replicator_mutator_deriv(x, game, Q)
 
 \item{game}{Payoff matrix A or fitness function.}
 
-\item{Q}{Mutation probability matrix (dim n x n) where Q[j, i] = Prob(j -> i).}
+\item{Q}{Mutation probability matrix (dim n x n) where \code{Q[j, i]} is the probability that type j mutates into type i.}
 }
 \value{
 Numeric derivative vector dx/dt.
@@ -19,4 +19,9 @@ Numeric derivative vector dx/dt.
 \description{
 Evaluates dx_i/dt = sum_\{j\} (x_j * w_j(x) * Q_\{ji\}) - x_i * w_bar(x)
 where Q is a row-stochastic mutation transition matrix (sum_i Q_\{ji\} == 1).
+}
+\examples{
+A <- diag(3)                           # coordination game
+Q <- matrix(0.05, 3, 3); diag(Q) <- 0.9  # 10 percent of offspring mutate
+replicator_mutator_deriv(c(0.5, 0.3, 0.2), A, Q)
 }

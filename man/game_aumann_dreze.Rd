@@ -16,8 +16,8 @@ game_aumann_dreze(v, partition, n = NULL, player_names = NULL)
 \item{player_names}{Character vector of length n.}
 }
 \value{
-An S3 object of class `coop_solution`; `grand_value` is the sum of the blocks' worths, and
-  `partition` and `block_values` are returned with it.
+An S3 object of class \code{coop_solution}; \code{grand_value} is the sum of the blocks' worths, and
+\code{partition} and \code{block_values} are returned with it.
 }
 \description{
 Given a partition of the players into coalitions that actually form, each coalition divides its own
@@ -26,7 +26,12 @@ Dreze 1974). It is the unique value that is efficient within every block, symmet
 additive and gives null players nothing. Unlike the Owen value, in which the blocks bargain with one
 another over v(N), nothing passes between blocks here.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+game_aumann_dreze(v, partition = list(c(1, 2), 3))
+}
 \references{
 Aumann, R. J., and Dreze, J. H. (1974). Cooperative games with coalition structures.
-  International Journal of Game Theory 3, 217-237.
+International Journal of Game Theory 3, 217-237.
 }

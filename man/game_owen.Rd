@@ -16,8 +16,14 @@ game_owen(v, partition, n = NULL, player_names = NULL)
 \item{player_names}{Character vector of length n.}
 }
 \value{
-An S3 object of class `coop_solution`.
+An S3 object of class \code{coop_solution}.
 }
 \description{
 Evaluates the Owen value when players are partitioned into strategic unions.
+}
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+# Players 1 and 2 bargain as an a priori union against player 3
+game_owen(v, partition = list(c(1, 2), 3))
 }

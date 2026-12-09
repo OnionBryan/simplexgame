@@ -87,13 +87,20 @@ pcols <- tr[, c("p1", "p2", "p3")]
 check(min(pcols) >= 0 && max(abs(rowSums(pcols) - 1)) < 1e-9 && tail(tr$p2, 1) > 0.999,
       "adaptive trajectory from a large first step stays on the simplex and reaches the dominant vertex")
 
+cat("\n=== Walrasian plot method ===\n")
+A_net <- matrix(c(0, 1, 0, 1, 0, 1, 0, 1, 0), 3)
+wsim <- walrasian_tatonnement_rk4(p_init = c(1, 1, 1),
+                                  Z = function(p) c(3 - 1.5 * p[1], 2 - p[2], 1 - 0.5 * p[3]),
+                                  L = A_net - diag(rowSums(A_net)), alpha = 1, beta = 0.4, gamma = 0.5, steps = 200)
+wplots <- plot(wsim)
+built <- tryCatch(ggplot2::ggplot_build(wplots$energy_plot), warning = function(w) w)
+check(!inherits(built, "warning"), "energy panel builds without warnings")
+check(all(vapply(built$data, function(d) sum(is.finite(d$y)) > 100, logical(1))),
+      "both energy series are drawn on the log axis (network energy is non-positive for L = A - D)")
+
 cat("\n=== Exported names and syndicate loader ===\n")
-ns <- asNamespace("simplexgame")
-old <- c("paper5_ec_ap", "paper5_bruhat_tits", "paper5_ihara_zeta", "paper5_nilpotent_flow",
-         "paper5_critical_group", "paper5_snf", "paper5_homology_profile")
 new <- c("ec_frobenius_trace", "bruhat_tits_tree", "ihara_zeta", "nilpotent_flow",
-         "critical_group", "smith_normal_form", "homology_profile")
-check(!any(vapply(old, exists, logical(1), envir = ns, inherits = FALSE)), "no paper5_* names remain")
+         "critical_group", "smith_normal_form", "homology_profile", "dec_exterior")
 check(all(new %in% getNamespaceExports("simplexgame")), "descriptive names exported")
 check(identical(smith_normal_form(matrix(c(2, 4, 4, 6, 6, 12, 10, 4, 16), 3))$invariant_factors,
                 smith_normal_form(t(matrix(c(2, 4, 4, 6, 6, 12, 10, 4, 16), 3)))$invariant_factors),

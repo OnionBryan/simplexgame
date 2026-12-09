@@ -15,9 +15,14 @@ simplex_vector_field(game, n_grid = 30, ...)
 }
 \value{
 A data.frame with grid points (p1, p2, p3), projected (x, y),
-        projected velocity derivatives (dx_2d, dy_2d), and speed.
+projected velocity derivatives (dx_2d, dy_2d), and speed.
 }
 \description{
 Computes directional derivatives and projected velocity vectors across an
 equilateral ternary simplex grid.
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+vf <- simplex_vector_field(A, n_grid = 10)
+head(vf, 3)
 }

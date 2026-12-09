@@ -25,3 +25,8 @@ The pursuer minimizes and the evader maximizes the separation at time
 \code{t_end}. When the pursuer is faster the miss from separation \eqn{R}
 is \eqn{\max(0, R - (v_p - v_e) T)}.
 }
+\examples{
+rel <- seq(-2, 2, length.out = 9)
+g <- dg_aiming(rel, rel, vp = 1.5, ve = 1, t_end = 1, slabs = 5)
+g
+}

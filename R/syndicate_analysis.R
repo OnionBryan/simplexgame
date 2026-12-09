@@ -19,6 +19,12 @@ NULL
 #' @param min_size Minimum syndicate size (default 2 for co-investment syndicates).
 #' @param max_size Maximum syndicate size to include (default 10).
 #' @return A data.frame of merged syndicate observations.
+#' @examples
+#' adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+#'                   adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+#' comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+#' panel <- syndicate_load_panel(adv, comp)
+#' panel
 #' @export
 syndicate_load_panel <- function(adv_data, comp_data = NULL, min_size = 2L, max_size = 10L) {
   if (missing(adv_data) || is.null(adv_data)) stop("adv_data (file path or data.frame) is required")
@@ -69,6 +75,9 @@ syndicate_load_panel <- function(adv_data, comp_data = NULL, min_size = 2L, max_
 #' @param alpha Concavity parameter for returns to coalition size (default 0.8).
 #' @param diversity_bonus Proportional bonus if coalition contains both local and non-local VCs (default 0.25).
 #' @return A numeric vector of length 2^n.
+#' @examples
+#' # Three members, the first one local: mixed coalitions earn the diversity bonus
+#' syndicate_characteristic_values(3, is_local = c(1, 0, 0))
 #' @export
 syndicate_characteristic_values <- function(n, is_local = rep(0L, n), weights = NULL,
                                             model = c("diversity", "scale"),
@@ -112,6 +121,12 @@ syndicate_characteristic_values <- function(n, is_local = rep(0L, n), weights = 
 #' @param alpha Returns to scale concavity (default 0.8).
 #' @param diversity_bonus Diversity synergy multiplier (default 0.25).
 #' @return An S3 object of class `syndicate_solution`.
+#' @examples
+#' adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+#'                   adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+#' comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+#' panel <- syndicate_load_panel(adv, comp)
+#' syndicate_solve(panel[panel$cik == 1, ])
 #' @export
 syndicate_solve <- function(syndicate_df, weights = NULL, model = "diversity",
                             alpha = 0.8, diversity_bonus = 0.25) {
@@ -191,6 +206,12 @@ print.syndicate_solution <- function(x, ...) {
 #' @param alpha Concavity parameter (default 0.8).
 #' @param diversity_bonus Local/non-local broker diversity premium (default 0.25).
 #' @return A data.frame with one row per syndicate deal.
+#' @examples
+#' adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+#'                   adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+#' comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+#' panel <- syndicate_load_panel(adv, comp)
+#' syndicate_panel_metrics(panel)
 #' @export
 syndicate_panel_metrics <- function(panel_data, model = "diversity", alpha = 0.8, diversity_bonus = 0.25) {
   ciks <- unique(panel_data$cik)

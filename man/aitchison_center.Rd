@@ -18,3 +18,7 @@ Compositional mean vector of length D.
 Computes the true compositional mean of a sample of observations on S^D:
 x_bar_A = C( exp( mean(log(x_1)) ), ..., exp( mean(log(x_D)) ) )
 }
+\examples{
+X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4))
+aitchison_center(X)
+}

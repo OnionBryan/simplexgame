@@ -21,3 +21,7 @@ Updated state vector on simplex.
 \description{
 Runge-Kutta 4th Order Single Step for Replicator Dynamics
 }
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+rk4_step(c(0.5, 0.3, 0.2), dt = 0.01, game = A)
+}

@@ -15,5 +15,8 @@ aitchison_powering(alpha, x)
 Powered composition on S^D.
 }
 \description{
-Computes alpha \%odot\% x = C(x1^alpha, ..., xD^alpha)
+Computes the power transformation of x by alpha, \code{C(x1^alpha, ..., xD^alpha)}, where C is the closure.
+}
+\examples{
+aitchison_powering(2, c(0.2, 0.3, 0.5))
 }

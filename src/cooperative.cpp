@@ -6,7 +6,7 @@
  * bindings are tagged out. C and C++ compilers treat it as a comment; CMake is
  * unaffected. */
 
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 #include "gt/zerosum.hpp"
 #include <cmath>
 #include <vector>
@@ -27,23 +27,13 @@ static inline int popcount_u32(uint32_t x) {
 #endif
 }
 
-/* When this translation unit is compiled directly into a consumer that ALSO links
- * liboptimize (which compiles the same source), both copies define these symbols.
- * The consumer defines LINARM_GT_WEAK_SYMBOLS so its copy is weak and the linker
- * coalesces to liboptimize's strong one. The two are the same source, so the merge is
- * ABI-identical. When this is the only copy, the weak definition is used normally. */
-#ifdef LINARM_GT_WEAK_SYMBOLS
-#pragma weak linarm_shapley_value_f64
-#pragma weak linarm_ky_fan_minimax_f64
-#endif
-
 extern "C" {
 
-int linarm_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
+int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
                                    double* x_out, double* y_out, int max_iter, double tol);
 
 // Fast exact Shapley value computation
-int linarm_shapley_value_f64(int n, const double* v, double* phi) {
+int sgk_shapley_value_f64(int n, const double* v, double* phi) {
     if (n <= 0 || n > 31) return -1;
     
     // Initialize phi to 0
@@ -194,7 +184,7 @@ extern "C" void bilinear_cotangents_f64(const double* A, const double* c, const 
 // using the Extragradient Method for a bilinear saddle point problem:
 // min_x max_y (x^T A y + c^T x - b^T y)
 // over the standard simplices Delta_n and Delta_m.
-int linarm_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol) {
+int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol) {
     if (n <= 0 || m <= 0) return -1;
 
     // Bilinear saddle on simplices Delta_n x Delta_m:
@@ -220,12 +210,12 @@ int linarm_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, co
         }
     }
 
-    return linarm_ky_fan_extragradient_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
+    return sgk_ky_fan_extragradient_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
 }
 
 // Extragradient fallback (Korpelevich). Returns 0 when the projected step
 // falls below tol, and 1 if the iteration budget runs out.
-extern "C" int linarm_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
+extern "C" int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
                                               double* x_out, double* y_out, int max_iter, double tol) {
     std::vector<double> x(n, 1.0 / n);
     std::vector<double> y(m, 1.0 / m);
@@ -279,15 +269,15 @@ extern "C" int linarm_ky_fan_extragradient_f64(int n, int m, const double* A, co
     return converged ? 0 : 1;
 }
 
-int32_t forged_shapley_value(int32_t n, const double *v, double *phi) {
-    return linarm_shapley_value_f64(n, v, phi);
+int32_t sgk_shapley_value(int32_t n, const double *v, double *phi) {
+    return sgk_shapley_value_f64(n, v, phi);
 }
 
-int32_t forged_ky_fan_minimax(int32_t n, int32_t m, const double *A,
+int32_t sgk_ky_fan_minimax(int32_t n, int32_t m, const double *A,
                               const double *c, const double *b,
                               double *x_out, double *y_out,
                               int32_t max_iter, double tol) {
-    return linarm_ky_fan_minimax_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
+    return sgk_ky_fan_minimax_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
 }
 
 } // extern "C"

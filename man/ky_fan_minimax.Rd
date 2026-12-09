@@ -2,7 +2,7 @@
 % Please edit documentation in R/minimax_zerosum.R
 \name{ky_fan_minimax}
 \alias{ky_fan_minimax}
-\title{Minimax Solvers for Continuous and Matrix Zero-Sum Games}
+\title{Ky Fan Minimax Saddle-Point Solver (Exact LP & Korpelevich Extragradient)}
 \usage{
 ky_fan_minimax(
   A,
@@ -27,18 +27,9 @@ ky_fan_minimax(
 \item{engine}{Execution engine: "exact" (LP simplex tableau), "native" (compiled C++), or "r".}
 }
 \value{
-An S3 object of class `zerosum_solution` with optimal strategies and value.
+An S3 object of class \code{zerosum_solution} with optimal strategies and value.
 }
 \description{
-Implementation of:
-1. Exact Zero-Sum Matrix Game Minimax Solver via compiled C++ Simplex Tableau LP
-   with Bland's rule (parity with gt/zerosum.hpp and matrixgame.go in Forged-lab).
-2. Ky Fan Minimax Bilinear Saddle-Point Solver via Korpelevich Extragradient Method
-   (parity with linarm_ky_fan_minimax_f64 in Forged-lab).
-3. Regret-Matching Self-Play (Hart & Mas-Colell 2000; parity with gt/zerosum.hpp).
-Ky Fan Minimax Saddle-Point Solver (Exact LP & Korpelevich Extragradient)
-}
-\details{
 Solves the continuous bilinear saddle-point minimax problem:
 \eqn{\min_{x \in \Delta_n} \max_{y \in \Delta_m} [ x^T A y + c^T x - b^T y ]}
 over probability simplices \eqn{\Delta_n} and \eqn{\Delta_m}. Supports exact linear programming

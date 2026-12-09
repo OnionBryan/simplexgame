@@ -21,3 +21,9 @@ Constructs a statistically sound confidence region for empirical compositions
 on S^3 by computing the Mahalanobis contour in unconstrained ILR space R^2,
 then pulling it back through the inverse ILR and projecting isometrically to 2D.
 }
+\examples{
+set.seed(1)
+X <- simplex_closure(matrix(rexp(90, rate = rep(c(1, 2, 3), each = 30)), 30, 3))
+ell <- simplex_confidence_ellipse(X, level = 0.9)
+head(ell$contour_2d, 3)
+}

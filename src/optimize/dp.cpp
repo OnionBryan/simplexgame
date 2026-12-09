@@ -1,8 +1,7 @@
 // dp.cpp — dynamic programming (item 4): 0/1 knapsack and stagewise resource
 // allocation. The DP recurrence is sequential and argmax-bound (each state's
 // value depends on earlier states, and we must recover WHICH choice attained the
-// max), so this is scalar rather than NEON-vectorised — kept in liboptimize for
-// one cgo surface. Mirrors the Go reference internal/optimize/dp.go exactly.
+// max), so this is scalar rather than vectorised.
 
 #include "optimize/optimize_capi.h"
 
@@ -12,7 +11,7 @@
 
 extern "C" {
 
-double forged_knapsack01(int32_t n, const int32_t *weights, const double *values,
+double sgk_knapsack01(int32_t n, const int32_t *weights, const double *values,
                          int32_t capacity, int32_t *take_out,
                          int32_t *take_count) {
     if (capacity < 0) {
@@ -45,7 +44,7 @@ double forged_knapsack01(int32_t n, const int32_t *weights, const double *values
     return dp[capacity];
 }
 
-double forged_dp_allocate(int32_t stages, int32_t budget, const double *returns,
+double sgk_dp_allocate(int32_t stages, int32_t budget, const double *returns,
                           int32_t rowlen, int32_t *alloc_out) {
     if (stages <= 0 || budget < 0) return 0.0;
     std::vector<double> f((size_t)budget + 1, 0.0); // f_0 ≡ 0

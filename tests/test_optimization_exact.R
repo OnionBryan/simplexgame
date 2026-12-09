@@ -1,4 +1,4 @@
-# The exact modularity search, the Forged-lab optimization kernels (linear program, KKT quadratic program,
+# The exact modularity search, the optimization kernels (linear program, KKT quadratic program,
 # dynamic programs) and the semiring algebra, each against brute force, a textbook value or a theorem.
 
 library(simplexgame)
@@ -61,7 +61,7 @@ set.seed(7); okl <- TRUE
 for (rep in 1:30) { n <- sample(2:6, 1); m <- sample(2:6, 1); Ar <- matrix(runif(m * n, 0.1, 4), m); br <- runif(m, 1, 20); cr <- runif(n, 0, 5)
   a1 <- lp_max_le(cr, Ar, br); a2 <- lp_solve(cr, Ar, rep("<=", m), br, maximize = TRUE)
   okl <- okl && near(a1$objective, a2$objective, 1e-7) && near(a1$objective, a1$objective_check, 1e-7) && all(Ar %*% a1$solution <= br + 1e-7) }
-check(okl, "Forged single-phase simplex, the gt tableau and the two-phase solver agree (30 random programs)")
+check(okl, "single-phase simplex, the tableau and the two-phase solver agree (30 random programs)")
 
 ## ---- Quadratic program by the KKT system ----
 q <- qp_equality(2 * diag(2), c(0, 0), matrix(1, 1, 2), 1)

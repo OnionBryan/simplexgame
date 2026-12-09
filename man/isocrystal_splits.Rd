@@ -16,3 +16,7 @@ TRUE when the isocrystal splits.
 An ordinary curve splits as the sum of isocrystals of slopes 0 and 1.
 A supersingular curve is basic, one slope, and does not split.
 }
+\examples{
+isocrystal_splits(ap = -3, p = 5)
+isocrystal_splits(ap = 0, p = 5)
+}

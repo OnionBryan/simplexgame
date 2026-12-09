@@ -20,8 +20,8 @@ lp_solve(objective, A, dir, rhs, maximize = FALSE, free = NULL)
 \item{free}{Logical vector of length n (or indices) of variables that may be negative.}
 }
 \value{
-A list with `status` (0 = optimal; 1 = infeasible, unbounded, or the iteration limit),
-  `objective` and `solution` (length n).
+A list with \code{status} (0 = optimal; 1 = infeasible, unbounded, or the iteration limit),
+\code{objective} and \code{solution} (length n).
 }
 \description{
 Solves min or max of c'x subject to rows of A x (<=, =, >=) b, with each variable either
@@ -37,6 +37,6 @@ lp_solve(c(3, 2), A, c("<=", "<="), c(4, 5), maximize = TRUE)
 }
 \references{
 Dantzig, G. B. (1963). Linear Programming and Extensions. Princeton University Press.
-  Bland, R. G. (1977). New finite pivoting rules for the simplex method. Mathematics of Operations
-  Research 2, 103-107.
+Bland, R. G. (1977). New finite pivoting rules for the simplex method. Mathematics of Operations
+Research 2, 103-107.
 }

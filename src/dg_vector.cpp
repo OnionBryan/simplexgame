@@ -4,7 +4,7 @@
 // in which the maximizer commits first (max_i min_j). The upper value is the
 // game in which the minimizer commits first (min_j max_i). The value used as
 // the Isaacs solution is the mixed saddle of that same one-slab matrix, solved
-// by the Forged zero-sum LP. Ky Fan is evaluated on the witness node, where
+// by the zero-sum LP. Ky Fan is evaluated on the witness node, where
 // the stage game has no pure saddle.
 //
 // Slab maps are the exact flows of the dynamics below (affine, simple motion,
@@ -13,7 +13,7 @@
 
 #include <Rcpp.h>
 #include "gt/zerosum.hpp"
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 
 #include <algorithm>
 #include <cmath>
@@ -63,7 +63,7 @@ Saddle solve_matrix(const std::vector<std::vector<double>>& payoff) {
     const gt::ZeroSumSolution sol = gt::solve_zero_sum(payoff);
     ++g_lp_calls;
     if (!sol.ok) {
-        stop("Forged zero-sum LP failed: %s", sol.err.c_str());
+        stop("zero-sum LP failed: %s", sol.err.c_str());
     }
     s.value = sol.value;
     s.row = sol.row;
@@ -78,7 +78,7 @@ double ky_fan_of(const std::vector<std::vector<double>>& payoff) {
     std::vector<double> x(static_cast<size_t>(n)), y(static_cast<size_t>(m));
     for (int i = 0; i < n; ++i)
         for (int j = 0; j < m; ++j) A[static_cast<size_t>(i * m + j)] = payoff[static_cast<size_t>(i)][static_cast<size_t>(j)];
-    const int rc = linarm_ky_fan_minimax_f64(n, m, A.data(), c.data(), b.data(), x.data(), y.data(), 20000, 1e-10);
+    const int rc = sgk_ky_fan_minimax_f64(n, m, A.data(), c.data(), b.data(), x.data(), y.data(), 20000, 1e-10);
     ++g_ky_calls;
     if (rc != 0) stop("Ky Fan minimax failed");
     double val = 0.0;
@@ -334,7 +334,7 @@ List c_dg_fixed_duration(NumericVector x, NumericVector y, double t_end, int sla
         Named("z_mix") = z_mix,
         Named("slab") = h,
         Named("slabs") = slabs,
-        Named("forged_lp_calls") = g_lp_calls,
+        Named("lp_calls") = g_lp_calls,
         Named("ky_fan_calls") = g_ky_calls,
         Named("ky_fan_value") = witness_ky,
         Named("witness") = witness + 1,
@@ -439,7 +439,7 @@ List c_dg_integrator_game(NumericVector x1, NumericVector x2, double t_end, int 
     const double hs = t_end / static_cast<double>(nsub);
     for (int k = 0; k < nsub; ++k) {
         // Exact affine step of the double integrator under frozen acceleration,
-        // cross-checked by the caller against paper5 when acc = 0.
+        // cross-checked by the caller against the exact rational flow when acc = 0.
         const double n2 = s2 + hs * acc;
         const double n1 = s1 + hs * s2 + 0.5 * hs * hs * acc;
         s1 = n1;
@@ -457,7 +457,7 @@ List c_dg_integrator_game(NumericVector x1, NumericVector x2, double t_end, int 
         }
     return List::create(
         Named("x") = vx, Named("y") = vy, Named("value") = vv, Named("lower") = vl, Named("upper") = vu,
-        Named("y_mix") = y_mix, Named("z_mix") = z_mix, Named("slab") = h, Named("forged_lp_calls") = g_lp_calls,
+        Named("y_mix") = y_mix, Named("z_mix") = z_mix, Named("slab") = h, Named("lp_calls") = g_lp_calls,
         Named("traj_x1") = s1, Named("traj_x2") = s2, Named("accel") = acc, Named("node") = best + 1
     );
 }
@@ -570,7 +570,7 @@ List c_dg_pursuit(NumericVector x, NumericVector y, double vp, double ve, double
         Named("y_mix") = y_mix, Named("z_mix") = z_mix,
         Named("iterations") = used, Named("residual") = last, Named("residual_iteration") = last,
         Named("converged") = last < tol,
-        Named("forged_lp_calls") = g_lp_calls, Named("hji_residual") = residual, Named("hji_nodes") = residual_n,
+        Named("lp_calls") = g_lp_calls, Named("hji_residual") = residual, Named("hji_nodes") = residual_n,
         Named("capture_radius") = radius
     );
 }
@@ -646,7 +646,7 @@ List c_dg_aiming(NumericVector x, NumericVector y, double vp, double ve, double 
             vv[id] = value[static_cast<size_t>(id)];
         }
     return List::create(Named("x") = vx, Named("y") = vy, Named("value") = vv,
-                        Named("forged_lp_calls") = g_lp_calls, Named("slab") = h);
+                        Named("lp_calls") = g_lp_calls, Named("slab") = h);
 }
 
 // Game of kind on the line. Harbor is e <= 0. Capture is |e - p| small
@@ -772,7 +772,7 @@ List c_dg_battle(NumericVector evader, NumericVector pursuer, double vp, double 
         Named("x") = vx, Named("y") = vy, Named("value") = vv,
         Named("barrier_e") = NumericVector(bx.begin(), bx.end()),
         Named("barrier_p") = NumericVector(by.begin(), by.end()),
-        Named("forged_lp_calls") = g_lp_calls
+        Named("lp_calls") = g_lp_calls
     );
 }
 
@@ -867,11 +867,11 @@ List c_dg_survival(NumericVector x, double vp, double ve, int slabs) {
         vx[i] = grid[static_cast<size_t>(i)];
         vv[i] = eval_quad(grid[static_cast<size_t>(i)]);
     }
-    return List::create(Named("x") = vx, Named("value") = vv, Named("forged_lp_calls") = g_lp_calls, Named("slab") = h);
+    return List::create(Named("x") = vx, Named("value") = vv, Named("lp_calls") = g_lp_calls, Named("slab") = h);
 }
 
 // Time to the point (1, 0) at unit speed for a single mover (the minimizer).
-// The maximizer has one null action, so the inner matrix is still a Forged LP.
+// The maximizer has one null action, so the inner matrix is still a zero-sum LP.
 // With wall = FALSE the straight segment has length 1.
 // With wall = TRUE the closed half-segment x = 1/2, y < 1/2 is forbidden, and
 // the shortest admissible path is (0,0) -> (1/2,1/2) -> (1,0), of length sqrt(2).
@@ -952,7 +952,7 @@ List c_dg_restricted(int n_side, bool wall) {
     return List::create(
         Named("time") = value[static_cast<size_t>(id0)],
         Named("wall") = wall,
-        Named("forged_lp_calls") = g_lp_calls,
+        Named("lp_calls") = g_lp_calls,
         Named("slab") = h
     );
 }
@@ -990,7 +990,7 @@ List c_dg_dispersal(NumericVector y, double t_end, int slabs) {
     // The classical value is the lower delta-game (maximizer commits, minimizer
     // answers). Its pure saddle cancels and the value stays |y|. The mixed LP
     // value is larger at the origin because |·| penalizes a coin-flip; that
-    // mixture is still what the Forged solver returns on the dispersal node.
+    // mixture is still what the LP solver returns on the dispersal node.
     std::vector<double> value(static_cast<size_t>(n)), mixed(static_cast<size_t>(n));
     for (int i = 0; i < n; ++i) {
         value[static_cast<size_t>(i)] = std::fabs(grid[static_cast<size_t>(i)]);
@@ -1047,6 +1047,6 @@ List c_dg_dispersal(NumericVector y, double t_end, int slabs) {
         Named("y") = vy, Named("value") = vv, Named("mixed_value") = vm,
         Named("y_mix") = y_mix, Named("pure_gap") = pure_gap,
         Named("origin") = i0 + 1, Named("left_derivative") = left, Named("right_derivative") = right,
-        Named("forged_lp_calls") = g_lp_calls
+        Named("lp_calls") = g_lp_calls
     );
 }

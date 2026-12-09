@@ -20,11 +20,18 @@ unanimity games, v = sum_S d(S) u_S, given by d(S) = sum over T subset of S of (
 (Shapley 1953, Lemma 3). They are computed by the subset-sum (zeta/Moebius) recursion in n 2^n
 operations rather than the 3^n of the defining sum.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+d <- harsanyi_dividends(v)
+d
+all.equal(game_from_dividends(d), v)
+}
 \references{
 Harsanyi, J. C. (1959). A bargaining model for the cooperative n-person game. In
-  Contributions to the Theory of Games IV, 325-355. Shapley, L. S. (1953). A value for n-person games.
-  In Contributions to the Theory of Games II, 307-317.
+Contributions to the Theory of Games IV, 325-355. Shapley, L. S. (1953). A value for n-person games.
+In Contributions to the Theory of Games II, 307-317.
 }
 \seealso{
-[game_from_dividends()]
+\code{\link[=game_from_dividends]{game_from_dividends()}}
 }

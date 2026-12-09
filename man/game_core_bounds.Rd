@@ -12,9 +12,14 @@ game_core_bounds(v, n = NULL)
 \item{n}{Number of players (required when v is a function).}
 }
 \value{
-A list with `nonempty` and an n x 2 matrix `bounds` (columns `min`, `max`).
+A list with \code{nonempty} and an n x 2 matrix \code{bounds} (columns \code{min}, \code{max}).
 }
 \description{
 For every player, the smallest and the largest payoff among core allocations, by two linear
 programs per player on the package's simplex. The bounds are NA when the core is empty.
+}
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+game_core_bounds(v)$bounds
 }

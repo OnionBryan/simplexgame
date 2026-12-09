@@ -14,11 +14,11 @@ dp_knapsack(weights, values, capacity)
 \item{capacity}{Whole-number capacity.}
 }
 \value{
-A list with `value` and `items` (indices of the chosen items, ascending).
+A list with \code{value} and \code{items} (indices of the chosen items, ascending).
 }
 \description{
 The most valuable set of items whose whole-number weights fit the capacity, by the recursion over
-capacities (Bellman 1957), on Forged-lab's `forged_knapsack01`.
+capacities (Bellman 1957).
 }
 \examples{
 dp_knapsack(c(2, 3, 4, 5), c(3, 4, 5, 6), capacity = 5)

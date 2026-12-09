@@ -21,8 +21,11 @@ decreases strictly near an evolutionarily stable state (Hofbauer, Schuster and S
 Zeeman 1980) and is a constant of motion around the interior equilibrium of a zero-sum game. Its
 drift along a computed trajectory is therefore a direct measure of integration error in zero-sum games.
 }
+\examples{
+replicator_lyapunov(c(0.5, 0.3, 0.2), x_star = rep(1/3, 3))
+}
 \references{
 Hofbauer, J., Schuster, P., and Sigmund, K. (1979). A note on evolutionary stable
-  strategies and game dynamics. Journal of Theoretical Biology 81, 609-612. Zeeman, E. C. (1980).
-  Population dynamics from game theory. In Global Theory of Dynamical Systems, 471-497.
+strategies and game dynamics. Journal of Theoretical Biology 81, 609-612. Zeeman, E. C. (1980).
+Population dynamics from game theory. In Global Theory of Dynamical Systems, 471-497.
 }

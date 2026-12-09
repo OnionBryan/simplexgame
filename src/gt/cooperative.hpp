@@ -1,9 +1,8 @@
 #pragma once
-// Cooperative TU games — C++ port of the Go-only remainder of
-// forged/internal/gametheory: prenucleolus by Maschler sequential LPs
-// (nucleolus.go), Owen value under a coalition structure (owen.go), and
-// weighted-voting power indices (voting.go). The Shapley value and least-core
-// are already native (linarm_shapley_value_f64 / linarm_least_core_f64); this
+// Cooperative TU games: prenucleolus by Maschler sequential LPs,
+// Owen value under a coalition structure, and
+// weighted-voting power indices. The Shapley value and least-core
+// have their own kernels (sgk_shapley_value_f64 / sgk_least_core_f64); this
 // header calls them for the sub-pieces those solutions provide.
 #include <cmath>
 #include <cstddef>
@@ -12,7 +11,7 @@
 #include <vector>
 
 #include "gt/lp.hpp"
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 
 namespace gt {
 
@@ -449,7 +448,7 @@ inline PowerIndices voting_power(double quota, const std::vector<double>& weight
     for (int S = 0; S < full; ++S)
         if (wins(S)) v[size_t(S)] = 1;
     out.shapley_shubik.assign(size_t(n), 0.0);
-    if (linarm_shapley_value_f64(n, v.data(), out.shapley_shubik.data()) != 0) {
+    if (sgk_shapley_value_f64(n, v.data(), out.shapley_shubik.data()) != 0) {
         out.err = "native shapley failed";
         return out;
     }

@@ -15,3 +15,6 @@ Composition on the simplex.
 \description{
 Maps CLR coordinates back onto the simplex S^D.
 }
+\examples{
+clr_inverse(clr_transform(c(0.2, 0.3, 0.5)))
+}

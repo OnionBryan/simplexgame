@@ -14,8 +14,8 @@ bimatrix_nash(A, B = -A, tol = 1e-09)
 \item{tol}{Tolerance for nonnegativity and best-response checks.}
 }
 \value{
-A list with `equilibria` (each a list of `row_strategy`, `col_strategy`, `row_payoff`,
-  `col_payoff`), `n_equilibria` and `nondegenerate`.
+A list with \code{equilibria} (each a list of \code{row_strategy}, \code{col_strategy}, \code{row_payoff},
+\code{col_payoff}), \code{n_equilibria} and \code{nondegenerate}.
 }
 \description{
 Enumerates pairs of equal-sized supports, solves the indifference conditions on each, and keeps the
@@ -23,12 +23,20 @@ solutions that are probability vectors and mutual best responses. In a nondegene
 equilibrium has supports of equal size, so the enumeration is complete and returns all of them (an
 odd number, Lemke and Howson 1964; Wilson 1971). In a degenerate game it returns the equilibria
 with equal-sized supports on which the indifference system is nonsingular, which are the extreme
-points of the equilibrium components reachable this way, and `nondegenerate` is FALSE when a
+points of the equilibrium components reachable this way, and \code{nondegenerate} is FALSE when a
 singular support system or an equilibrium with extra best responses is met.
+}
+\examples{
+# Battle of the sexes: two pure equilibria and one mixed
+A <- matrix(c(2, 0, 0, 1), 2, byrow = TRUE)
+B <- matrix(c(1, 0, 0, 2), 2, byrow = TRUE)
+eq <- bimatrix_nash(A, B)
+eq$n_equilibria
+eq$equilibria[[eq$n_equilibria]]$row_strategy
 }
 \references{
 Nash, J. (1951). Non-cooperative games. Annals of Mathematics 54, 286-295.
-  Lemke, C. E., and Howson, J. T. (1964). Equilibrium points of bimatrix games. SIAM Journal on
-  Applied Mathematics 12, 413-423. von Stengel, B. (2007). Equilibrium computation for two-player
-  games in strategic and extensive form. In Algorithmic Game Theory, 53-78.
+Lemke, C. E., and Howson, J. T. (1964). Equilibrium points of bimatrix games. SIAM Journal on
+Applied Mathematics 12, 413-423. von Stengel, B. (2007). Equilibrium computation for two-player
+games in strategic and extensive form. In Algorithmic Game Theory, 53-78.
 }

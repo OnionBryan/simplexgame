@@ -4,7 +4,7 @@
 // delta. Inside a slab the state follows the scalar affine/bilinear dynamics
 //   x' = alpha * x + beta_y * y + beta_z * z + beta_yz * y * z + gamma.
 // The maximizer (row) owns the pure actions `y`; the minimizer (column) owns
-// `z`. The inner saddle of the one-slab payoff matrix is the Forged-lab
+// `z`. The inner saddle of the one-slab payoff matrix is the
 // zero-sum LP (gt::solve_zero_sum), the same solver as solve_zerosum_matrix.
 //
 // The slab map itself is the exact affine flow, which is the 1-D case of the
@@ -143,7 +143,7 @@ struct Saddle {
 
 Saddle solve_payoff(const std::vector<std::vector<double>>& payoff) {
     const gt::ZeroSumSolution sol = gt::solve_zero_sum(payoff);
-    if (!sol.ok) stop("Forged zero-sum LP failed inside the delta-game: %s", sol.err.c_str());
+    if (!sol.ok) stop("zero-sum LP failed inside the delta-game: %s", sol.err.c_str());
     return Saddle{sol.value, sol.row, sol.col};
 }
 

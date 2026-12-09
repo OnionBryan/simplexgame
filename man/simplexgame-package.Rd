@@ -21,11 +21,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Bryan Gibson \email{bgibson12@student.gsu.edu}
+\strong{Maintainer}: Bryan Gibson \email{bgibson12@student.gsu.edu} [copyright holder]
 
 Authors:
 \itemize{
-  \item Bryan Gibson \email{bgibson12@student.gsu.edu}
+  \item Bryan Gibson \email{bgibson12@student.gsu.edu} [copyright holder]
 }
 
 }

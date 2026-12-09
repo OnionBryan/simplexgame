@@ -10,7 +10,7 @@ solve_zerosum_matrix(payoff)
 \item{payoff}{Payoff matrix for row player (m x n).}
 }
 \value{
-An S3 object of class `zerosum_solution` with optimal strategies and value.
+An S3 object of class \code{zerosum_solution} with optimal strategies and value.
 }
 \description{
 Solves two-player zero-sum matrix games by formulating von Neumann's minimax

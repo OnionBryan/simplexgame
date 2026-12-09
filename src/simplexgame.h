@@ -67,25 +67,20 @@ int32_t sg_fiber_hamiltonian(int32_t d, int32_t n, int32_t m,
                              double *H_out);
 
 /* ==========================================================================
- * 2. In-Process paper5cat Bridge (Runtime dlopen + Portable Exact Fallback)
+ * 2. Exact integer arithmetic
  * ========================================================================== */
 
-/* Returns 1 if libpaper5cat.dylib is loaded in-process (GHC RTS initialized with
- * --install-signal-handlers=no -xb0x20000000000), 0 if using portable C++ fallback. */
-int32_t sg_paper5_is_loaded(void);
-
-int64_t sg_paper5_ec_ap(int64_t a, int64_t b, int64_t p, int32_t *used_dylib);
-int32_t sg_paper5_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
-                              int64_t g, int64_t *out6, int32_t *used_dylib);
-int32_t sg_paper5_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
-                             int64_t *out_coeffs, int32_t *used_dylib);
-int32_t sg_paper5_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
-                                 int64_t t_den, int64_t *out4, int32_t *used_dylib);
-int32_t sg_paper5_critical_group(int32_t n, int32_t ne, const int64_t *edges,
-                                 int64_t *invariant_factors, int64_t *tree_count,
-                                 int32_t *used_dylib);
-int32_t sg_paper5_snf(int32_t rows, int32_t cols, const int64_t *mat,
-                      int64_t *factors_out, int32_t *rank_out, int32_t *used_dylib);
+int64_t sg_ec_ap(int64_t a, int64_t b, int64_t p);
+int32_t sg_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
+                       int64_t g, int64_t *out6);
+int32_t sg_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
+                      int64_t *out_coeffs);
+int32_t sg_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
+                          int64_t t_den, int64_t *out4);
+int32_t sg_critical_group(int32_t n, int32_t ne, const int64_t *edges,
+                          int64_t *invariant_factors, int64_t *tree_count);
+int32_t sg_snf(int32_t rows, int32_t cols, const int64_t *mat,
+               int64_t *factors_out, int32_t *rank_out);
 
 #ifdef __cplusplus
 }

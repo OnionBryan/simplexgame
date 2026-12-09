@@ -36,6 +36,10 @@
 #'   `partition` and `block_values` are returned with it.
 #' @references Aumann, R. J., and Dreze, J. H. (1974). Cooperative games with coalition structures.
 #'   International Journal of Game Theory 3, 217-237.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_aumann_dreze(v, partition = list(c(1, 2), 3))
 #' @export
 game_aumann_dreze <- function(v, partition, n = NULL, player_names = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -74,6 +78,12 @@ game_aumann_dreze <- function(v, partition, n = NULL, player_names = NULL) {
 #'   manageable combinational auctions. Management Science 44, 1131-1147. Sandholm, T., Larson, K.,
 #'   Andersson, M., Shehory, O., and Tohme, F. (1999). Coalition structure generation with worst case
 #'   guarantees. Artificial Intelligence 111, 209-238.
+#' @examples
+#' # {1,2} and {3} apart are worth 4 + 1 = 5, more than the grand coalition (4)
+#' v <- c(0, 1, 1, 4, 1, 2, 2, 4)
+#' cs <- coalition_structure_optimal(v)
+#' cs$value
+#' cs$partition
 #' @export
 coalition_structure_optimal <- function(v, n = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -130,6 +140,9 @@ coalition_structure_optimal <- function(v, n = NULL) {
 #' @references Aumann, R. J., and Dreze, J. H. (1974). Cooperative games with coalition structures.
 #'   International Journal of Game Theory 3, 217-237. Greenberg, J. (1994). Coalition structures. In
 #'   Handbook of Game Theory with Economic Applications 2, 1305-1337.
+#' @examples
+#' v <- c(0, 1, 1, 4, 1, 2, 2, 4)
+#' game_partition_stability(v, partition = list(c(1, 2), 3))$stable
 #' @export
 game_partition_stability <- function(v, partition, n = NULL, tol = 1e-7) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -167,6 +180,10 @@ game_partition_stability <- function(v, partition, n = NULL, tol = 1e-7) {
 #' @param v Characteristic vector of length 2^n, or a function v(S).
 #' @param n Number of players (required when v is a function).
 #' @return A list with `nonempty` and an n x 2 matrix `bounds` (columns `min`, `max`).
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_core_bounds(v)$bounds
 #' @export
 game_core_bounds <- function(v, n = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -194,6 +211,10 @@ game_core_bounds <- function(v, n = NULL) {
 #' @references Bachrach, Y., Elkind, E., Meir, R., Pasechnik, D., Zuckerman, M., Rothe, J., and
 #'   Rosenschein, J. S. (2009). The cost of stability in coalitional games. In Algorithmic Game Theory
 #'   (SAGT 2009), 122-134.
+#' @examples
+#' # Three-player majority game: the core is empty
+#' v <- weighted_voting_game(quota = 2, weights = c(1, 1, 1))
+#' game_cost_of_stability(v)$cost
 #' @export
 game_cost_of_stability <- function(v, n = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -222,6 +243,11 @@ game_cost_of_stability <- function(v, n = NULL) {
 #' @references Aumann, R. J. (1974). Subjectivity and correlation in randomized strategies. Journal of
 #'   Mathematical Economics 1, 67-96. Hart, S., and Schmeidler, D. (1989). Existence of correlated
 #'   equilibria. Mathematics of Operations Research 14, 18-25.
+#' @examples
+#' # Chicken: the welfare-maximizing correlated equilibrium avoids (Dare, Dare)
+#' A <- matrix(c(6, 2, 7, 0), 2, byrow = TRUE)
+#' ce <- correlated_equilibrium(A, t(A))
+#' round(ce$distribution, 3)
 #' @export
 correlated_equilibrium <- function(A, B = -A, objective = c("welfare", "row", "col")) {
   objective <- match.arg(objective)

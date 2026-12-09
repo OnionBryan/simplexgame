@@ -22,34 +22,40 @@ graph_communities(
 
 \item{directed}{Use Leicht-Newman directed modularity ("louvain" and "louvain_one_level" only).}
 
-\item{n}{Number of nodes when `graph` is an edge matrix.}
+\item{n}{Number of nodes when \code{graph} is an edge matrix.}
 
 \item{n_orders}{Number of node orders to try (1 = the given order only).}
 }
 \value{
-A list of class `graph_communities`: `membership` (labels 1..k in order of first appearance),
-  `modularity`, `n_communities`, `sizes`, `connected` (whether each community is connected inside;
-  weakly, for a directed graph), `levels`, and for `n_orders` > 1 `modularity_runs` and `agreement`
-  (the mean adjusted Rand index between the best partition and the others).
+A list of class \code{graph_communities}: \code{membership} (labels 1..k in order of first appearance),
+\code{modularity}, \code{n_communities}, \code{sizes}, \code{connected} (whether each community is connected inside;
+weakly, for a directed graph), \code{levels}, and for \code{n_orders} > 1 \code{modularity_runs} and \code{agreement}
+(the mean adjusted Rand index between the best partition and the others).
 }
 \description{
 Maximizes modularity by greedy local moving of nodes (Blondel et al. 2008), optionally followed by
 aggregation of communities into nodes and repetition ("louvain"), and by the refinement step of
 Traag, Waltman and van Eck (2019) before each aggregation ("leiden"), which guarantees that every
 community is connected; Louvain alone can return a community that is internally disconnected.
-"louvain_one_level" is the local-moving phase only and reproduces Forged-lab's Go implementation
-node for node. The procedure is deterministic for a given node order; `n_orders` > 1 reruns it on
+"louvain_one_level" is the local-moving phase only. The procedure is deterministic for a given node order; \code{n_orders} > 1 reruns it on
 random relabelings of the nodes, keeps the partition with the highest modularity, and reports how much
 the partitions agree, since modularity has many near-optimal partitions (Good, de Montjoye and
 Clauset 2010). Modularity also has a resolution limit (Fortunato and Barthelemy 2007): at
 resolution 1 it merges small groups in large networks, so partitions should be compared across
-values of `resolution`.
+values of \code{resolution}.
+}
+\examples{
+# Two triangles joined by the edge 3 -- 4
+edges <- rbind(c(1, 2), c(2, 3), c(1, 3), c(4, 5), c(5, 6), c(4, 6), c(3, 4))
+cm <- graph_communities(edges, method = "leiden", n = 6)
+cm$membership
+cm$modularity
 }
 \references{
 Blondel, V. D., Guillaume, J.-L., Lambiotte, R., and Lefebvre, E. (2008). Fast unfolding of
-  communities in large networks. Journal of Statistical Mechanics P10008. Traag, V. A., Waltman, L., and
-  van Eck, N. J. (2019). From Louvain to Leiden: guaranteeing well-connected communities. Scientific
-  Reports 9, 5233. Fortunato, S., and Barthelemy, M. (2007). Resolution limit in community detection.
-  PNAS 104, 36-41. Good, B. H., de Montjoye, Y.-A., and Clauset, A. (2010). Performance of modularity
-  maximization in practical contexts. Physical Review E 81, 046106.
+communities in large networks. Journal of Statistical Mechanics P10008. Traag, V. A., Waltman, L., and
+van Eck, N. J. (2019). From Louvain to Leiden: guaranteeing well-connected communities. Scientific
+Reports 9, 5233. Fortunato, S., and Barthelemy, M. (2007). Resolution limit in community detection.
+PNAS 104, 36-41. Good, B. H., de Montjoye, Y.-A., and Clauset, A. (2010). Performance of modularity
+maximization in practical contexts. Physical Review E 81, 046106.
 }

@@ -13,15 +13,21 @@ find_simplex_equilibria(game, grid_res = 20, tol = 1e-05, n_dim = 3)
 
 \item{tol}{Convergence tolerance.}
 
-\item{n_dim}{Strategy dimension when `game` is a function (default 3).}
+\item{n_dim}{Strategy dimension when \code{game} is a function (default 3).}
 }
 \value{
 A list of equilibria with their states, stability classifications, eigenvalues and
-  `continuum_dim`: 0 for an isolated rest point; d > 0 when the point is the minimum-norm
-  representative of a d-dimensional continuum of rest points on its face (a warning names
-  those faces).
+\code{continuum_dim}: 0 for an isolated rest point; d > 0 when the point is the minimum-norm
+representative of a d-dimensional continuum of rest points on its face (a warning names
+those faces).
 }
 \description{
 Uses root-finding on the tangent manifold across simplex faces to locate
 stationary points (where dx/dt = 0).
+}
+\examples{
+# Coordination game: three pure attractors and the unstable mixed rest points
+eq <- find_simplex_equilibria(diag(3), grid_res = 8)
+length(eq)
+t(sapply(eq, function(e) round(e$state, 3)))
 }

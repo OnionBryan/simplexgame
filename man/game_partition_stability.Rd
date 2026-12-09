@@ -16,10 +16,10 @@ game_partition_stability(v, partition, n = NULL, tol = 1e-07)
 \item{tol}{Tolerance on epsilon, relative to max(1, max |v|).}
 }
 \value{
-A list with `stable` (the core of (v, B) is nonempty), `epsilon` (the LP optimum),
-  `allocation` (the LP's point), `blocking` (labels of the coalitions whose excess equals epsilon,
-  when epsilon > 0), `welfare` (sum of block worths), `optimal_welfare` and `optimal_partition`
-  (from [coalition_structure_optimal()]), `welfare_gap`, and `aumann_dreze_in_core`.
+A list with \code{stable} (the core of (v, B) is nonempty), \code{epsilon} (the LP optimum),
+\code{allocation} (the LP's point), \code{blocking} (labels of the coalitions whose excess equals epsilon,
+when epsilon > 0), \code{welfare} (sum of block worths), \code{optimal_welfare} and \code{optimal_partition}
+(from \code{\link[=coalition_structure_optimal]{coalition_structure_optimal()}}), \code{welfare_gap}, and \code{aumann_dreze_in_core}.
 }
 \description{
 Asks whether a given partition of the players can be sustained by some division of each block's
@@ -29,11 +29,15 @@ linear program  min epsilon  subject to x(C) = v(C) for the blocks and x(S) + ep
 other coalitions  measures how far the partition is from stable: the core is nonempty exactly when
 the optimum is at most zero, and otherwise epsilon is the smallest amount by which some coalition
 must be left short. A partition with a nonempty core is always welfare-optimal (the sum of its
-blocks' worths equals the best achievable over all partitions), so `welfare_gap` > 0 already rules
-stability out. The program is solved on the package's own simplex ([lp_solve()]).
+blocks' worths equals the best achievable over all partitions), so \code{welfare_gap} > 0 already rules
+stability out. The program is solved on the package's own simplex (\code{\link[=lp_solve]{lp_solve()}}).
+}
+\examples{
+v <- c(0, 1, 1, 4, 1, 2, 2, 4)
+game_partition_stability(v, partition = list(c(1, 2), 3))$stable
 }
 \references{
 Aumann, R. J., and Dreze, J. H. (1974). Cooperative games with coalition structures.
-  International Journal of Game Theory 3, 217-237. Greenberg, J. (1994). Coalition structures. In
-  Handbook of Game Theory with Economic Applications 2, 1305-1337.
+International Journal of Game Theory 3, 217-237. Greenberg, J. (1994). Coalition structures. In
+Handbook of Game Theory with Economic Applications 2, 1305-1337.
 }

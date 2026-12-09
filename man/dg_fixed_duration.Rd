@@ -20,7 +20,12 @@ An object of class \code{dg_grid}.
 State \eqn{(x, y)} with \eqn{x' = u + v}, \eqn{y' = 1}, \eqn{u, v \in \{-1, 1\}},
 terminal payoff \eqn{x^2 + y}. The lower value is the game in which the
 maximizer commits on the slab. The upper value is the game in which the
-minimizer commits. The mixed value is the Forged zero-sum saddle of the
+minimizer commits. The mixed value is the zero-sum saddle of the
 same slab matrix. All three approach \eqn{x^2 + y + T} as the slab width
 shrinks. At \eqn{x = 0} that matrix has no pure saddle.
+}
+\examples{
+g <- dg_fixed_duration(seq(-3, 3, length.out = 9), seq(0, 1, length.out = 3),
+                       t_end = 0.5, slabs = 4)
+g
 }

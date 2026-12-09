@@ -15,3 +15,6 @@ Closed composition summing to 1.
 \description{
 Rescales a positive vector or rows of a matrix to sum to 1.
 }
+\examples{
+simplex_closure(c(2, 3, 5))
+}

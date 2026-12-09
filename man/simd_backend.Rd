@@ -15,3 +15,6 @@ fused multiply-add or SSE2 on x86-64, and on a plain C++ loop anywhere else (or 
 built with -DSIMPLEXGAME_NO_SIMD). The choice is made when the package is compiled. Results agree
 across backends to rounding error, about 1e-15 relative.
 }
+\examples{
+simd_backend()
+}

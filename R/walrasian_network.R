@@ -1,17 +1,15 @@
-#' Networked Walrasian Price Tâtonnement (Damped Wave Equation on Graph Laplacians)
-#'
-#' Simulates spatial general equilibrium price dynamics over broker networks
-#' modeled as a second-order hyperbolic PDE (damped wave equation):
-#' dp/dt = v
-#' dv/dt = alpha * Z(p) + beta * (L * p) - gamma * v
-#' with Runge-Kutta 4th order integration, sparse graph support, and non-negative price reflection.
-#' (Parity with linarm_network_tatonnement_rk4_f64 in Forged-lab).
-
 #' Walrasian Tâtonnement Phase Derivative
 #'
-#' Evaluates [dp/dt, dv/dt] for the coupled price-momentum system.
+#' Evaluates (dp/dt, dv/dt) for the coupled price-momentum system.
 #'
-#' @param state Combined vector of length 2*n: state[1:n] = p (prices), state[(n+1):(2*n)] = v (velocities).
+#' The model is spatial general-equilibrium price dynamics over a broker network,
+#' written as a damped wave equation on the graph:
+#' \deqn{dp/dt = v, \qquad dv/dt = \alpha Z(p) + \beta L p - \gamma v.}
+#' [walrasian_tatonnement_rk4()] integrates it by fourth-order Runge-Kutta, with
+#' sparse graph support and non-negative price reflection.
+#'
+#' @param state Combined vector of length `2 * n`: `state[1:n]` holds the prices p and
+#'   `state[(n + 1):(2 * n)]` the velocities v.
 #' @param n Dimension (number of commodities / broker nodes).
 #' @param Z Excess demand vector (length n) or function Z(p) returning length n.
 #' @param L Network graph Laplacian in Jost's sign, L = A - D (adjacency minus degree; negative semidefinite), n x n,
@@ -21,6 +19,11 @@
 #' @param beta Network spatial diffusion coefficient (arbitrage transmission across graph L).
 #' @param gamma Damping / friction coefficient (viscous market drag).
 #' @return Derivative vector dstate of length 2*n.
+#' @examples
+#' # Path graph on three nodes, Laplacian in the sign L = A - D
+#' L <- matrix(c(-1, 1, 0, 1, -2, 1, 0, 1, -1), 3, byrow = TRUE)
+#' state <- c(1, 2, 4, 0, 0, 0)    # prices, then velocities
+#' walrasian_deriv(state, n = 3, Z = c(0, 0, 0), L = L, alpha = 1, beta = 0.5, gamma = 0.3)
 #' @export
 walrasian_deriv <- function(state, n, Z, L, alpha, beta, gamma) {
   p <- state[1:n]
@@ -90,7 +93,7 @@ walrasian_tatonnement_rk4 <- function(p_init, v_init = NULL, Z, L,
 
   # Fast C++ path if Z is a static vector and engine is auto or native
   if ((engine == "native" || (engine == "auto" && is.numeric(Z))) && is.matrix(L)) {
-    cpp_res <- c_linarm_network_tatonnement(
+    cpp_res <- c_network_tatonnement(
       p = p_init, v = v_init, Z = as.numeric(Z), L = as.matrix(L),
       alpha = alpha, beta = beta, gamma = gamma, dt = dt, steps = steps
     )

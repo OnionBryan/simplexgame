@@ -1,14 +1,17 @@
-#' Publication-Quality Simplex Visualizations (ggplot2)
-#'
-#' Functions to generate camera-ready equilateral ternary simplex frames,
-#' vector field phase portraits, continuous trajectory streamlines,
-#' Aitchison confidence ellipses, and equilibria markers.
+# Publication-Quality Simplex Visualizations (ggplot2)
+#
+# Functions to generate camera-ready equilateral ternary simplex frames,
+# vector field phase portraits, continuous trajectory streamlines,
+# Aitchison confidence ellipses, and equilibria markers.
 
 #' Generate Simplex Frame and Internal Coordinate Grid Lines
 #'
 #' @param labels Character vector of length 3 for the vertices (bottom-left, bottom-right, top).
 #' @param grid_intervals Numeric intervals for interior grid guidelines (default seq(0.2, 0.8, by = 0.2)).
 #' @return A list containing data frames for triangle boundary, grid lines, and vertex labels.
+#' @examples
+#' frame <- simplex_frame_data(labels = c("Rock", "Paper", "Scissors"))
+#' names(frame)
 #' @export
 simplex_frame_data <- function(labels = c("Strategy 1", "Strategy 2", "Strategy 3"),
                                grid_intervals = seq(0.2, 0.8, by = 0.2)) {

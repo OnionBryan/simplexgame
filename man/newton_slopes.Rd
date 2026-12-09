@@ -18,3 +18,7 @@ A length-2 numeric vector of slopes.
 Ordinary curves give slopes (0, 1). Supersingular curves, those with
 p dividing a_p, give the basic isocrystal of slope 1/2.
 }
+\examples{
+newton_slopes(ap = -3, p = 5)    # ordinary
+newton_slopes(ap = 0, p = 5)     # supersingular
+}

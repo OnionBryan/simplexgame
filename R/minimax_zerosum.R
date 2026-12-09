@@ -1,11 +1,10 @@
-#' Minimax Solvers for Continuous and Matrix Zero-Sum Games
-#'
-#' Implementation of:
-#' 1. Exact Zero-Sum Matrix Game Minimax Solver via compiled C++ Simplex Tableau LP
-#'    with Bland's rule (parity with gt/zerosum.hpp and matrixgame.go in Forged-lab).
-#' 2. Ky Fan Minimax Bilinear Saddle-Point Solver via Korpelevich Extragradient Method
-#'    (parity with linarm_ky_fan_minimax_f64 in Forged-lab).
-#' 3. Regret-Matching Self-Play (Hart & Mas-Colell 2000; parity with gt/zerosum.hpp).
+# Minimax Solvers for Continuous and Matrix Zero-Sum Games
+#
+# Implementation of:
+# 1. Exact Zero-Sum Matrix Game Minimax Solver via compiled C++ Simplex Tableau LP
+#    with Bland's rule.
+# 2. Ky Fan Minimax Bilinear Saddle-Point Solver via Korpelevich Extragradient Method.
+# 3. Regret-Matching Self-Play (Hart & Mas-Colell 2000).
 
 #' Ky Fan Minimax Saddle-Point Solver (Exact LP & Korpelevich Extragradient)
 #'
@@ -58,7 +57,7 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
   }
 
   if (engine == "native") {
-    res <- c_linarm_ky_fan_minimax(A, c, b, max_iter, tol)
+    res <- c_ky_fan_extragradient(A, c, b, max_iter, tol)
     out <- list(
       row_strategy = res$x,
       col_strategy = res$y,
@@ -123,6 +122,10 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
 #' @param iters Number of self-play iterations (default 25000).
 #' @param engine Execution engine: "native" (compiled C++) or "r".
 #' @return An S3 object of class `zerosum_solution`.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' # Average play approaches the uniform mixed strategy and the value 0
+#' regret_matching_zerosum(A, iters = 5000)
 #' @export
 regret_matching_zerosum <- function(payoff, iters = 25000, engine = c("native", "r")) {
   engine <- match.arg(engine)

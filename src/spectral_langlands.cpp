@@ -1,8 +1,8 @@
 #include <Rcpp.h>
 #include "simplexgame.h"
-#include "linarm/dec.hpp"
-#include "linarm/dec_space.hpp"
-#include "m5/fneon_reference.h"
+#include "kernels/dec.hpp"
+#include "kernels/dec_space.hpp"
+#include "kernels/dec_kernels.h"
 
 #include <algorithm>
 #include <climits>
@@ -11,10 +11,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#if !defined(_WIN32)
-#include <dlfcn.h>
-#endif
-#include <mutex>
 #include <numeric>
 #include <string>
 #include <utility>
@@ -51,8 +47,8 @@ int64_t legendre_mod(int64_t a, int64_t p) {
     int64_t base = t;
     int64_t expn = (p - 1) / 2;
     while (expn > 0) {
-        if (expn & 1) ls = static_cast<int64_t>((__int128(ls) * base) % p);
-        base = static_cast<int64_t>((__int128(base) * base) % p);
+        if (expn & 1) ls = static_cast<int64_t>((__int128_t(ls) * base) % p);
+        base = static_cast<int64_t>((__int128_t(base) * base) % p);
         expn >>= 1;
     }
     return (ls == p - 1) ? -1 : ls;
@@ -198,7 +194,7 @@ int32_t sg_sato_tate_moment(int32_t k, int64_t *out) {
         return 0;
     }
     int32_t m = k / 2;
-    __int128 c = 1;
+    __int128_t c = 1;
     for (int32_t i = 1; i <= m; ++i) {
         c = (c * (m + i)) / i;
     }
@@ -226,9 +222,9 @@ int32_t sg_ec_point_count(int64_t a, int64_t b, int64_t p, int64_t *out) {
     if (p < 3 || (p % 2 == 0) || !out) return -1;
     int64_t s = 1; // Point at infinity
     for (int64_t x = 0; x < p; ++x) {
-        int64_t x2 = static_cast<int64_t>((__int128(x) * x) % p);
-        int64_t x3 = static_cast<int64_t>((__int128(x2) * x) % p);
-        int64_t ax = static_cast<int64_t>((__int128(mod_pos(a, p)) * x) % p);
+        int64_t x2 = static_cast<int64_t>((__int128_t(x) * x) % p);
+        int64_t x3 = static_cast<int64_t>((__int128_t(x2) * x) % p);
+        int64_t ax = static_cast<int64_t>((__int128_t(mod_pos(a, p)) * x) % p);
         int64_t rhs = mod_pos(x3 + ax + mod_pos(b, p), p);
         s += 1 + legendre_mod(rhs, p);
     }
@@ -256,71 +252,10 @@ int32_t sg_fiber_hamiltonian(int32_t d, int32_t n, int32_t m,
 } // extern "C"
 
 /* ==========================================================================
- * Part 2: In-Process libpaper5cat.dylib Loader + Portable C++ Exact Fallback
+ * Part 2: Exact integer arithmetic (elliptic curves, trees, zeta, Smith normal form)
  * ========================================================================== */
 
 namespace {
-
-struct Paper5Runtime {
-    void *handle = nullptr;
-    bool loaded = false;
-    std::string dylib_path;
-
-    void (*fn_my_hs_init)(void) = nullptr;
-    int64_t (*fn_ec_ap)(int64_t, int64_t, int64_t) = nullptr;
-    int32_t (*fn_bruhat_tits)(int64_t, int64_t, int64_t, int64_t, int64_t, int64_t*) = nullptr;
-    int32_t (*fn_ihara_zeta)(int32_t, int32_t, const int64_t*, int64_t*) = nullptr;
-    int64_t (*fn_nilpotent_flow)(int64_t, int64_t, int64_t, int64_t, int64_t*) = nullptr;
-    int32_t (*fn_critical_group)(int32_t, int32_t, const int64_t*, int64_t*) = nullptr;
-    int64_t (*fn_jacobian_order)(int32_t, int32_t, const int64_t*) = nullptr;
-    int32_t (*fn_snf_factors)(int32_t, int32_t, const int64_t*, int64_t*) = nullptr;
-    int32_t (*fn_snf_rank)(int32_t, int32_t, const int64_t*) = nullptr;
-    int32_t (*fn_homology_profile)(int32_t, const int32_t*, const int64_t*, int32_t, int64_t*) = nullptr;
-};
-
-std::once_flag g_paper5_once;
-Paper5Runtime g_paper5;
-
-void init_paper5_runtime() {
-#if !defined(_WIN32)
-    const char *disable = std::getenv("SIMPLEXGAME_DISABLE_PAPER5");
-    if (disable && std::string(disable) == "1") return;
-
-    std::vector<std::string> candidates;
-    if (const char *env_p = std::getenv("SIMPLEXGAME_PAPER5_DYLIB")) {
-        if (*env_p) candidates.emplace_back(env_p);
-    }
-
-    for (const auto &path : candidates) {
-        void *h = dlopen(path.c_str(), RTLD_LAZY | RTLD_LOCAL);
-        if (!h) continue;
-        g_paper5.handle = h;
-        g_paper5.dylib_path = path;
-        g_paper5.fn_my_hs_init = reinterpret_cast<void (*)(void)>(dlsym(h, "my_hs_init"));
-        if (g_paper5.fn_my_hs_init) {
-            // b2_init.c configures --install-signal-handlers=no -xb0x20000000000
-            // so GHC RTS coexists cleanly inside R without signal or heap conflicts.
-            g_paper5.fn_my_hs_init();
-        }
-        g_paper5.fn_ec_ap = reinterpret_cast<int64_t (*)(int64_t, int64_t, int64_t)>(dlsym(h, "c_ec_ap"));
-        g_paper5.fn_bruhat_tits = reinterpret_cast<int32_t (*)(int64_t, int64_t, int64_t, int64_t, int64_t, int64_t*)>(dlsym(h, "c_bruhat_tits"));
-        g_paper5.fn_ihara_zeta = reinterpret_cast<int32_t (*)(int32_t, int32_t, const int64_t*, int64_t*)>(dlsym(h, "c_ihara_zeta"));
-        g_paper5.fn_nilpotent_flow = reinterpret_cast<int64_t (*)(int64_t, int64_t, int64_t, int64_t, int64_t*)>(dlsym(h, "c_paper5_nilpotent_flow"));
-        g_paper5.fn_critical_group = reinterpret_cast<int32_t (*)(int32_t, int32_t, const int64_t*, int64_t*)>(dlsym(h, "c_critical_group"));
-        g_paper5.fn_jacobian_order = reinterpret_cast<int64_t (*)(int32_t, int32_t, const int64_t*)>(dlsym(h, "c_jacobian_order"));
-        g_paper5.fn_snf_factors = reinterpret_cast<int32_t (*)(int32_t, int32_t, const int64_t*, int64_t*)>(dlsym(h, "c_snf_invariant_factors"));
-        g_paper5.fn_snf_rank = reinterpret_cast<int32_t (*)(int32_t, int32_t, const int64_t*)>(dlsym(h, "c_snf_rank"));
-        g_paper5.fn_homology_profile = reinterpret_cast<int32_t (*)(int32_t, const int32_t*, const int64_t*, int32_t, int64_t*)>(dlsym(h, "c_homology_profile"));
-        g_paper5.loaded = (g_paper5.fn_ec_ap != nullptr);
-        break;
-    }
-#endif
-}
-
-const Paper5Runtime& get_paper5() {
-    std::call_once(g_paper5_once, init_paper5_runtime);
-    return g_paper5;
-}
 
 int64_t padic_val_i64(int64_t p, int64_t n) {
     n = std::llabs(n);
@@ -1445,31 +1380,15 @@ int32_t portable_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
 
 extern "C" {
 
-int32_t sg_paper5_is_loaded(void) {
-    return get_paper5().loaded ? 1 : 0;
-}
-
-int64_t sg_paper5_ec_ap(int64_t a, int64_t b, int64_t p, int32_t *used_dylib) {
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_ec_ap) {
-        if (used_dylib) *used_dylib = 1;
-        return rt.fn_ec_ap(a, b, p);
-    }
-    if (used_dylib) *used_dylib = 0;
+int64_t sg_ec_ap(int64_t a, int64_t b, int64_t p) {
     int64_t pts = 0;
     if (sg_ec_point_count(a, b, p, &pts) != 0) return 0;
     return p + 1 - pts;
 }
 
-int32_t sg_paper5_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
-                              int64_t g, int64_t *out6, int32_t *used_dylib) {
+int32_t sg_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
+                              int64_t g, int64_t *out6) {
     if (!out6 || p < 2 || r < 0 || q_num == 0 || q_den == 0 || g < 0) return -1;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_bruhat_tits) {
-        if (used_dylib) *used_dylib = 1;
-        return rt.fn_bruhat_tits(p, r, q_num, q_den, g, out6);
-    }
-    if (used_dylib) *used_dylib = 0;
     int64_t pr_minus_1 = 1;
     for (int64_t i = 0; i < r - 1; ++i) pr_minus_1 *= p;
     int64_t pr = (r == 0) ? 1 : pr_minus_1 * p;
@@ -1485,27 +1404,15 @@ int32_t sg_paper5_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den
     return 0;
 }
 
-int32_t sg_paper5_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
-                             int64_t *out_coeffs, int32_t *used_dylib) {
+int32_t sg_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
+                             int64_t *out_coeffs) {
     if (nv < 1 || ne < 0 || !out_coeffs) return -1;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_ihara_zeta) {
-        if (used_dylib) *used_dylib = 1;
-        return rt.fn_ihara_zeta(nv, ne, edges, out_coeffs);
-    }
-    if (used_dylib) *used_dylib = 0;
     return portable_ihara_zeta(nv, ne, edges, out_coeffs);
 }
 
-int32_t sg_paper5_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
-                                 int64_t t_den, int64_t *out4, int32_t *used_dylib) {
+int32_t sg_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
+                                 int64_t t_den, int64_t *out4) {
     if (!out4 || t_den == 0) return 0;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_nilpotent_flow) {
-        if (used_dylib) *used_dylib = 1;
-        return static_cast<int32_t>(rt.fn_nilpotent_flow(x1, x2, t_num, t_den, out4));
-    }
-    if (used_dylib) *used_dylib = 0;
     if (t_den < 0) {
         t_num = -t_num;
         t_den = -t_den;
@@ -1520,17 +1427,9 @@ int32_t sg_paper5_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
     return 1;
 }
 
-int32_t sg_paper5_critical_group(int32_t n, int32_t ne, const int64_t *edges,
-                                 int64_t *invariant_factors, int64_t *tree_count,
-                                 int32_t *used_dylib) {
+int32_t sg_critical_group(int32_t n, int32_t ne, const int64_t *edges,
+                                 int64_t *invariant_factors, int64_t *tree_count) {
     if (n < 1 || ne < 0 || !invariant_factors || !tree_count) return -1;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_critical_group && rt.fn_jacobian_order) {
-        if (used_dylib) *used_dylib = 1;
-        *tree_count = rt.fn_jacobian_order(n, ne, edges);
-        return rt.fn_critical_group(n, ne, edges, invariant_factors);
-    }
-    if (used_dylib) *used_dylib = 0;
     ExactCriticalGroupResult cg = compute_exact_critical_group(n, ne, edges);
     if (!cg.valid) return -1;
     *tree_count = cg.jacobian_order.fits_i64()
@@ -1546,17 +1445,9 @@ int32_t sg_paper5_critical_group(int32_t n, int32_t ne, const int64_t *edges,
     return count;
 }
 
-int32_t sg_paper5_snf(int32_t rows, int32_t cols, const int64_t *mat,
-                      int64_t *factors_out, int32_t *rank_out, int32_t *used_dylib) {
+int32_t sg_snf(int32_t rows, int32_t cols, const int64_t *mat,
+                      int64_t *factors_out, int32_t *rank_out) {
     if (rows < 1 || cols < 1 || !mat || !factors_out || !rank_out) return -1;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_snf_factors && rt.fn_snf_rank) {
-        if (used_dylib) *used_dylib = 1;
-        int32_t r = rt.fn_snf_factors(rows, cols, mat, factors_out);
-        *rank_out = r;
-        return r;
-    }
-    if (used_dylib) *used_dylib = 0;
     return portable_snf(rows, cols, mat, factors_out, rank_out);
 }
 
@@ -1712,30 +1603,12 @@ NumericMatrix c_sg_fiber_hamiltonian(NumericVector cotangent, NumericVector velo
 }
 
 // [[Rcpp::export]]
-List c_sg_native_status() {
-    const auto &rt = get_paper5();
-#ifdef SIMPLEXGAME_HAVE_FNEON_ARCHIVE
-    const bool fneon_hw = true;
-#else
-    const bool fneon_hw = false;
-#endif
-    return List::create(
-        Named("paper5cat_loaded") = rt.loaded,
-        Named("paper5cat_path") = rt.dylib_path,
-        Named("fneon_hardware_archive") = fneon_hw,
-        Named("dec_engine") = "linarm::SimplicialComplex + DecSpace"
-    );
-}
-
-// [[Rcpp::export]]
 List c_sg_ec_frobenius_trace(int a, int b, int p) {
     if (p < 3 || (p % 2 == 0)) stop("p must be an odd prime");
-    int32_t used_dylib = 0;
-    int64_t ap = sg_paper5_ec_ap(a, b, p, &used_dylib);
+    int64_t ap = sg_ec_ap(a, b, p);
     return List::create(
         Named("ap") = static_cast<int>(ap),
-        Named("point_count") = static_cast<int>(p + 1 - ap),
-        Named("backend") = used_dylib ? "paper5cat_in_process" : "cpp_portable"
+        Named("point_count") = static_cast<int>(p + 1 - ap)
     );
 }
 
@@ -1744,9 +1617,8 @@ List c_sg_bruhat_tits_tree(int p, int r, int q_num, int q_den, int g) {
     if (p < 2 || r < 0 || q_num == 0 || q_den == 0 || g < 0)
         stop("invalid Bruhat-Tits parameters");
     int64_t out6[6] = {0};
-    int32_t used_dylib = 0;
-    if (sg_paper5_bruhat_tits(p, r, q_num, q_den, g, out6, &used_dylib) != 0) {
-        stop("sg_paper5_bruhat_tits failed");
+    if (sg_bruhat_tits(p, r, q_num, q_den, g, out6) != 0) {
+        stop("sg_bruhat_tits failed");
     }
     return List::create(
         Named("valence") = static_cast<int>(out6[0]),
@@ -1754,8 +1626,7 @@ List c_sg_bruhat_tits_tree(int p, int r, int q_num, int q_den, int g) {
         Named("ball") = static_cast<double>(out6[2]),
         Named("translation_length") = static_cast<int>(out6[3]),
         Named("genus") = static_cast<int>(out6[4]),
-        Named("prime") = static_cast<int>(out6[5]),
-        Named("backend") = used_dylib ? "paper5cat_in_process" : "cpp_portable"
+        Named("prime") = static_cast<int>(out6[5])
     );
 }
 
@@ -1775,14 +1646,12 @@ List c_sg_ihara_zeta(int nv, IntegerMatrix edges) {
         flat[2 * i + 1] = edges(i, 1) - offset;
     }
     std::vector<int64_t> coeffs(static_cast<size_t>(2) * ne + 1, 0);
-    int32_t used_dylib = 0;
-    int32_t n_written = sg_paper5_ihara_zeta(nv, ne, flat.data(), coeffs.data(), &used_dylib);
-    if (n_written < 0) stop("sg_paper5_ihara_zeta failed");
+    int32_t n_written = sg_ihara_zeta(nv, ne, flat.data(), coeffs.data());
+    if (n_written < 0) stop("sg_ihara_zeta failed");
     NumericVector out(n_written);
     for (int32_t i = 0; i < n_written; ++i) out[i] = static_cast<double>(coeffs[i]);
     return List::create(
-        Named("coefficients") = out,
-        Named("backend") = used_dylib ? "paper5cat_in_process" : "cpp_portable"
+        Named("coefficients") = out
     );
 }
 
@@ -1790,9 +1659,8 @@ List c_sg_ihara_zeta(int nv, IntegerMatrix edges) {
 List c_sg_nilpotent_flow(int x1, int x2, int t_num, int t_den) {
     if (t_den == 0) stop("t_den must be nonzero");
     int64_t out4[4] = {0};
-    int32_t used_dylib = 0;
-    if (sg_paper5_nilpotent_flow(x1, x2, t_num, t_den, out4, &used_dylib) != 1) {
-        stop("sg_paper5_nilpotent_flow failed");
+    if (sg_nilpotent_flow(x1, x2, t_num, t_den, out4) != 1) {
+        stop("sg_nilpotent_flow failed");
     }
     return List::create(
         Named("y1_num") = static_cast<double>(out4[0]),
@@ -1800,8 +1668,7 @@ List c_sg_nilpotent_flow(int x1, int x2, int t_num, int t_den) {
         Named("y2_num") = static_cast<double>(out4[2]),
         Named("y2_den") = static_cast<double>(out4[3]),
         Named("y1") = static_cast<double>(out4[0]) / static_cast<double>(out4[1]),
-        Named("y2") = static_cast<double>(out4[2]) / static_cast<double>(out4[3]),
-        Named("backend") = used_dylib ? "paper5cat_in_process" : "cpp_portable"
+        Named("y2") = static_cast<double>(out4[2]) / static_cast<double>(out4[3])
     );
 }
 
@@ -1818,44 +1685,10 @@ List c_sg_critical_group(int n, IntegerMatrix edges) {
         flat[2 * i] = edges(i, 0) - offset;
         flat[2 * i + 1] = edges(i, 1) - offset;
     }
-    std::vector<int64_t> factors(std::max(1, n), 0);
-    int64_t trees = 0;
     int64_t dummy_edge = 0;
     const int64_t *edge_ptr = (ne > 0) ? flat.data() : &dummy_edge;
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_critical_group && rt.fn_jacobian_order) {
-        trees = rt.fn_jacobian_order(n, ne, edge_ptr);
-        int32_t nf = rt.fn_critical_group(n, ne, edge_ptr, factors.data());
-        if (nf == -1 || trees == -1) stop("sg_paper5_critical_group failed: invalid vertex index");
-        if (nf >= 0 && trees >= 0) {
-            IntegerVector inv(nf);
-            CharacterVector inv_str(nf);
-            double bits = 0.0;
-            int two_rank = 0;
-            for (int32_t i = 0; i < nf; ++i) {
-                inv[i] = (factors[i] <= static_cast<int64_t>(INT_MAX))
-                    ? static_cast<int>(factors[i])
-                    : NA_INTEGER;
-                inv_str[i] = std::to_string(factors[i]);
-                bits += std::log2(static_cast<double>(factors[i]));
-                if ((factors[i] & 1LL) == 0LL) ++two_rank;
-            }
-            return List::create(
-                Named("invariant_factors") = inv,
-                Named("invariant_factors_str") = inv_str,
-                Named("jacobian_order") = static_cast<double>(trees),
-                Named("jacobian_order_str") = std::to_string(trees),
-                Named("torsion_bits") = bits,
-                Named("two_torsion_rank") = two_rank,
-                Named("torsion_rank") = static_cast<int>(nf),
-                Named("backend") = "paper5cat_in_process"
-            );
-        }
-        // nf == -2 or trees == -2: int64 FFI wire overflow; fall through to exact arbitrary-precision C++ engine
-    }
-
     ExactCriticalGroupResult cg = compute_exact_critical_group(n, ne, edge_ptr);
-    if (!cg.valid) stop("sg_paper5_critical_group failed: invalid vertex index");
+    if (!cg.valid) stop("sg_critical_group failed: invalid vertex index");
     int32_t nf = static_cast<int32_t>(cg.invariant_factors.size());
     IntegerVector inv(nf);
     CharacterVector inv_str(nf);
@@ -1872,8 +1705,7 @@ List c_sg_critical_group(int n, IntegerMatrix edges) {
         Named("jacobian_order_str") = cg.jacobian_order.to_string(),
         Named("torsion_bits") = cg.torsion_bits,
         Named("two_torsion_rank") = cg.two_torsion_rank,
-        Named("torsion_rank") = static_cast<int>(nf),
-        Named("backend") = "cpp_portable"
+        Named("torsion_rank") = static_cast<int>(nf)
     );
 }
 
@@ -1887,34 +1719,10 @@ List c_sg_smith_normal_form(IntegerMatrix mat) {
             flat[static_cast<size_t>(i) * cols + j] = mat(i, j);
         }
     }
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_snf_factors && rt.fn_snf_rank) {
-        std::vector<int64_t> factors(std::min(rows, cols), 0);
-        int32_t rc = rt.fn_snf_factors(rows, cols, flat.data(), factors.data());
-        if (rc == -1) stop("sg_paper5_snf failed");
-        if (rc >= 0) {
-            IntegerVector inv(rc);
-            CharacterVector inv_str(rc);
-            for (int32_t i = 0; i < rc; ++i) {
-                inv[i] = (factors[i] <= static_cast<int64_t>(INT_MAX))
-                    ? static_cast<int>(factors[i])
-                    : NA_INTEGER;
-                inv_str[i] = std::to_string(factors[i]);
-            }
-            return List::create(
-                Named("invariant_factors") = inv,
-                Named("invariant_factors_str") = inv_str,
-                Named("rank") = rc,
-                Named("backend") = "paper5cat_in_process"
-            );
-        }
-        // rc == -2: int64 FFI wire overflow; fall through to arbitrary-precision BigInt C++ SNF
-    }
-
     std::vector<BigUInt> fac_big;
     int32_t rank = 0;
     if (portable_snf_big(rows, cols, flat.data(), fac_big, &rank) < 0) {
-        stop("sg_paper5_snf failed");
+        stop("sg_snf failed");
     }
     IntegerVector inv(rank);
     CharacterVector inv_str(rank);
@@ -1927,8 +1735,7 @@ List c_sg_smith_normal_form(IntegerMatrix mat) {
     return List::create(
         Named("invariant_factors") = inv,
         Named("invariant_factors_str") = inv_str,
-        Named("rank") = rank,
-        Named("backend") = "cpp_portable"
+        Named("rank") = rank
     );
 }
 
@@ -1938,51 +1745,18 @@ List c_sg_homology_profile(List faces, int k) {
     int nf = faces.size();
     if (nf < 1) stop("faces must be a nonempty list of integer vertex vectors");
     std::vector<std::vector<int>> cpp_faces;
-    std::vector<int32_t> lens(nf, 0);
-    std::vector<int64_t> verts;
     for (int i = 0; i < nf; ++i) {
         IntegerVector f = as<IntegerVector>(faces[i]);
         if (f.size() < 1) stop("each face must have at least 1 vertex");
-        lens[i] = f.size();
         std::vector<int> vf(f.begin(), f.end());
         cpp_faces.push_back(vf);
-        for (int v : vf) verts.push_back(static_cast<int64_t>(v));
     }
 
-    const auto &rt = get_paper5();
-    if (rt.loaded && rt.fn_homology_profile) {
-        // Capacity >= 4 + #(k+1)-faces; each maximal face of size L has at most choose(L, k+2).
-        double cap = 4.0;
-        for (int32_t L : lens) {
-            double c = 1.0;
-            for (int i = 1; i <= k + 2; ++i) c = c * (L - k - 2 + i) / i;
-            if (L >= k + 2) cap += c;
-        }
-        std::vector<int64_t> out(static_cast<size_t>(cap) + 16, 0);
-        int32_t n_torsion = rt.fn_homology_profile(nf, lens.data(), verts.data(), k, out.data());
-        if (n_torsion >= 0) {
-            IntegerVector torsion(n_torsion);
-            for (int32_t i = 0; i < n_torsion; ++i) {
-                torsion[i] = (out[4 + i] <= static_cast<int64_t>(INT_MAX))
-                    ? static_cast<int>(out[4 + i])
-                    : NA_INTEGER;
-            }
-            return List::create(
-                Named("chain_dim") = static_cast<int>(out[0]),
-                Named("boundary_rank") = static_cast<int>(out[1]),
-                Named("cycle_dim") = static_cast<int>(out[2]),
-                Named("betti") = static_cast<int>(out[3]),
-                Named("torsion") = torsion,
-                Named("backend") = "paper5cat_in_process"
-            );
-        }
-    }
-
-    // Portable fallback via linarm::SimplicialComplex + exact BigInt SNF on boundary matrices B_k and B_{k+1}
-    linarm::SimplicialComplex sc = linarm::SimplicialComplex::from_simplices(cpp_faces);
+    // Exact big-integer Smith normal form of the boundary matrices B_k and B_{k+1}
+    sgdec::SimplicialComplex sc = sgdec::SimplicialComplex::from_simplices(cpp_faces);
     int ck = sc.count(k);
-    linarm::Boundary Bk = sc.boundary(k);
-    linarm::Boundary Bk1 = sc.boundary(k + 1);
+    sgdec::Boundary Bk = sc.boundary(k);
+    sgdec::Boundary Bk1 = sc.boundary(k + 1);
 
     int32_t rank_bk = 0;
     if (Bk.rows > 0 && Bk.cols > 0) {
@@ -2018,8 +1792,7 @@ List c_sg_homology_profile(List faces, int k) {
         Named("boundary_rank") = rank_bk1,
         Named("cycle_dim") = cycle_dim,
         Named("betti") = betti,
-        Named("torsion") = IntegerVector(torsion_vec.begin(), torsion_vec.end()),
-        Named("backend") = "cpp_portable"
+        Named("torsion") = IntegerVector(torsion_vec.begin(), torsion_vec.end())
     );
 }
 
@@ -2032,7 +1805,7 @@ List c_sg_dec_complex_summary(List simplices, int k) {
         IntegerVector s = as<IntegerVector>(simplices[i]);
         cpp_s.emplace_back(s.begin(), s.end());
     }
-    linarm::SimplicialComplex sc = linarm::SimplicialComplex::from_simplices(cpp_s);
+    sgdec::SimplicialComplex sc = sgdec::SimplicialComplex::from_simplices(cpp_s);
     int d = sc.dim();
     IntegerVector counts(d + 1), bettis(d + 1), dd_checks(d + 1);
     for (int q = 0; q <= d; ++q) {
@@ -2068,7 +1841,7 @@ int c_sg_dec_persistent_betti(List K_simplices, List L_simplices, int q) {
         IntegerVector s = as<IntegerVector>(L_simplices[i]);
         Ls.emplace_back(s.begin(), s.end());
     }
-    int pb = linarm::persistent_betti(Ks, Ls, q);
+    int pb = sgdec::persistent_betti(Ks, Ls, q);
     if (pb < 0) stop("K must be a valid subcomplex of L");
     return pb;
 }
@@ -2080,7 +1853,7 @@ List c_sg_dec_stokes(List simplices, int k, NumericVector cochain_vals, NumericV
         IntegerVector s = as<IntegerVector>(simplices[i]);
         cpp_s.emplace_back(s.begin(), s.end());
     }
-    linarm::DecSpace space(linarm::SimplicialComplex::from_simplices(cpp_s));
+    sgdec::DecSpace space(sgdec::SimplicialComplex::from_simplices(cpp_s));
     auto omega = space.cochain(k, std::vector<double>(cochain_vals.begin(), cochain_vals.end()));
     auto c = space.chain(k + 1, std::vector<double>(chain_vals.begin(), chain_vals.end()));
     auto d_omega = space.exterior(omega);
@@ -2096,8 +1869,8 @@ List c_sg_dec_stokes(List simplices, int k, NumericVector cochain_vals, NumericV
 }
 
 // [[Rcpp::export]]
-NumericVector c_sg_fneon_complete_exterior(NumericVector x, int k, int n_vertices) {
-    if (k < 0 || k > 3) stop("k must be in 0..3 for fneon_dec_complete_exterior{0..3}_apply");
+NumericVector c_sg_dec_complete_exterior(NumericVector x, int k, int n_vertices) {
+    if (k < 0 || k > 3) stop("k must be in 0..3");
     if (n_vertices <= k + 1) return NumericVector(0);
     auto binom = [](int n, int r) -> int64_t {
         if (r < 0 || r > n) return 0;
@@ -2110,10 +1883,10 @@ NumericVector c_sg_fneon_complete_exterior(NumericVector x, int k, int n_vertice
     if (x.size() != n_in) stop("x length must equal choose(n_vertices, k + 1)");
     std::vector<float> xf(n_in), yf(n_out, 0.0f);
     for (int64_t i = 0; i < n_in; ++i) xf[i] = static_cast<float>(x[i]);
-    if (k == 0) fneon_dec_complete_exterior0_apply(xf.data(), yf.data(), n_vertices);
-    else if (k == 1) fneon_dec_complete_exterior1_apply(xf.data(), yf.data(), n_vertices);
-    else if (k == 2) fneon_dec_complete_exterior2_apply(xf.data(), yf.data(), n_vertices);
-    else if (k == 3) fneon_dec_complete_exterior3_apply(xf.data(), yf.data(), n_vertices);
+    if (k == 0) sg_dec_complete_exterior0_apply(xf.data(), yf.data(), n_vertices);
+    else if (k == 1) sg_dec_complete_exterior1_apply(xf.data(), yf.data(), n_vertices);
+    else if (k == 2) sg_dec_complete_exterior2_apply(xf.data(), yf.data(), n_vertices);
+    else if (k == 3) sg_dec_complete_exterior3_apply(xf.data(), yf.data(), n_vertices);
     NumericVector out(n_out);
     for (int64_t i = 0; i < n_out; ++i) out[i] = static_cast<double>(yf[i]);
     return out;

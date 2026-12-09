@@ -23,3 +23,8 @@ An object of class \code{dg_grid}.
 payoff \eqn{x_1}. The value is \eqn{x_1 + T x_2}. Under the saddle the
 acceleration is zero, so the optimal trajectory is the nilpotent flow.
 }
+\examples{
+g <- dg_integrator_game(seq(-1, 2, length.out = 7), seq(-0.5, 1.5, length.out = 7),
+                        t_end = 1, slabs = 4, x1_0 = 0, x2_0 = 0.5)
+g
+}

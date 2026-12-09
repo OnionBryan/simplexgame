@@ -17,3 +17,6 @@ K_n is connected, so b_0 = 1. The cycle space is the dual of the cut
 space: b_1 = |E| - |V| + 1 = (n-1)(n-2)/2, and the cut space has
 dimension n-1. These two subspaces split the edge space.
 }
+\examples{
+simplex_betti(4)
+}

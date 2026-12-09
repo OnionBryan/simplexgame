@@ -53,7 +53,7 @@ inline void axpy_sub(double* y, const double* x, double f, int n) {
 }
 
 // s minus the dot product of x and y. The vector part is subtracted as one sum and the tail term by term,
-// which is the order of operations of the Forged-lab source this replaces.
+// which fixes the order of operations.
 inline double sub_dot(double s, const double* x, const double* y, int n) {
     int j = 0;
 #if defined(SG_SIMD_NEON)

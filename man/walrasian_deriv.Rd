@@ -2,12 +2,13 @@
 % Please edit documentation in R/walrasian_network.R
 \name{walrasian_deriv}
 \alias{walrasian_deriv}
-\title{Networked Walrasian Price Tâtonnement (Damped Wave Equation on Graph Laplacians)}
+\title{Walrasian Tâtonnement Phase Derivative}
 \usage{
 walrasian_deriv(state, n, Z, L, alpha, beta, gamma)
 }
 \arguments{
-\item{state}{Combined vector of length 2*n: state[1:n] = p (prices), state[(n+1):(2*n)] = v (velocities).}
+\item{state}{Combined vector of length \code{2 * n}: \code{state[1:n]} holds the prices p and
+\code{state[(n + 1):(2 * n)]} the velocities v.}
 
 \item{n}{Dimension (number of commodities / broker nodes).}
 
@@ -27,14 +28,18 @@ reverses the network term and pushes neighbouring prices apart.}
 Derivative vector dstate of length 2*n.
 }
 \description{
-Simulates spatial general equilibrium price dynamics over broker networks
-modeled as a second-order hyperbolic PDE (damped wave equation):
-dp/dt = v
-dv/dt = alpha * Z(p) + beta * (L * p) - gamma * v
-with Runge-Kutta 4th order integration, sparse graph support, and non-negative price reflection.
-(Parity with linarm_network_tatonnement_rk4_f64 in Forged-lab).
-Walrasian Tâtonnement Phase Derivative
+Evaluates (dp/dt, dv/dt) for the coupled price-momentum system.
 }
 \details{
-Evaluates [dp/dt, dv/dt] for the coupled price-momentum system.
+The model is spatial general-equilibrium price dynamics over a broker network,
+written as a damped wave equation on the graph:
+\deqn{dp/dt = v, \qquad dv/dt = \alpha Z(p) + \beta L p - \gamma v.}
+\code{\link[=walrasian_tatonnement_rk4]{walrasian_tatonnement_rk4()}} integrates it by fourth-order Runge-Kutta, with
+sparse graph support and non-negative price reflection.
+}
+\examples{
+# Path graph on three nodes, Laplacian in the sign L = A - D
+L <- matrix(c(-1, 1, 0, 1, -2, 1, 0, 1, -1), 3, byrow = TRUE)
+state <- c(1, 2, 4, 0, 0, 0)    # prices, then velocities
+walrasian_deriv(state, n = 3, Z = c(0, 0, 0), L = L, alpha = 1, beta = 0.5, gamma = 0.3)
 }

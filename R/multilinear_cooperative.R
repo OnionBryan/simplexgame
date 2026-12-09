@@ -1,7 +1,7 @@
-#' Multilinear Extensions, Banzhaf Power Indices, and Least-Core Solutions
-#'
-#' Continuous calculus for cooperative games via Owen's Multilinear Extension,
-#' Penrose-Banzhaf voting power indices, and Least-Core minimal subsidy solvers.
+# Multilinear Extensions, Banzhaf Power Indices, and Least-Core Solutions
+#
+# Continuous calculus for cooperative games via Owen's Multilinear Extension,
+# Penrose-Banzhaf voting power indices, and Least-Core minimal subsidy solvers.
 
 #' Penrose-Banzhaf Power Index
 #'
@@ -12,6 +12,9 @@
 #' @param n Number of players.
 #' @param player_names Character vector of length n.
 #' @return A list with raw Banzhaf indices and normalized Banzhaf shares.
+#' @examples
+#' v <- weighted_voting_game(quota = 3, weights = c(2, 1, 1))
+#' game_banzhaf(v)
 #' @export
 game_banzhaf <- function(v, n = NULL, player_names = NULL) {
   if (is.function(v)) {
@@ -64,13 +67,19 @@ game_banzhaf <- function(v, n = NULL, player_names = NULL) {
 
 #' Owen's Multilinear Extension of a Cooperative Game
 #'
-#' Evaluates f(t_1, ..., t_n) = sum_\{S\} [ prod_\{i in S\} t_i * prod_\{j notin S\} (1 - t_j) ] * v(S)
-#' for continuous participation intensities t in [0, 1]^n.
+#' Evaluates
+#' \deqn{f(t_1, \ldots, t_n) = \sum_{S \subseteq N} \Big[ \prod_{i \in S} t_i \prod_{j \notin S} (1 - t_j) \Big] v(S)}
+#' for continuous participation intensities \eqn{t \in [0, 1]^n}.
 #'
-#' @param t Numeric vector of length n with intensities in [0, 1].
+#' @param t Numeric vector of length n with intensities in \eqn{[0, 1]}.
 #' @param v Characteristic vector of length 2^n or function v(S).
 #' @param n Number of players.
 #' @return Scalar value of the multilinear extension at t.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' multilinear_extension(c(1, 1, 1), v)          # v(N)
+#' multilinear_extension(c(0.5, 0.5, 0.5), v)    # expected worth of a random coalition
 #' @export
 multilinear_extension <- function(t, v, n = NULL) {
   t <- as.numeric(t)
@@ -104,12 +113,16 @@ multilinear_extension <- function(t, v, n = NULL) {
 #'
 #' Solves for the minimal epsilon such that the epsilon-core is non-empty:
 #' min epsilon s.t. x(S) + epsilon >= v(S) for all non-trivial S, and sum(x) = v(N),
-#' as a linear program on the compiled simplex tableau (Forged-lab gt/cooperative.hpp). The allocation is the
+#' as a linear program on the compiled simplex tableau. The allocation is the
 #' LP's optimal point; epsilon* is its largest coalition excess.
 #'
 #' @param v Characteristic vector of length 2^n (v(empty) = 0) or function v(S).
 #' @param n Number of players.
 #' @return A list with epsilon_star (least-core bound) and least_core_allocation x*.
+#' @examples
+#' # Three-player majority game: the core is empty, so epsilon is positive
+#' v <- weighted_voting_game(quota = 2, weights = c(1, 1, 1))
+#' game_least_core(v)
 #' @export
 game_least_core <- function(v, n = NULL) {
   v_vec <- .coalition_vector(v, n)
@@ -121,8 +134,8 @@ game_least_core <- function(v, n = NULL) {
 #' Nucleolus
 #'
 #' The (pre)nucleolus of Schmeidler (1969): the allocation that lexicographically minimizes the vector of
-#' coalition excesses v(S) - x(S), computed by the Maschler-Peleg-Shapley sequence of linear programs
-#' (Forged-lab gt/cooperative.hpp), for n <= 12. The LPs run on the game scaled to max |v(S)| = 1 with a
+#' coalition excesses v(S) - x(S), computed by the Maschler-Peleg-Shapley sequence of linear programs,
+#' for n <= 12. The LPs run on the game scaled to max |v(S)| = 1 with a
 #' tolerance of 1e-6, so the result is accurate to about 1e-8 relative to that scale (the Talmud-rule bankruptcy
 #' games of Aumann and Maschler 1985 are reproduced to 4e-9). On a degenerate instance the sequence stops at
 #' the least-core point.
@@ -131,6 +144,10 @@ game_least_core <- function(v, n = NULL) {
 #' @param n Number of players.
 #' @param player_names Character vector of length n.
 #' @return An S3 object of class `coop_solution`.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_nucleolus(v, player_names = c("A", "B", "C"))
 #' @export
 game_nucleolus <- function(v, n = NULL, player_names = NULL) {
   v_vec <- .coalition_vector(v, n)

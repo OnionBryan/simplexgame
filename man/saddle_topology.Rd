@@ -2,18 +2,18 @@
 % Please edit documentation in R/saddle_bundle.R
 \name{saddle_topology}
 \alias{saddle_topology}
-\title{Topology of a saddle, and the bundle it lives in}
+\title{Topological hypotheses that grant a bilinear saddle}
 \usage{
 saddle_topology(n, m, ambient = c("finite_simplex", "banach_unbounded"))
 }
 \arguments{
 \item{n, m}{Dimensions of the two strategy simplices.}
 
-\item{ambient}{`finite_simplex` or `banach_unbounded`.}
+\item{ambient}{\code{finite_simplex} or \code{banach_unbounded}.}
 }
 \value{
 A list recording the Banach spaces, the topology, and whether
-  Sion's theorem applies.
+Sion's theorem applies.
 }
 \description{
 A saddle of a bilinear payoff on two simplices exists because those sets
@@ -31,5 +31,8 @@ velocity of a pair of pure controls, and the fibrewise saddle is the
 Ky Fan minimax of that pairing. When the state lies on a simplex, an
 admissible velocity lies in the tangent space, the kernel of the sum,
 which is the image of the Helmert basis.
-Topological hypotheses that grant a bilinear saddle
+}
+\examples{
+saddle_topology(3, 3)$sion_applies
+saddle_topology(3, 3, ambient = "banach_unbounded")$sion_applies
 }

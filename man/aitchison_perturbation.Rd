@@ -15,5 +15,8 @@ aitchison_perturbation(x, y)
 Perturbed composition on S^D.
 }
 \description{
-Computes x \%oplus\% y = C(x1*y1, ..., xD*yD)
+Computes the perturbation of x by y, \code{C(x1 * y1, ..., xD * yD)}, where C is the closure.
+}
+\examples{
+aitchison_perturbation(c(0.2, 0.3, 0.5), c(0.5, 0.25, 0.25))
 }

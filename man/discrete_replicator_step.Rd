@@ -19,3 +19,7 @@ Updated state vector on simplex.
 \description{
 Evaluates discrete-time replicator update: x_i(t+1) = x_i(t) * w_i(x) / w_bar(x)
 }
+\examples{
+A <- matrix(c(1, 2, 0, 0, 1, 2, 2, 0, 1), 3, byrow = TRUE)
+discrete_replicator_step(c(0.5, 0.3, 0.2), A)
+}

@@ -14,7 +14,7 @@ correlated_equilibrium(A, B = -A, objective = c("welfare", "row", "col"))
 \item{objective}{"welfare" (sum of payoffs), "row" or "col": the payoff to maximize.}
 }
 \value{
-A list with `distribution` (m x n matrix p), `row_payoff`, `col_payoff` and `status`.
+A list with \code{distribution} (m x n matrix p), \code{row_payoff}, \code{col_payoff} and \code{status}.
 }
 \description{
 A distribution p over action pairs is a correlated equilibrium (Aumann 1974) when no player gains
@@ -24,8 +24,14 @@ the equilibrium that maximizes a linear objective is a linear program, solved he
 simplex. Every Nash equilibrium is a correlated equilibrium, so the optimum is at least the best
 Nash value of the objective.
 }
+\examples{
+# Chicken: the welfare-maximizing correlated equilibrium avoids (Dare, Dare)
+A <- matrix(c(6, 2, 7, 0), 2, byrow = TRUE)
+ce <- correlated_equilibrium(A, t(A))
+round(ce$distribution, 3)
+}
 \references{
 Aumann, R. J. (1974). Subjectivity and correlation in randomized strategies. Journal of
-  Mathematical Economics 1, 67-96. Hart, S., and Schmeidler, D. (1989). Existence of correlated
-  equilibria. Mathematics of Operations Research 14, 18-25.
+Mathematical Economics 1, 67-96. Hart, S., and Schmeidler, D. (1989). Existence of correlated
+equilibria. Mathematics of Operations Research 14, 18-25.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/spectral_langlands.R
 \name{sato_tate_moment}
 \alias{sato_tate_moment}
-\title{Moments of Sato-Tate measure on [-2, 2]}
+\title{Moments of the Sato-Tate measure on [-2, 2]}
 \usage{
 sato_tate_moment(k)
 }
@@ -15,4 +15,7 @@ An integer.
 \description{
 The k-th moment is 0 when k is odd, and the Catalan number \eqn{C_{k/2}} when
 k is even. C_0 = 1 is the total mass.
+}
+\examples{
+sapply(0:8, sato_tate_moment)    # Catalan numbers at even orders
 }

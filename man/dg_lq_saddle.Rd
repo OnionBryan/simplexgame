@@ -35,5 +35,10 @@ Scalar dynamics \eqn{x' = a x + b_1 u + b_2 v}. The minimizer pays
 quantity. Sun and Yong (arXiv:1607.04526), citing Friedman (1971), prove that
 in the zero-sum case the closed-loop representation of the open-loop saddle
 is the closed-loop saddle. The gains returned here are that common pair.
-The nonzero-sum equilibrium from [dg_lq_nash()] is a different pair.
+The nonzero-sum equilibrium from \code{\link[=dg_lq_nash]{dg_lq_nash()}} is a different pair.
+}
+\examples{
+s <- dg_lq_saddle(x0 = 1, horizon = 10, dt = 0.01, s = 2)
+s$value
+c(s$feedback_gain_u, s$open_gain_u)    # the same gain: the zero-sum case
 }

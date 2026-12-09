@@ -7,18 +7,25 @@
 equilibrium_section(bundle, cotangents, velocity, tangent = FALSE)
 }
 \arguments{
-\item{bundle}{A `control_bundle`. The base must have as many rows as `cotangents`.}
+\item{bundle}{A \code{control_bundle}. The base must have as many rows as \code{cotangents}.}
 
 \item{cotangents}{Matrix of cotangent vectors, one row per base point.}
 
 \item{velocity}{Three-way array of pure velocities, common to every fibre.}
 
-\item{tangent}{Passed to [fiber_saddle()].}
+\item{tangent}{Passed to \code{\link[=fiber_saddle]{fiber_saddle()}}.}
 }
 \value{
-A list of `zerosum_solution` objects, one per base point.
+A list of \code{zerosum_solution} objects, one per base point.
 }
 \description{
 The same fibre of velocities is paired with a cotangent at each base
 point. Each value of the section is the Ky Fan saddle in that fibre.
+}
+\examples{
+# One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+bundle <- control_bundle(base = c(0, 1), fiber_n = 2, fiber_m = 2)
+sec <- equilibrium_section(bundle, cotangents = matrix(c(1, 2), ncol = 1), velocity)
+sapply(sec, function(s) s$value)
 }

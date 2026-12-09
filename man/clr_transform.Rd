@@ -20,3 +20,8 @@ Vector or matrix in CLR coordinates.
 Maps S^D to the hyperplane \{ z in R^D : sum(z) == 0 \}
 clr(x)_i = ln(x_i / g(x)), where g(x) is the geometric mean.
 }
+\examples{
+z <- clr_transform(c(0.2, 0.3, 0.5))
+z
+sum(z)    # CLR coordinates sum to zero
+}

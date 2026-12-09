@@ -2,7 +2,7 @@
 % Please edit documentation in R/multilinear_cooperative.R
 \name{game_banzhaf}
 \alias{game_banzhaf}
-\title{Multilinear Extensions, Banzhaf Power Indices, and Least-Core Solutions}
+\title{Penrose-Banzhaf Power Index}
 \usage{
 game_banzhaf(v, n = NULL, player_names = NULL)
 }
@@ -17,11 +17,10 @@ game_banzhaf(v, n = NULL, player_names = NULL)
 A list with raw Banzhaf indices and normalized Banzhaf shares.
 }
 \description{
-Continuous calculus for cooperative games via Owen's Multilinear Extension,
-Penrose-Banzhaf voting power indices, and Least-Core minimal subsidy solvers.
-Penrose-Banzhaf Power Index
-}
-\details{
 Computes the non-normalized and normalized Banzhaf power index:
 beta_i = (1 / 2^\{n-1\}) * sum_\{S subset N \\ \{i\}\} (v(S u \{i\}) - v(S))
+}
+\examples{
+v <- weighted_voting_game(quota = 3, weights = c(2, 1, 1))
+game_banzhaf(v)
 }

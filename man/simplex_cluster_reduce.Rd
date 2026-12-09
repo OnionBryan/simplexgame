@@ -17,3 +17,7 @@ A matrix with 3 columns (summing to 1 per row) named after the cluster list.
 \description{
 Cluster / Reduce High-Dimensional Simplex Data to 2-Simplex (Ternary)
 }
+\examples{
+X <- rbind(c(0.1, 0.2, 0.3, 0.4), c(0.4, 0.3, 0.2, 0.1))
+simplex_cluster_reduce(X, clusters = list(low = 1, mid = c(2, 3), high = 4))
+}

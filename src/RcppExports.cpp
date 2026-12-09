@@ -303,22 +303,36 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// c_forged_lp_max_le
-List c_forged_lp_max_le(NumericVector c, NumericMatrix A, NumericVector b);
-RcppExport SEXP _simplexgame_c_forged_lp_max_le(SEXP cSEXP, SEXP ASEXP, SEXP bSEXP) {
+// c_modularity_exact
+List c_modularity_exact(NumericMatrix Bmat, IntegerVector start, IntegerVector order, double node_limit);
+RcppExport SEXP _simplexgame_c_modularity_exact(SEXP BmatSEXP, SEXP startSEXP, SEXP orderSEXP, SEXP node_limitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type Bmat(BmatSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type start(startSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type order(orderSEXP);
+    Rcpp::traits::input_parameter< double >::type node_limit(node_limitSEXP);
+    rcpp_result_gen = Rcpp::wrap(c_modularity_exact(Bmat, start, order, node_limit));
+    return rcpp_result_gen;
+END_RCPP
+}
+// c_lp_max_le
+List c_lp_max_le(NumericVector c, NumericMatrix A, NumericVector b);
+RcppExport SEXP _simplexgame_c_lp_max_le(SEXP cSEXP, SEXP ASEXP, SEXP bSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericVector >::type c(cSEXP);
     Rcpp::traits::input_parameter< NumericMatrix >::type A(ASEXP);
     Rcpp::traits::input_parameter< NumericVector >::type b(bSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_forged_lp_max_le(c, A, b));
+    rcpp_result_gen = Rcpp::wrap(c_lp_max_le(c, A, b));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_forged_qp_kkt
-List c_forged_qp_kkt(NumericMatrix Q, NumericVector c, NumericMatrix A, NumericVector b);
-RcppExport SEXP _simplexgame_c_forged_qp_kkt(SEXP QSEXP, SEXP cSEXP, SEXP ASEXP, SEXP bSEXP) {
+// c_qp_kkt
+List c_qp_kkt(NumericMatrix Q, NumericVector c, NumericMatrix A, NumericVector b);
+RcppExport SEXP _simplexgame_c_qp_kkt(SEXP QSEXP, SEXP cSEXP, SEXP ASEXP, SEXP bSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -326,32 +340,32 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type c(cSEXP);
     Rcpp::traits::input_parameter< NumericMatrix >::type A(ASEXP);
     Rcpp::traits::input_parameter< NumericVector >::type b(bSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_forged_qp_kkt(Q, c, A, b));
+    rcpp_result_gen = Rcpp::wrap(c_qp_kkt(Q, c, A, b));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_forged_knapsack
-List c_forged_knapsack(IntegerVector weights, NumericVector values, int capacity);
-RcppExport SEXP _simplexgame_c_forged_knapsack(SEXP weightsSEXP, SEXP valuesSEXP, SEXP capacitySEXP) {
+// c_dp_knapsack
+List c_dp_knapsack(IntegerVector weights, NumericVector values, int capacity);
+RcppExport SEXP _simplexgame_c_dp_knapsack(SEXP weightsSEXP, SEXP valuesSEXP, SEXP capacitySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< IntegerVector >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type values(valuesSEXP);
     Rcpp::traits::input_parameter< int >::type capacity(capacitySEXP);
-    rcpp_result_gen = Rcpp::wrap(c_forged_knapsack(weights, values, capacity));
+    rcpp_result_gen = Rcpp::wrap(c_dp_knapsack(weights, values, capacity));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_forged_dp_allocate
-List c_forged_dp_allocate(NumericMatrix returns, int budget);
-RcppExport SEXP _simplexgame_c_forged_dp_allocate(SEXP returnsSEXP, SEXP budgetSEXP) {
+// c_dp_allocate
+List c_dp_allocate(NumericMatrix returns, int budget);
+RcppExport SEXP _simplexgame_c_dp_allocate(SEXP returnsSEXP, SEXP budgetSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericMatrix >::type returns(returnsSEXP);
     Rcpp::traits::input_parameter< int >::type budget(budgetSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_forged_dp_allocate(returns, budget));
+    rcpp_result_gen = Rcpp::wrap(c_dp_allocate(returns, budget));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -390,35 +404,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// c_modularity_exact
-List c_modularity_exact(NumericMatrix Bmat, IntegerVector start, IntegerVector order, double node_limit);
-RcppExport SEXP _simplexgame_c_modularity_exact(SEXP BmatSEXP, SEXP startSEXP, SEXP orderSEXP, SEXP node_limitSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type Bmat(BmatSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type start(startSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type order(orderSEXP);
-    Rcpp::traits::input_parameter< double >::type node_limit(node_limitSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_modularity_exact(Bmat, start, order, node_limit));
-    return rcpp_result_gen;
-END_RCPP
-}
-// c_linarm_shapley
-NumericVector c_linarm_shapley(int n, NumericVector v);
-RcppExport SEXP _simplexgame_c_linarm_shapley(SEXP nSEXP, SEXP vSEXP) {
+// c_shapley_exact
+NumericVector c_shapley_exact(int n, NumericVector v);
+RcppExport SEXP _simplexgame_c_shapley_exact(SEXP nSEXP, SEXP vSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< int >::type n(nSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type v(vSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_linarm_shapley(n, v));
+    rcpp_result_gen = Rcpp::wrap(c_shapley_exact(n, v));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_linarm_replicator_rk4
-NumericVector c_linarm_replicator_rk4(NumericMatrix A, NumericVector x, double dt, int steps);
-RcppExport SEXP _simplexgame_c_linarm_replicator_rk4(SEXP ASEXP, SEXP xSEXP, SEXP dtSEXP, SEXP stepsSEXP) {
+// c_replicator_rk4
+NumericVector c_replicator_rk4(NumericMatrix A, NumericVector x, double dt, int steps);
+RcppExport SEXP _simplexgame_c_replicator_rk4(SEXP ASEXP, SEXP xSEXP, SEXP dtSEXP, SEXP stepsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -426,13 +426,13 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< double >::type dt(dtSEXP);
     Rcpp::traits::input_parameter< int >::type steps(stepsSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_linarm_replicator_rk4(A, x, dt, steps));
+    rcpp_result_gen = Rcpp::wrap(c_replicator_rk4(A, x, dt, steps));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_linarm_network_tatonnement
-List c_linarm_network_tatonnement(NumericVector p, NumericVector v, NumericVector Z, NumericMatrix L, double alpha, double beta, double gamma, double dt, int steps);
-RcppExport SEXP _simplexgame_c_linarm_network_tatonnement(SEXP pSEXP, SEXP vSEXP, SEXP ZSEXP, SEXP LSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP gammaSEXP, SEXP dtSEXP, SEXP stepsSEXP) {
+// c_network_tatonnement
+List c_network_tatonnement(NumericVector p, NumericVector v, NumericVector Z, NumericMatrix L, double alpha, double beta, double gamma, double dt, int steps);
+RcppExport SEXP _simplexgame_c_network_tatonnement(SEXP pSEXP, SEXP vSEXP, SEXP ZSEXP, SEXP LSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP gammaSEXP, SEXP dtSEXP, SEXP stepsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -445,13 +445,13 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type gamma(gammaSEXP);
     Rcpp::traits::input_parameter< double >::type dt(dtSEXP);
     Rcpp::traits::input_parameter< int >::type steps(stepsSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_linarm_network_tatonnement(p, v, Z, L, alpha, beta, gamma, dt, steps));
+    rcpp_result_gen = Rcpp::wrap(c_network_tatonnement(p, v, Z, L, alpha, beta, gamma, dt, steps));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_linarm_von_neumann_growth
-List c_linarm_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector psi, double lr, int steps);
-RcppExport SEXP _simplexgame_c_linarm_von_neumann_growth(SEXP DSEXP, SEXP MSEXP, SEXP psiSEXP, SEXP lrSEXP, SEXP stepsSEXP) {
+// c_von_neumann_growth
+List c_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector psi, double lr, int steps);
+RcppExport SEXP _simplexgame_c_von_neumann_growth(SEXP DSEXP, SEXP MSEXP, SEXP psiSEXP, SEXP lrSEXP, SEXP stepsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -460,13 +460,13 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type psi(psiSEXP);
     Rcpp::traits::input_parameter< double >::type lr(lrSEXP);
     Rcpp::traits::input_parameter< int >::type steps(stepsSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_linarm_von_neumann_growth(D, M, psi, lr, steps));
+    rcpp_result_gen = Rcpp::wrap(c_von_neumann_growth(D, M, psi, lr, steps));
     return rcpp_result_gen;
 END_RCPP
 }
-// c_linarm_ky_fan_minimax
-List c_linarm_ky_fan_minimax(NumericMatrix A, NumericVector c, NumericVector b, int max_iter, double tol);
-RcppExport SEXP _simplexgame_c_linarm_ky_fan_minimax(SEXP ASEXP, SEXP cSEXP, SEXP bSEXP, SEXP max_iterSEXP, SEXP tolSEXP) {
+// c_ky_fan_extragradient
+List c_ky_fan_extragradient(NumericMatrix A, NumericVector c, NumericVector b, int max_iter, double tol);
+RcppExport SEXP _simplexgame_c_ky_fan_extragradient(SEXP ASEXP, SEXP cSEXP, SEXP bSEXP, SEXP max_iterSEXP, SEXP tolSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -475,7 +475,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type b(bSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_linarm_ky_fan_minimax(A, c, b, max_iter, tol));
+    rcpp_result_gen = Rcpp::wrap(c_ky_fan_extragradient(A, c, b, max_iter, tol));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -677,16 +677,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// c_sg_native_status
-List c_sg_native_status();
-RcppExport SEXP _simplexgame_c_sg_native_status() {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    rcpp_result_gen = Rcpp::wrap(c_sg_native_status());
-    return rcpp_result_gen;
-END_RCPP
-}
 // c_sg_ec_frobenius_trace
 List c_sg_ec_frobenius_trace(int a, int b, int p);
 RcppExport SEXP _simplexgame_c_sg_ec_frobenius_trace(SEXP aSEXP, SEXP bSEXP, SEXP pSEXP) {
@@ -815,16 +805,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// c_sg_fneon_complete_exterior
-NumericVector c_sg_fneon_complete_exterior(NumericVector x, int k, int n_vertices);
-RcppExport SEXP _simplexgame_c_sg_fneon_complete_exterior(SEXP xSEXP, SEXP kSEXP, SEXP n_verticesSEXP) {
+// c_sg_dec_complete_exterior
+NumericVector c_sg_dec_complete_exterior(NumericVector x, int k, int n_vertices);
+RcppExport SEXP _simplexgame_c_sg_dec_complete_exterior(SEXP xSEXP, SEXP kSEXP, SEXP n_verticesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< int >::type k(kSEXP);
     Rcpp::traits::input_parameter< int >::type n_vertices(n_verticesSEXP);
-    rcpp_result_gen = Rcpp::wrap(c_sg_fneon_complete_exterior(x, k, n_vertices));
+    rcpp_result_gen = Rcpp::wrap(c_sg_dec_complete_exterior(x, k, n_vertices));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -847,19 +837,19 @@ static const R_CallMethodDef CallEntries[] = {
     {"_simplexgame_c_dg_rm1391_example1", (DL_FUNC) &_simplexgame_c_dg_rm1391_example1, 7},
     {"_simplexgame_c_dg_rm1391_example2", (DL_FUNC) &_simplexgame_c_dg_rm1391_example2, 8},
     {"_simplexgame_c_dg_rm1399_examples", (DL_FUNC) &_simplexgame_c_dg_rm1399_examples, 5},
-    {"_simplexgame_c_forged_lp_max_le", (DL_FUNC) &_simplexgame_c_forged_lp_max_le, 3},
-    {"_simplexgame_c_forged_qp_kkt", (DL_FUNC) &_simplexgame_c_forged_qp_kkt, 4},
-    {"_simplexgame_c_forged_knapsack", (DL_FUNC) &_simplexgame_c_forged_knapsack, 3},
-    {"_simplexgame_c_forged_dp_allocate", (DL_FUNC) &_simplexgame_c_forged_dp_allocate, 2},
+    {"_simplexgame_c_modularity_exact", (DL_FUNC) &_simplexgame_c_modularity_exact, 4},
+    {"_simplexgame_c_lp_max_le", (DL_FUNC) &_simplexgame_c_lp_max_le, 3},
+    {"_simplexgame_c_qp_kkt", (DL_FUNC) &_simplexgame_c_qp_kkt, 4},
+    {"_simplexgame_c_dp_knapsack", (DL_FUNC) &_simplexgame_c_dp_knapsack, 3},
+    {"_simplexgame_c_dp_allocate", (DL_FUNC) &_simplexgame_c_dp_allocate, 2},
     {"_simplexgame_c_semiring_matmul", (DL_FUNC) &_simplexgame_c_semiring_matmul, 3},
     {"_simplexgame_c_semiring_closure", (DL_FUNC) &_simplexgame_c_semiring_closure, 2},
     {"_simplexgame_c_simd_backend", (DL_FUNC) &_simplexgame_c_simd_backend, 0},
-    {"_simplexgame_c_modularity_exact", (DL_FUNC) &_simplexgame_c_modularity_exact, 4},
-    {"_simplexgame_c_linarm_shapley", (DL_FUNC) &_simplexgame_c_linarm_shapley, 2},
-    {"_simplexgame_c_linarm_replicator_rk4", (DL_FUNC) &_simplexgame_c_linarm_replicator_rk4, 4},
-    {"_simplexgame_c_linarm_network_tatonnement", (DL_FUNC) &_simplexgame_c_linarm_network_tatonnement, 9},
-    {"_simplexgame_c_linarm_von_neumann_growth", (DL_FUNC) &_simplexgame_c_linarm_von_neumann_growth, 5},
-    {"_simplexgame_c_linarm_ky_fan_minimax", (DL_FUNC) &_simplexgame_c_linarm_ky_fan_minimax, 5},
+    {"_simplexgame_c_shapley_exact", (DL_FUNC) &_simplexgame_c_shapley_exact, 2},
+    {"_simplexgame_c_replicator_rk4", (DL_FUNC) &_simplexgame_c_replicator_rk4, 4},
+    {"_simplexgame_c_network_tatonnement", (DL_FUNC) &_simplexgame_c_network_tatonnement, 9},
+    {"_simplexgame_c_von_neumann_growth", (DL_FUNC) &_simplexgame_c_von_neumann_growth, 5},
+    {"_simplexgame_c_ky_fan_extragradient", (DL_FUNC) &_simplexgame_c_ky_fan_extragradient, 5},
     {"_simplexgame_c_gt_solve_zerosum", (DL_FUNC) &_simplexgame_c_gt_solve_zerosum, 1},
     {"_simplexgame_c_gt_regret_matching", (DL_FUNC) &_simplexgame_c_gt_regret_matching, 2},
     {"_simplexgame_c_gt_least_core", (DL_FUNC) &_simplexgame_c_gt_least_core, 2},
@@ -877,7 +867,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_simplexgame_c_sg_isocrystal_splits", (DL_FUNC) &_simplexgame_c_sg_isocrystal_splits, 2},
     {"_simplexgame_c_sg_ec_point_count", (DL_FUNC) &_simplexgame_c_sg_ec_point_count, 3},
     {"_simplexgame_c_sg_fiber_hamiltonian", (DL_FUNC) &_simplexgame_c_sg_fiber_hamiltonian, 3},
-    {"_simplexgame_c_sg_native_status", (DL_FUNC) &_simplexgame_c_sg_native_status, 0},
     {"_simplexgame_c_sg_ec_frobenius_trace", (DL_FUNC) &_simplexgame_c_sg_ec_frobenius_trace, 3},
     {"_simplexgame_c_sg_bruhat_tits_tree", (DL_FUNC) &_simplexgame_c_sg_bruhat_tits_tree, 5},
     {"_simplexgame_c_sg_ihara_zeta", (DL_FUNC) &_simplexgame_c_sg_ihara_zeta, 2},
@@ -888,7 +877,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_simplexgame_c_sg_dec_complex_summary", (DL_FUNC) &_simplexgame_c_sg_dec_complex_summary, 2},
     {"_simplexgame_c_sg_dec_persistent_betti", (DL_FUNC) &_simplexgame_c_sg_dec_persistent_betti, 3},
     {"_simplexgame_c_sg_dec_stokes", (DL_FUNC) &_simplexgame_c_sg_dec_stokes, 4},
-    {"_simplexgame_c_sg_fneon_complete_exterior", (DL_FUNC) &_simplexgame_c_sg_fneon_complete_exterior, 3},
+    {"_simplexgame_c_sg_dec_complete_exterior", (DL_FUNC) &_simplexgame_c_sg_dec_complete_exterior, 3},
     {NULL, NULL, 0}
 };
 

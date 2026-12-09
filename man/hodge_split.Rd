@@ -10,11 +10,14 @@ hodge_split(x)
 \item{x}{A numeric vector, one value per vertex.}
 }
 \value{
-A list with `harmonic`, `coexact`, and the original `value`.
+A list with \code{harmonic}, \code{coexact}, and the original \code{value}.
 }
 \description{
 The Laplacian is self-adjoint, so vertex functions split orthogonally as
 the kernel plus the image. The kernel is the harmonic functions, which
 are the cohomology H^0. The image is the sum-zero complement, the tangent
 space, which is the image of the coboundary adjoint.
+}
+\examples{
+hodge_split(c(1, 2, 6))
 }

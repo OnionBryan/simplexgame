@@ -156,12 +156,12 @@ coarse <- dg_fixed_duration(seq(-3, 3, length.out = 9), seq(0, 1, length.out = 3
 fine <- dg_fixed_duration(seq(-3, 3, length.out = 31), seq(0, 1, length.out = 5), Tfd, slabs = 80)
 ec <- err_at(coarse, 0, 0, Tfd)
 ef <- err_at(fine, 0, 0, Tfd)
-cat(sprintf("fixed-duration forged_lp_calls %d ky_fan_calls %d ky_fan_value %.6f witness_mix %.4f %.4f\n",
-            fine$forged_lp_calls, fine$ky_fan_calls, fine$ky_fan_value,
+cat(sprintf("fixed-duration lp_calls %d ky_fan_calls %d ky_fan_value %.6f witness_mix %.4f %.4f\n",
+            fine$lp_calls, fine$ky_fan_calls, fine$ky_fan_value,
             fine$y_mix[fine$witness, 1], fine$y_mix[fine$witness, 2]))
 cat(sprintf("fixed-duration errors coarse value/lower/upper %.4f %.4f %.4f fine %.4f %.4f %.4f\n",
             ec["value"], ec["lower"], ec["upper"], ef["value"], ef["lower"], ef["upper"]))
-check(fine$forged_lp_calls > 1000, "vector delta-game inner saddle calls the Forged LP")
+check(fine$lp_calls > 1000, "vector delta-game inner saddle calls the zero-sum LP")
 check(abs(fine$y_mix[fine$witness, 1] - 0.5) < 0.05 && abs(fine$y_mix[fine$witness, 2] - 0.5) < 0.05,
       "at x = 0 the slab game has no pure saddle and the LP mix is one half")
 check(abs(ef["value"]) < abs(ec["value"]) && abs(ef["upper"]) < abs(ec["upper"]),
@@ -172,7 +172,7 @@ check(fine$hji_nodes > 0 && fine$hji_residual < 0.15,
       sprintf("discrete Isaacs residual on the smooth set is %.4f", fine$hji_residual))
 
 # Double integrator. Value x1 + T x2. Saddle acceleration is zero, so the
-# trajectory is the nilpotent flow the paper5 call is checked against.
+# trajectory is the nilpotent flow the exact rational call is checked against.
 ig <- dg_integrator_game(seq(-1, 2, length.out = 7), seq(-0.5, 1.5, length.out = 7),
                          t_end = 0.5, slabs = 4, x1_0 = 0.5, x2_0 = 0.5)
 i_ig <- which.min(abs(ig$x - 0.5) + abs(ig$y - 0.5))
@@ -190,9 +190,9 @@ rel <- seq(-1.6, 1.6, length.out = 21)
 pur <- dg_pursuit(rel, rel, vp = 2, ve = 1, radius = 0.3, n_heading = 8,
                   delta = 0.05, max_iter = 60, tol = 1e-3)
 ip <- which.min(abs(pur$x - 1.3) + abs(pur$y - 0))
-cat(sprintf("pursuit forged_lp_calls %d hji_residual %.4f time %.4f\n",
-            pur$forged_lp_calls, pur$hji_residual, pur$value[ip]))
-check(pur$forged_lp_calls > 1000, "planar pursuit calls the Forged LP at the grid nodes")
+cat(sprintf("pursuit lp_calls %d hji_residual %.4f time %.4f\n",
+            pur$lp_calls, pur$hji_residual, pur$value[ip]))
+check(pur$lp_calls > 1000, "planar pursuit calls the zero-sum LP at the grid nodes")
 check(abs(pur$value[ip] - 1.0) < 0.08, "pursuit capture time is distance over the speed gap")
 check(pur$hji_nodes > 0 && pur$hji_residual < 0.35,
       "pursuit Isaacs residual is small off the capture disk")
@@ -260,16 +260,16 @@ check(abs(zs$feedback_gain_u - zs$open_gain_u) < 1e-3 &&
 check(abs(zs$feedback_control_u - (-0.5)) < 1e-3 && abs(zs$feedback_control_v - 0.5) < 1e-3,
       "zero-sum controls are u = -x/2 and v = x/2")
 
-# --- paper5 C ABI, same linear flow the integrator uses ---
-# State (1, 2), t = 1 = 1/1. exp(t N) sends this to (3, 2). In-process call.
+# --- Exact rational flow, the same linear flow the integrator uses ---
+# State (1, 2), t = 1 = 1/1. exp(t N) sends this to (3, 2).
 p5 <- nilpotent_flow(1, 2, 1, 1)
 y1 <- p5$y1
 y2 <- p5$y2
 eng <- dg_nilpotent_trajectory(1, 2, t_end = 1, dt = 0.002)
-cat(sprintf("engine_nilpotent x1 %.8f x2 %.8f paper5[%s] x1 %.8f x2 %.8f\n",
-            tail(eng$x1, 1), tail(eng$x2, 1), p5$backend, y1, y2))
+cat(sprintf("engine_nilpotent x1 %.8f x2 %.8f exact x1 %.8f x2 %.8f\n",
+            tail(eng$x1, 1), tail(eng$x2, 1), y1, y2))
 check(abs(tail(eng$x1, 1) - y1) < 1e-8 && abs(tail(eng$x2, 1) - y2) < 1e-8,
-      "engine nilpotent trajectory matches the live paper5 C ABI")
+      "engine nilpotent trajectory matches the exact rational flow")
 
 # --- RM-1391 (30 Nov 1954): Section 3 Automobile, Example 1, and Example 2 ---
 # 1. Section 3 (pp. 11-14): 5-state automobile with friction x4' = A*phi1 - K*x4

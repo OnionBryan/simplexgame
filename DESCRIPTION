@@ -1,7 +1,7 @@
 Package: simplexgame
 Title: Simplex Dynamics, Compositional Geometry, and Game Theoretic Solutions
 Version: 0.1.0
-Authors@R: person("Bryan", "Gibson", email = "bgibson12@student.gsu.edu", role = c("aut", "cre"))
+Authors@R: person("Bryan", "Gibson", email = "bgibson12@student.gsu.edu", role = c("aut", "cre", "cph"))
 Description: Tools for evolutionary, cooperative and differential games on the
     probability simplex. Provides replicator and replicator-mutator dynamics with
     fixed-step Runge-Kutta and adaptive Cash-Karp integration (Taylor and Jonker
@@ -19,6 +19,7 @@ License: MIT + file LICENSE
 URL: https://github.com/OnionBryan/simplexgame
 BugReports: https://github.com/OnionBryan/simplexgame/issues
 Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
 Imports:

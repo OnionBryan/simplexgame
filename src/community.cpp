@@ -1,6 +1,6 @@
 // Community detection by modularity optimization.
 //
-// One-level local moving is a line-for-line port of Forged-lab forged/internal/analysis/community/community.go
+// One-level local moving follows an independent Go reference implementation
 // (Louvain and LouvainDirected): nodes are visited in index order, candidate communities in increasing label
 // order, and a node moves only on a strict gain, so the result is identical to the Go reference on the same
 // edge list. On top of it: the aggregation phase of Blondel et al. (2008), which the Go version leaves out

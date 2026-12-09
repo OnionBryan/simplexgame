@@ -1,7 +1,5 @@
-// simplexgame: vendored from Forged-lab native/src/optimize with one change. The NEON intrinsics that were
-// compiled only on Apple arm64 are replaced by sg_simd.h, which gives the same NEON loop on every ARM machine,
-// SSE2 or AVX2 on x86-64, and the scalar loop elsewhere. On Apple arm64 the results are bit-identical to the
-// original source.
+// simplexgame: the vector loops are those of sg_simd.h, which gives NEON on every ARM machine,
+// SSE2 or AVX2 on x86-64, and the scalar loop elsewhere.
 // kkt_neon.cpp — NEON-vectorised dense LU solve and the KKT assembly for
 // equality-constrained QPs (Lagrange multipliers + sensitivity). The hot loop is
 // the elimination AXPY  row_i ← row_i − f·row_k, vectorised two doubles at a
@@ -58,7 +56,7 @@ bool lu_solve(int n, std::vector<double> &A, std::vector<double> &b) {
 
 extern "C" {
 
-int32_t forged_linsolve(int32_t n, const double *A, const double *b, double *x) {
+int32_t sgk_linsolve(int32_t n, const double *A, const double *b, double *x) {
     if (n <= 0) return -1;
     std::vector<double> a(A, A + (size_t)n * n);
     std::vector<double> bb(b, b + n);
@@ -67,7 +65,7 @@ int32_t forged_linsolve(int32_t n, const double *A, const double *b, double *x) 
     return 0;
 }
 
-int32_t forged_qp_kkt_solve(int32_t n, int32_t m, const double *Q,
+int32_t sgk_qp_kkt_solve(int32_t n, int32_t m, const double *Q,
                             const double *A, const double *c, const double *b,
                             double *x, double *lambda) {
     if (n <= 0 || m < 0) return -1;

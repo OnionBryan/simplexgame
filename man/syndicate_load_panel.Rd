@@ -8,10 +8,10 @@ syndicate_load_panel(adv_data, comp_data = NULL, min_size = 2L, max_size = 10L)
 }
 \arguments{
 \item{adv_data}{File path or data.frame of VC advisers, one row per adviser-company
-pair, with columns `cik` and `crd` (optionally `adviser_hq_area`).}
+pair, with columns \code{cik} and \code{crd} (optionally \code{adviser_hq_area}).}
 
-\item{comp_data}{Optional file path or data.frame of VC-backed companies keyed by `cik`
-(optionally `csa_or_msa`, `listed`, `listed_year`, `year_incorporated`).}
+\item{comp_data}{Optional file path or data.frame of VC-backed companies keyed by \code{cik}
+(optionally \code{csa_or_msa}, \code{listed}, \code{listed_year}, \code{year_incorporated}).}
 
 \item{min_size}{Minimum syndicate size (default 2 for co-investment syndicates).}
 
@@ -23,4 +23,11 @@ A data.frame of merged syndicate observations.
 \description{
 Reads and joins empirical VC adviser co-investments and company outcomes from Form D
 and Form ADV derived files or user-supplied data frames.
+}
+\examples{
+adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+                  adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+panel <- syndicate_load_panel(adv, comp)
+panel
 }

@@ -14,28 +14,33 @@ game_properties(v, n = NULL, tol = 1e-09)
 \item{tol}{Tolerance on each inequality, relative to max(1, max |v|).}
 }
 \value{
-A list of class `game_properties` with one logical per property (NA where a check could not
-  be run), `violations` (a named list of the worst violation of each failed property) and
-  `least_core_epsilon`.
+A list of class \code{game_properties} with one logical per property (NA where a check could not
+be run), \code{violations} (a named list of the worst violation of each failed property) and
+\code{least_core_epsilon}.
 }
 \description{
 Tests the game for the standard structural properties and, for each one that fails, reports the
 coalitions at which the defining inequality is violated most:
 \itemize{
-  \item zero_normalized: v(empty) = 0 and v(\{i\}) = 0 for every player;
-  \item monotone: v(S) <= v(T) whenever S is a subset of T;
-  \item superadditive: v(S union T) >= v(S) + v(T) for disjoint S, T;
-  \item convex (supermodular, Shapley 1971): v(S + i + j) - v(S + j) >= v(S + i) - v(S) for every S and i, j outside S;
-  \item essential: v(N) > sum of v(\{i\});
-  \item balanced: the core is nonempty (Bondareva 1963; Shapley 1967), decided by the least-core
-    linear program: the core is nonempty exactly when the least-core epsilon is at most zero.
+\item zero_normalized: v(empty) = 0 and v(\{i\}) = 0 for every player;
+\item monotone: v(S) <= v(T) whenever S is a subset of T;
+\item superadditive: v(S union T) >= v(S) + v(T) for disjoint S, T;
+\item convex (supermodular, Shapley 1971): v(S + i + j) - v(S + j) >= v(S + i) - v(S) for every S and i, j outside S;
+\item essential: v(N) > sum of v(\{i\});
+\item balanced: the core is nonempty (Bondareva 1963; Shapley 1967), decided by the least-core
+linear program: the core is nonempty exactly when the least-core epsilon is at most zero.
 }
 Superadditivity is checked over all 3^n ordered pairs of disjoint coalitions, so it is limited to
 n <= 16; the other checks cost at most n^2 2^n.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+game_properties(v)
+}
 \references{
 Shapley, L. S. (1971). Cores of convex games. International Journal of Game Theory 1, 11-26.
-  Bondareva, O. N. (1963). Some applications of linear programming methods to the theory of cooperative
-  games. Problemy Kibernetiki 10, 119-139. Shapley, L. S. (1967). On balanced sets and cores. Naval
-  Research Logistics Quarterly 14, 453-460.
+Bondareva, O. N. (1963). Some applications of linear programming methods to the theory of cooperative
+games. Problemy Kibernetiki 10, 119-139. Shapley, L. S. (1967). On balanced sets and cores. Naval
+Research Logistics Quarterly 14, 453-460.
 }

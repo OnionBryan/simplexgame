@@ -16,3 +16,8 @@ n x (n-1) orthonormal basis matrix.
 Constructs an n x (n-1) matrix whose columns form an orthonormal basis
 for the tangent space of the simplex: V^T V = I_\{n-1\}, V V^T = P.
 }
+\examples{
+V <- helmert_tangent_basis(3)
+round(crossprod(V), 12)    # the columns are orthonormal
+round(colSums(V), 12)      # and tangent to the simplex
+}

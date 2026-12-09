@@ -42,6 +42,12 @@
 #'   Contributions to the Theory of Games IV, 325-355. Shapley, L. S. (1953). A value for n-person games.
 #'   In Contributions to the Theory of Games II, 307-317.
 #' @seealso [game_from_dividends()]
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' d <- harsanyi_dividends(v)
+#' d
+#' all.equal(game_from_dividends(d), v)
 #' @export
 harsanyi_dividends <- function(v, n = NULL) {
   g <- .game_vector(v, n)
@@ -61,6 +67,9 @@ harsanyi_dividends <- function(v, n = NULL) {
 #'
 #' @param d Numeric vector of dividends of length 2^n, indexed by coalition mask.
 #' @return Characteristic vector of length 2^n.
+#' @examples
+#' # Unanimity game on {1, 2}: one unit of dividend on that coalition
+#' game_from_dividends(c(0, 0, 0, 1, 0, 0, 0, 0))
 #' @export
 game_from_dividends <- function(d) {
   g <- .game_vector(d, NULL)
@@ -100,6 +109,10 @@ game_from_dividends <- function(d) {
 #'   Bondareva, O. N. (1963). Some applications of linear programming methods to the theory of cooperative
 #'   games. Problemy Kibernetiki 10, 119-139. Shapley, L. S. (1967). On balanced sets and cores. Naval
 #'   Research Logistics Quarterly 14, 453-460.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_properties(v)
 #' @export
 game_properties <- function(v, n = NULL, tol = 1e-9) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -209,6 +222,11 @@ print.game_properties <- function(x, ...) {
 #'   characteristic vector in `restricted_game`, and the graph's `components` (a list of player vectors).
 #' @references Myerson, R. B. (1977). Graphs and cooperation in games. Mathematics of Operations
 #'   Research 2, 225-229.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' # Players 1 and 3 can cooperate only through player 2
+#' game_myerson(v, edges = rbind(c(1, 2), c(2, 3)))
 #' @export
 game_myerson <- function(v, edges, n = NULL, player_names = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -286,6 +304,10 @@ game_myerson <- function(v, edges, n = NULL, player_names = NULL) {
 #' @references Tijs, S. H. (1981). Bounds for the core and the tau-value. In Game Theory and
 #'   Mathematical Economics, 123-132. Curiel, I. J., Maschler, M., and Tijs, S. H. (1987). Bankruptcy
 #'   games. Zeitschrift fuer Operations Research 31, A143-A159.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_tau_value(v)
 #' @export
 game_tau_value <- function(v, n = NULL, player_names = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
@@ -325,6 +347,11 @@ game_tau_value <- function(v, n = NULL, player_names = NULL) {
 #'   matrix s_ij, NA on the diagonal) and `efficiency_error`.
 #' @references Davis, M., and Maschler, M. (1965). The kernel of a cooperative game. Naval Research
 #'   Logistics Quarterly 12, 223-259.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' nuc <- game_nucleolus(v)
+#' game_prekernel_check(nuc$allocations, v)$in_prekernel
 #' @export
 game_prekernel_check <- function(x, v, tol = 1e-6) {
   x <- as.numeric(x); n <- length(x)
@@ -362,6 +389,11 @@ game_prekernel_check <- function(x, v, tol = 1e-6) {
 #' @references Kohlberg, E. (1971). On the nucleolus of a characteristic function game. SIAM Journal on
 #'   Applied Mathematics 20, 62-66. Schmeidler, D. (1969). The nucleolus of a characteristic function
 #'   game. SIAM Journal on Applied Mathematics 17, 1163-1170.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' nuc <- game_nucleolus(v)
+#' game_kohlberg_check(nuc$allocations, v, type = "nucleolus")$satisfied
 #' @export
 game_kohlberg_check <- function(x, v, type = c("prenucleolus", "nucleolus"), tol = 1e-6) {
   type <- match.arg(type)

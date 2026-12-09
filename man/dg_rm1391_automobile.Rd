@@ -51,3 +51,7 @@ under Karlin K-strategies:
 with throttle \eqn{\phi_1 \in [0, 1]}, steering rate \eqn{\phi_2 \in [-1, 1]},
 and curvature bound \eqn{|x_5| \le \kappa_{\max}}.
 }
+\examples{
+path <- dg_rm1391_automobile(phi1 = 1, phi2 = 0.5, t_end = 2, delta = 0.5, dt = 0.05)
+tail(path, 2)
+}

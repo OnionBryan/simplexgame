@@ -18,3 +18,6 @@ Non-negative scalar distance.
 Computes the Euclidean distance in CLR space between two compositions:
 d_A(x, y) = || clr(x) - clr(y) ||_2
 }
+\examples{
+aitchison_distance(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3))
+}

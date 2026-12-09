@@ -1,4 +1,4 @@
-# Community detection (parity with the Forged-lab Go reference, known optima, guarantees), and games with
+# Community detection (parity with an independent reference implementation, known optima, guarantees), and games with
 # coalition structures: Aumann-Dreze value, optimal structure by dynamic programming, stability and the
 # other linear programs, each against hand-worked values, brute force or a theorem.
 
@@ -21,7 +21,7 @@ kar <- matrix(c(1,2,1,3,1,4,1,5,1,6,1,7,1,8,1,9,1,11,1,12,1,13,1,14,1,18,1,20,1,
   30,33,30,34,31,33,31,34,32,33,32,34,33,34), ncol = 2, byrow = TRUE)
 check(nrow(kar) == 78 && max(kar) == 34 && sum(kar == 34) == 17 && sum(kar == 1) == 16, "karate club: 78 edges, degrees 16 and 17 at the two hubs")
 
-# Parity with Forged-lab forged/internal/analysis/community/community.go (go run on the unmodified source, 2026-11-17)
+# Parity with an independent Go reference implementation (run 2026-11-17)
 go_kar <- c(17,17,12,12,10,16,16,12,32,12,10,17,12,12,32,32,16,17,32,17,32,17,32,25,25,25,32,25,25,32,32,25,32,32)
 r <- graph_communities(kar, "louvain_one_level")
 check(same_partition(r$membership, go_kar) && near(r$modularity, 0.361357659435, 1e-11), "one-level Louvain = Go reference on the karate club (partition and Q)")

@@ -1,7 +1,7 @@
-#' High-Precision Adaptive ODE Integration and Replicator-Mutator Dynamics
-#'
-#' Embedded Cash-Karp Runge-Kutta 5(4) with adaptive step size control,
-#' local truncation error estimation, and the Page-Nowak Replicator-Mutator model.
+# High-Precision Adaptive ODE Integration and Replicator-Mutator Dynamics
+#
+# Embedded Cash-Karp Runge-Kutta 5(4) with adaptive step size control,
+# local truncation error estimation, and the Page-Nowak Replicator-Mutator model.
 
 #' Embedded Runge-Kutta Cash-Karp 5(4) Single Step
 #'
@@ -14,6 +14,12 @@
 #' @return A list with `x5` (5th order), `x4` (4th order), `err` (embedded error estimate) and
 #'   `left_simplex`: TRUE when an intermediate stage left the simplex and was projected back,
 #'   which voids the tableau's order conditions (the adaptive driver rejects such steps).
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' step <- cash_karp_step(c(0.5, 0.3, 0.2), dt = 0.05,
+#'                        deriv_fn = function(x) replicator_deriv(x, A))
+#' step$x5                # fifth-order state
+#' max(abs(step$err))     # embedded error estimate
 #' @export
 cash_karp_step <- function(x, dt, deriv_fn) {
   # Cash-Karp coefficients
@@ -71,6 +77,10 @@ cash_karp_step <- function(x, dt, deriv_fn) {
 #' @param dt_init Initial step size (default 0.01).
 #' @param max_steps Safety upper bound on total steps (default 20000).
 #' @return A data.frame with columns: step, time, dt, states (p1..pn), speed, and 2D coordinates.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' traj <- adaptive_replicator_trajectory(c(0.5, 0.3, 0.2), A, t_max = 5)
+#' tail(traj[, c("time", "dt", "p1", "p2", "p3")], 3)
 #' @export
 adaptive_replicator_trajectory <- function(x0, game, t_max = 50, atol = 1e-8, rtol = 1e-6,
                                            dt_init = 0.01, max_steps = 20000) {
@@ -173,8 +183,12 @@ adaptive_replicator_trajectory <- function(x0, game, t_max = 50, atol = 1e-8, rt
 #'
 #' @param x State vector on simplex.
 #' @param game Payoff matrix A or fitness function.
-#' @param Q Mutation probability matrix (dim n x n) where Q[j, i] = Prob(j -> i).
+#' @param Q Mutation probability matrix (dim n x n) where `Q[j, i]` is the probability that type j mutates into type i.
 #' @return Numeric derivative vector dx/dt.
+#' @examples
+#' A <- diag(3)                           # coordination game
+#' Q <- matrix(0.05, 3, 3); diag(Q) <- 0.9  # 10 percent of offspring mutate
+#' replicator_mutator_deriv(c(0.5, 0.3, 0.2), A, Q)
 #' @export
 replicator_mutator_deriv <- function(x, game, Q) {
   x <- as.numeric(x)

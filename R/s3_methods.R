@@ -87,18 +87,25 @@ plot.walrasian_sim <- function(x, ...) {
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "bottom")
 
-  # Energy dissipation plot
+  # Energy dissipation plot. With L = A - D the network energy p'Lp / 2 is non-positive and the
+  # kinetic energy starts at zero, so the log axis shows magnitudes and skips exact zeros.
+  log_magnitude <- function(e) {
+    e <- abs(e)
+    e[e <= 0] <- NA_real_
+    e
+  }
   df_energy <- data.frame(
     time = tr$time,
-    kinetic = tr$kinetic_energy,
-    potential = tr$potential_energy
+    kinetic = log_magnitude(tr$kinetic_energy),
+    potential = log_magnitude(tr$potential_energy)
   )
 
   p2 <- ggplot2::ggplot(df_energy, ggplot2::aes(x = .data$time)) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$kinetic, color = "Kinetic (Momentum)"), linewidth = 0.7) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$potential, color = "Laplacian (Potential)"), linewidth = 0.7, linetype = "dashed") +
+    ggplot2::geom_line(ggplot2::aes(y = .data$kinetic, color = "Kinetic (Momentum)"), linewidth = 0.7, na.rm = TRUE) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$potential, color = "Laplacian (Potential, magnitude)"),
+                       linewidth = 0.7, linetype = "dashed", na.rm = TRUE) +
     ggplot2::scale_y_log10() +
-    ggplot2::labs(title = "Market Lyapunov Energy Dissipation", x = "Time", y = "Energy (log10)", color = "Energy Type") +
+    ggplot2::labs(title = "Market Lyapunov Energy Dissipation", x = "Time", y = "Energy magnitude (log scale)", color = "Energy Type") +
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "bottom")
 

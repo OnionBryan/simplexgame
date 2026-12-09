@@ -21,3 +21,6 @@ Integrates \eqn{x_1' = x_2}, \eqn{x_2' = 0}. This is the linear system whose
 exact flow is the nilpotent exponential \eqn{\exp(t N)} for
 \eqn{N = [[0, 1], [0, 0]]}.
 }
+\examples{
+dg_nilpotent_trajectory(x1 = 0, x2 = 1, t_end = 2, dt = 0.5)
+}

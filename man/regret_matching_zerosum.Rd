@@ -14,10 +14,15 @@ regret_matching_zerosum(payoff, iters = 25000, engine = c("native", "r"))
 \item{engine}{Execution engine: "native" (compiled C++) or "r".}
 }
 \value{
-An S3 object of class `zerosum_solution`.
+An S3 object of class \code{zerosum_solution}.
 }
 \description{
 Simulates discrete no-regret learning dynamics where both players track
 cumulative counterfactual regrets and play proportionally to positive regret.
 Time-averaged empirical strategy distributions strictly converge to the minimax equilibrium.
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+# Average play approaches the uniform mixed strategy and the value 0
+regret_matching_zerosum(A, iters = 5000)
 }

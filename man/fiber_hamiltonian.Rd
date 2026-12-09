@@ -9,12 +9,17 @@ fiber_hamiltonian(cotangent, velocity)
 \arguments{
 \item{cotangent}{Numeric cotangent vector.}
 
-\item{velocity}{Array of dimension `c(length(cotangent), n, m)`.
-`velocity[, i, j]` is the state velocity of pure controls `(i, j)`.}
+\item{velocity}{Array of dimension \code{c(length(cotangent), n, m)}.
+\code{velocity[, i, j]} is the state velocity of pure controls \verb{(i, j)}.}
 }
 \value{
-The `n` by `m` Hamiltonian matrix.
+The \code{n} by \code{m} Hamiltonian matrix.
 }
 \description{
 Cotangent-velocity pairing on one fibre
+}
+\examples{
+# One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+fiber_hamiltonian(cotangent = 2, velocity)
 }

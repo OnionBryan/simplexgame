@@ -11,7 +11,7 @@ nash_gap(x, game, ...)
 
 \item{game}{Payoff matrix or fitness function.}
 
-\item{...}{Additional arguments passed to `game` when it is a function.}
+\item{...}{Additional arguments passed to \code{game} when it is a function.}
 }
 \value{
 The gap, a nonnegative number.
@@ -19,4 +19,9 @@ The gap, a nonnegative number.
 \description{
 max_i F_i(x) - x.F(x): what the best pure strategy earns over the population average. It is zero
 exactly at the Nash equilibria of the population game and positive elsewhere.
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+nash_gap(rep(1/3, 3), A)         # the barycentre is the Nash equilibrium
+nash_gap(c(0.5, 0.3, 0.2), A)
 }

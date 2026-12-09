@@ -12,11 +12,11 @@ dp_allocate(returns, budget)
 \item{budget}{Whole-number budget.}
 }
 \value{
-A list with `value` and `allocation` (units given to each stage).
+A list with \code{value} and \code{allocation} (units given to each stage).
 }
 \description{
-Divides a whole-number budget among stages to maximize the total return, where `returns[k, x + 1]`
-is the return from giving x units to stage k (Bellman 1957), on Forged-lab's `forged_dp_allocate`.
+Divides a whole-number budget among stages to maximize the total return, where \code{returns[k, x + 1]}
+is the return from giving x units to stage k (Bellman 1957).
 }
 \examples{
 R <- matrix(c(0, 2, 4, 5, 0, 3, 5, 6), nrow = 2, byrow = TRUE)

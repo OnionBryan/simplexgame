@@ -37,3 +37,8 @@ Numerically integrates replicator dynamics using Cash-Karp RK45 with local
 error control. Guarantees precision near simplex boundaries and handles
 stiff trajectories where fixed-step methods fail.
 }
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+traj <- adaptive_replicator_trajectory(c(0.5, 0.3, 0.2), A, t_max = 5)
+tail(traj[, c("time", "dt", "p1", "p2", "p3")], 3)
+}

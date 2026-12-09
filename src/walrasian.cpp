@@ -1,4 +1,4 @@
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 #include <vector>
 
 #if defined(__aarch64__)
@@ -36,7 +36,7 @@ static inline void walrasian_deriv(int n, const double* __restrict__ state, doub
 
 extern "C" {
 
-int linarm_network_tatonnement_rk4_f64(int n, double* p_inout, double* v_inout, const double* Z, const double* L, double alpha, double beta, double gamma, double dt, int steps) {
+int sgk_network_tatonnement_rk4_f64(int n, double* p_inout, double* v_inout, const double* Z, const double* L, double alpha, double beta, double gamma, double dt, int steps) {
     if (n <= 0) return -1;
     
     std::vector<double> state(2 * n);
@@ -87,8 +87,8 @@ int linarm_network_tatonnement_rk4_f64(int n, double* p_inout, double* v_inout, 
     return 0;
 }
 
-int32_t forged_network_tatonnement_rk4(int32_t n, double* p_inout, double* v_inout, const double* Z, const double* L, double alpha, double beta, double gamma, double dt, int32_t steps) {
-    return linarm_network_tatonnement_rk4_f64(n, p_inout, v_inout, Z, L, alpha, beta, gamma, dt, steps);
+int32_t sgk_network_tatonnement_rk4(int32_t n, double* p_inout, double* v_inout, const double* Z, const double* L, double alpha, double beta, double gamma, double dt, int32_t steps) {
+    return sgk_network_tatonnement_rk4_f64(n, p_inout, v_inout, Z, L, alpha, beta, gamma, dt, steps);
 }
 
 } // extern "C"

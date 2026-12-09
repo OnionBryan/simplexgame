@@ -4,7 +4,7 @@
 #' over a broker network using the Dirac operator D (square root of graph Laplacian)
 #' and mass/production matrix M via:
 #' 1. Rayleigh quotient gradient ascent (mode = "rayleigh_ascent") for maximal expansion rate.
-#' 2. Lagrangian action descent (mode = "lagrangian_descent") matching linarm_von_neumann_dirac_growth_f64.
+#' 2. Lagrangian action descent (mode = "lagrangian_descent").
 #'
 #' @param D Dirac operator matrix (n x n) representing spatial diffusion / square root of Laplacian.
 #' @param M Mass / production multiplier matrix (n x n) representing local economic transformations.

@@ -14,10 +14,10 @@ voting_power(quota, weights, player_names = NULL)
 \item{player_names}{Character vector of length n.}
 }
 \value{
-A list with `shapley_shubik` (sums to 1), `banzhaf_raw` (the probability that a player is
-  decisive when the others vote independently with probability 1/2), `banzhaf_normalized` (raw
-  shares), `swings` (the number of coalitions of the others that the player turns from losing to
-  winning) and `exact` (whether every count is below 2^53).
+A list with \code{shapley_shubik} (sums to 1), \code{banzhaf_raw} (the probability that a player is
+decisive when the others vote independently with probability 1/2), \code{banzhaf_normalized} (raw
+shares), \code{swings} (the number of coalitions of the others that the player turns from losing to
+winning) and \code{exact} (whether every count is below 2^53).
 }
 \description{
 Shapley-Shubik and Penrose-Banzhaf indices of [q; w_1, ..., w_n] without enumerating the 2^n
@@ -29,10 +29,14 @@ enumeration are exact. Coalition counts are held in double precision and are exa
 below 2^53, which holds for every game with n <= 53; beyond that the indices are accurate to
 rounding error rather than exact.
 }
+\examples{
+# [51; 50, 49, 1]: the one-vote player is as powerful as the 49-vote player
+voting_power(quota = 51, weights = c(50, 49, 1))$shapley_shubik
+}
 \references{
 Shapley, L. S., and Shubik, M. (1954). A method for evaluating the distribution of power
-  in a committee system. American Political Science Review 48, 787-792. Banzhaf, J. F. (1965).
-  Weighted voting doesn't work: a mathematical analysis. Rutgers Law Review 19, 317-343.
-  Mann, I., and Shapley, L. S. (1962). Values of large games VI. RAND RM-3158.
-  Brams, S. J., and Affuso, P. J. (1976). Power and size: a new paradox. Theory and Decision 7, 29-56.
+in a committee system. American Political Science Review 48, 787-792. Banzhaf, J. F. (1965).
+Weighted voting doesn't work: a mathematical analysis. Rutgers Law Review 19, 317-343.
+Mann, I., and Shapley, L. S. (1962). Values of large games VI. RAND RM-3158.
+Brams, S. J., and Affuso, P. J. (1976). Power and size: a new paradox. Theory and Decision 7, 29-56.
 }

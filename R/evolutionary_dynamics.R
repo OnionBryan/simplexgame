@@ -42,6 +42,11 @@
 #'   differential equations. In Contributions to the Theory of Games I, 73-79. Smith, M. J. (1984). The
 #'   stability of a dynamic model of traffic assignment. Transportation Science 18, 245-252.
 #'   Fudenberg, D., and Levine, D. K. (1998). The Theory of Learning in Games. MIT Press.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' x <- c(0.5, 0.3, 0.2)
+#' evolutionary_deriv(x, A, dynamic = "smith")
+#' evolutionary_deriv(x, A, dynamic = "logit", eta = 0.2)
 #' @export
 evolutionary_deriv <- function(x, game, dynamic = c("replicator", "bnn", "smith", "logit"), eta = 0.1, ...) {
   dynamic <- match.arg(dynamic)
@@ -76,6 +81,10 @@ evolutionary_deriv <- function(x, game, dynamic = c("replicator", "bnn", "smith"
 #' @param dt_init Initial step size.
 #' @param max_steps Upper bound on the number of steps.
 #' @return A data.frame with columns step, time, dt, the states p1..pn, speed, and 2D coordinates when n = 3.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' traj <- evolutionary_trajectory(c(0.5, 0.3, 0.2), A, dynamic = "bnn", t_max = 5)
+#' tail(traj[, c("time", "p1", "p2", "p3")], 2)
 #' @export
 evolutionary_trajectory <- function(x0, game, dynamic = c("replicator", "bnn", "smith", "logit"), t_max = 50,
                                     eta = 0.1, atol = 1e-8, rtol = 1e-6, dt_init = 0.01, max_steps = 20000) {
@@ -93,6 +102,10 @@ evolutionary_trajectory <- function(x0, game, dynamic = c("replicator", "bnn", "
 #' @param game Payoff matrix or fitness function.
 #' @param ... Additional arguments passed to `game` when it is a function.
 #' @return The gap, a nonnegative number.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' nash_gap(rep(1/3, 3), A)         # the barycentre is the Nash equilibrium
+#' nash_gap(c(0.5, 0.3, 0.2), A)
 #' @export
 nash_gap <- function(x, game, ...) {
   x <- as.numeric(x)
@@ -114,6 +127,8 @@ nash_gap <- function(x, game, ...) {
 #' @references Hofbauer, J., Schuster, P., and Sigmund, K. (1979). A note on evolutionary stable
 #'   strategies and game dynamics. Journal of Theoretical Biology 81, 609-612. Zeeman, E. C. (1980).
 #'   Population dynamics from game theory. In Global Theory of Dynamical Systems, 471-497.
+#' @examples
+#' replicator_lyapunov(c(0.5, 0.3, 0.2), x_star = rep(1/3, 3))
 #' @export
 replicator_lyapunov <- function(x, x_star) {
   x_star <- as.numeric(x_star)
@@ -142,6 +157,13 @@ replicator_lyapunov <- function(x, x_star) {
 #'   Lemke, C. E., and Howson, J. T. (1964). Equilibrium points of bimatrix games. SIAM Journal on
 #'   Applied Mathematics 12, 413-423. von Stengel, B. (2007). Equilibrium computation for two-player
 #'   games in strategic and extensive form. In Algorithmic Game Theory, 53-78.
+#' @examples
+#' # Battle of the sexes: two pure equilibria and one mixed
+#' A <- matrix(c(2, 0, 0, 1), 2, byrow = TRUE)
+#' B <- matrix(c(1, 0, 0, 2), 2, byrow = TRUE)
+#' eq <- bimatrix_nash(A, B)
+#' eq$n_equilibria
+#' eq$equilibria[[eq$n_equilibria]]$row_strategy
 #' @export
 bimatrix_nash <- function(A, B = -A, tol = 1e-9) {
   A <- as.matrix(A); B <- as.matrix(B)

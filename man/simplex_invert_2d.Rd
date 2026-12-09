@@ -19,3 +19,7 @@ A matrix or vector of length 3 with barycentric coordinates (p1, p2, p3).
 \description{
 Invert 2D Cartesian Coordinates to Barycentric Coordinates
 }
+\examples{
+xy <- simplex_project_2d(c(0.2, 0.3, 0.5))
+simplex_invert_2d(xy[1], xy[2])
+}

@@ -1,8 +1,8 @@
-#' Cooperative Game Theory Solvers
-#'
-#' Exact combinatorial evaluation of the Shapley value, Owen value
-#' (coalitional structures / a priori unions), Monte Carlo Shapley approximation
-#' for large games (Castro et al. 2009), and Core / Excess stability.
+# Cooperative Game Theory Solvers
+#
+# Exact combinatorial evaluation of the Shapley value, Owen value
+# (coalitional structures / a priori unions), Monte Carlo Shapley approximation
+# for large games (Castro et al. 2009), and Core / Excess stability.
 
 #' Exact Shapley Value Computation
 #'
@@ -49,7 +49,7 @@ game_shapley <- function(v, n = NULL, player_names = NULL, engine = c("auto", "n
   }
 
   if ((engine == "native" || engine == "auto") && n <= 20) {
-    phi <- c_linarm_shapley(n, v_vec)
+    phi <- c_shapley_exact(n, v_vec)
     names(phi) <- player_names
     out <- list(
       concept = "Shapley Value (Native C++)",
@@ -117,6 +117,11 @@ game_shapley <- function(v, n = NULL, player_names = NULL, engine = c("auto", "n
 #'   `n_units` (the number of independent sampling units: permutations, or pairs when antithetic).
 #' @references Castro, J., Gomez, D., and Tejada, J. (2009). Polynomial calculation of the Shapley
 #'   value based on sampling. Computers and Operations Research 36, 1726-1730.
+#' @examples
+#' # Symmetric three-player majority game: every Shapley value is 1/3
+#' v <- function(S) if (length(S) >= 2) 1 else 0
+#' set.seed(1)
+#' game_shapley_mc(v, n = 3, n_samples = 2000)
 #' @export
 game_shapley_mc <- function(v, n, n_samples = 10000, player_names = NULL, antithetic = FALSE, conf_level = 0.95) {
   if (!is.function(v)) stop("v must be a characteristic function v(S)")
@@ -182,6 +187,11 @@ game_shapley_mc <- function(v, n, n_samples = 10000, player_names = NULL, antith
 #' @param n Number of players.
 #' @param player_names Character vector of length n.
 #' @return An S3 object of class `coop_solution`.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' # Players 1 and 2 bargain as an a priori union against player 3
+#' game_owen(v, partition = list(c(1, 2), 3))
 #' @export
 game_owen <- function(v, partition, n = NULL, player_names = NULL) {
   if (is.numeric(v)) {
@@ -265,6 +275,10 @@ game_owen <- function(v, partition, n = NULL, player_names = NULL) {
 #' @param x Imputation vector of length n summing to v(N).
 #' @param v Characteristic vector of length 2^n or function v(S).
 #' @return A list with in_core, max_excess, and excesses table.
+#' @examples
+#' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+#' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+#' game_core_check(c(3, 2, 1), v)$in_core
 #' @export
 game_core_check <- function(x, v) {
   n <- length(x)

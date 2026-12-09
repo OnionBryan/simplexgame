@@ -17,3 +17,6 @@ The two poles and the ranks of their residues.
 minus the projection onto the cohomology. The residue at n is minus the
 projection onto the tangent space.
 }
+\examples{
+laplacian_poles(4)
+}

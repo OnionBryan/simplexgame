@@ -1,19 +1,22 @@
-#' Dynamical Stability and Equilibrium Analysis for Replicator Systems
-#'
-#' Rigorous local stability analysis on the tangent bundle T Delta^\{n-1\},
-#' projected Jacobian computation, eigenvalue classification, and Evolutionarily
-#' Stable Strategy (ESS) verification (Maynard Smith conditions).
+# Dynamical Stability and Equilibrium Analysis for Replicator Systems
+#
+# Rigorous local stability analysis on the tangent bundle T Delta^\{n-1\},
+# projected Jacobian computation, eigenvalue classification, and Evolutionarily
+# Stable Strategy (ESS) verification (Maynard Smith conditions).
 
 #' Replicator Dynamics Jacobian Matrix
 #'
-#' Computes the n x n Jacobian J_\{ij\} = d(dx_i/dt)/dx_j on R^n:
-#' J_\{ij\} = delta_\{ij\} * ((Ax)_i - x^T A x) + x_i * (A_\{ij\} - (Ax)_j - (x^T A)_j)
+#' Computes the n x n Jacobian \eqn{J_{ij} = \partial \dot{x}_i / \partial x_j} on \eqn{R^n}:
+#' \deqn{J_{ij} = \delta_{ij} \big((Ax)_i - x^T A x\big) + x_i \big(A_{ij} - (Ax)_j - (x^T A)_j\big)}
 #'
 #' @param x State vector on the simplex.
 #' @param game Payoff matrix A (n x n). For nonlinear fitness functions,
 #'             a forward-difference numerical Jacobian is computed.
 #' @param eps Step size for finite-difference fallback.
 #' @return n x n Jacobian matrix.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' replicator_jacobian(rep(1/3, 3), A)
 #' @export
 replicator_jacobian <- function(x, game, eps = 1e-7) {
   x <- as.numeric(x)
@@ -53,6 +56,8 @@ replicator_jacobian <- function(x, game, eps = 1e-7) {
 #'
 #' @param n Dimension of the ambient space.
 #' @return n x n symmetric idempotent projection matrix.
+#' @examples
+#' tangent_projection(3)
 #' @export
 tangent_projection <- function(n) {
   diag(n) - matrix(1 / n, nrow = n, ncol = n)
@@ -65,6 +70,10 @@ tangent_projection <- function(n) {
 #'
 #' @param n Dimension of the simplex state space.
 #' @return n x (n-1) orthonormal basis matrix.
+#' @examples
+#' V <- helmert_tangent_basis(3)
+#' round(crossprod(V), 12)    # the columns are orthonormal
+#' round(colSums(V), 12)      # and tangent to the simplex
 #' @export
 helmert_tangent_basis <- function(n) {
   if (n <= 1) stop("n must be >= 2")
@@ -85,6 +94,11 @@ helmert_tangent_basis <- function(n) {
 #'         - stability: Character string: "Attractor/Sink", "Unstable/Source",
 #'                      "Saddle", "Center/Neutral", or "Non-hyperbolic".
 #'         - jacobian_tangent: (n-1) x (n-1) projected Jacobian.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' st <- analyze_equilibrium_stability(rep(1/3, 3), A)
+#' st$eigenvalues
+#' st$stability
 #' @export
 analyze_equilibrium_stability <- function(x_eq, game) {
   x_eq <- as.numeric(x_eq)
@@ -272,6 +286,11 @@ check_ess <- function(x_candidate, game, n_perturbations = 500, tol = 1e-6) {
 #'   `continuum_dim`: 0 for an isolated rest point; d > 0 when the point is the minimum-norm
 #'   representative of a d-dimensional continuum of rest points on its face (a warning names
 #'   those faces).
+#' @examples
+#' # Coordination game: three pure attractors and the unstable mixed rest points
+#' eq <- find_simplex_equilibria(diag(3), grid_res = 8)
+#' length(eq)
+#' t(sapply(eq, function(e) round(e$state, 3)))
 #' @export
 find_simplex_equilibria <- function(game, grid_res = 20, tol = 1e-5, n_dim = 3) {
   is_mat <- is.matrix(game)

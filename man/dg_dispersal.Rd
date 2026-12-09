@@ -22,3 +22,7 @@ The lower value stays \eqn{|y|}. It is not differentiable at the origin:
 the one-sided derivatives are \eqn{-1} and \eqn{+1}, and both of the
 maximizer's headings are optimal there.
 }
+\examples{
+g <- dg_dispersal(seq(-1, 1, length.out = 21), t_end = 0.5, slabs = 8)
+g
+}

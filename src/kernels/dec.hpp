@@ -10,14 +10,14 @@
 // Floating nullity estimates free Betti numbers; it does not certify integral
 // homology or retain torsion. Green/Stokes observations also retain curl.
 
-#ifndef LINARM_DEC_HPP
-#define LINARM_DEC_HPP
+#ifndef SG_DEC_HPP
+#define SG_DEC_HPP
 
 #include <cstdint>
 #include <map>
 #include <vector>
 
-namespace linarm {
+namespace sgdec {
 
 // A signed sparse boundary matrix B_k : C_k -> C_{k-1} (rows = (k-1)-simplices,
 // cols = k-simplices). entries[col] = list of (row, sign).
@@ -81,6 +81,6 @@ void symeig_jacobi_full(std::vector<double> A, int n,
 int persistent_betti(const std::vector<std::vector<int>>& K,
                      const std::vector<std::vector<int>>& L, int q);
 
-} // namespace linarm
+} // namespace sgdec
 
-#endif // LINARM_DEC_HPP
+#endif // SG_DEC_HPP

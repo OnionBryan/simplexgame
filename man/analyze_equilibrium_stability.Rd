@@ -13,14 +13,20 @@ analyze_equilibrium_stability(x_eq, game)
 }
 \value{
 A list containing:
-        - eigenvalues: Complex eigenvalues on the tangent space.
-        - max_real_part: Real part of the dominant eigenvalue.
-        - stability: Character string: "Attractor/Sink", "Unstable/Source",
-                     "Saddle", "Center/Neutral", or "Non-hyperbolic".
-        - jacobian_tangent: (n-1) x (n-1) projected Jacobian.
+- eigenvalues: Complex eigenvalues on the tangent space.
+- max_real_part: Real part of the dominant eigenvalue.
+- stability: Character string: "Attractor/Sink", "Unstable/Source",
+"Saddle", "Center/Neutral", or "Non-hyperbolic".
+- jacobian_tangent: (n-1) x (n-1) projected Jacobian.
 }
 \description{
 Projects the Jacobian onto the (n-1)-dimensional tangent manifold
 and computes its spectrum (eigenvalues):
 J_tan = V^T * J * V
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+st <- analyze_equilibrium_stability(rep(1/3, 3), A)
+st$eigenvalues
+st$stability
 }

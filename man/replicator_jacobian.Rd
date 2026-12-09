@@ -2,7 +2,7 @@
 % Please edit documentation in R/stability_analysis.R
 \name{replicator_jacobian}
 \alias{replicator_jacobian}
-\title{Dynamical Stability and Equilibrium Analysis for Replicator Systems}
+\title{Replicator Dynamics Jacobian Matrix}
 \usage{
 replicator_jacobian(x, game, eps = 1e-07)
 }
@@ -18,12 +18,10 @@ a forward-difference numerical Jacobian is computed.}
 n x n Jacobian matrix.
 }
 \description{
-Rigorous local stability analysis on the tangent bundle T Delta^\{n-1\},
-projected Jacobian computation, eigenvalue classification, and Evolutionarily
-Stable Strategy (ESS) verification (Maynard Smith conditions).
-Replicator Dynamics Jacobian Matrix
+Computes the n x n Jacobian \eqn{J_{ij} = \partial \dot{x}_i / \partial x_j} on \eqn{R^n}:
+\deqn{J_{ij} = \delta_{ij} \big((Ax)_i - x^T A x\big) + x_i \big(A_{ij} - (Ax)_j - (x^T A)_j\big)}
 }
-\details{
-Computes the n x n Jacobian J_\{ij\} = d(dx_i/dt)/dx_j on R^n:
-J_\{ij\} = delta_\{ij\} * ((Ax)_i - x^T A x) + x_i * (A_\{ij\} - (Ax)_j - (x^T A)_j)
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+replicator_jacobian(rep(1/3, 3), A)
 }

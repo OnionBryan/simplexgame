@@ -41,11 +41,11 @@ reverses the network term and pushes neighbouring prices apart.}
 \item{engine}{Execution engine: "auto", "native" (compiled C++), or "r".}
 }
 \value{
-An S3 object of class `walrasian_sim` containing trajectory, final prices, energies.
+An S3 object of class \code{walrasian_sim} containing trajectory, final prices, energies.
 }
 \description{
 Simulates the continuous second-order price adjustment process on a broker network.
-Supports sparse Laplacian matrices (`Matrix::dgCMatrix`) and compiled C++ acceleration.
+Supports sparse Laplacian matrices (\code{Matrix::dgCMatrix}) and compiled C++ acceleration.
 }
 \examples{
 A <- matrix(c(0, 1, 0, 1, 0, 1, 0, 1, 0), nrow = 3, byrow = TRUE)

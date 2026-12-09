@@ -2,7 +2,7 @@
 % Please edit documentation in R/ilr_transform.R
 \name{helmert_ilr_basis}
 \alias{helmert_ilr_basis}
-\title{Isometric Log-Ratio (ILR) Geometry and Simplex Confidence Regions}
+\title{Construct Orthonormal Helmert Contrast Matrix}
 \usage{
 helmert_ilr_basis(d)
 }
@@ -13,12 +13,11 @@ helmert_ilr_basis(d)
 (d-1) x d orthonormal contrast matrix.
 }
 \description{
-Implementation of the Egozcue et al. (2003) Isometric Log-Ratio (ILR)
-coordinate system, Aitchison Hilbert space inner products, and statistically
-rigorous compositional confidence regions.
-Construct Orthonormal Helmert Contrast Matrix
+Builds the (D-1) x D matrix Psi such that \code{Psi \%*\% t(Psi)} is the identity of order D-1
+and \code{t(Psi) \%*\% Psi} is the centring matrix \code{I - (1/D) * J}, with J the all-ones matrix.
 }
-\details{
-Builds (D-1) x D matrix Psi such that Psi \%*\% t(Psi) = I_\{D-1\}
-and t(Psi) \%*\% Psi = I_D - (1/D)*1*1^T.
+\examples{
+psi <- helmert_ilr_basis(3)
+psi
+round(psi \%*\% t(psi), 12)    # orthonormal rows
 }

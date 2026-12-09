@@ -16,9 +16,9 @@ game_kohlberg_check(x, v, type = c("prenucleolus", "nucleolus"), tol = 1e-06)
 \item{tol}{Tolerance, relative to max(1, max |v|): excesses closer than this share a level.}
 }
 \value{
-A list with `satisfied`, `levels` (the number of distinct excess levels tested),
-  `failed_level` and `failed_collection` (coalition labels) when the criterion fails, and
-  `efficiency_error`.
+A list with \code{satisfied}, \code{levels} (the number of distinct excess levels tested),
+\code{failed_level} and \code{failed_collection} (coalition labels) when the criterion fails, and
+\code{efficiency_error}.
 }
 \description{
 Kohlberg (1971): an efficient allocation x is the prenucleolus exactly when, for every level t, the
@@ -26,11 +26,17 @@ collection D_t of proper coalitions with excess v(S) - x(S) >= t is empty or bal
 are strictly positive weights on its members under which every player is covered with total weight
 one. For the nucleolus (the lexicographic minimizer among imputations) the singletons \{i\} with
 x_i = v(\{i\}) may be added to D_t with nonnegative weights. Each collection is tested by a linear
-program that maximizes the smallest weight, solved on the package's own simplex tableau ([lp_solve()]). The criterion is a certificate that does not depend on
+program that maximizes the smallest weight, solved on the package's own simplex tableau (\code{\link[=lp_solve]{lp_solve()}}). The criterion is a certificate that does not depend on
 how x was computed.
+}
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+nuc <- game_nucleolus(v)
+game_kohlberg_check(nuc$allocations, v, type = "nucleolus")$satisfied
 }
 \references{
 Kohlberg, E. (1971). On the nucleolus of a characteristic function game. SIAM Journal on
-  Applied Mathematics 20, 62-66. Schmeidler, D. (1969). The nucleolus of a characteristic function
-  game. SIAM Journal on Applied Mathematics 17, 1163-1170.
+Applied Mathematics 20, 62-66. Schmeidler, D. (1969). The nucleolus of a characteristic function
+game. SIAM Journal on Applied Mathematics 17, 1163-1170.
 }

@@ -34,8 +34,8 @@ dg_capture_time_grid(
 
 \item{capture_at}{States at or below this level are captured.}
 
-\item{capture_upper}{Optional upper capture boundary (default `Inf`). When
-finite, states at or above `capture_upper` are also captured (two-sided
+\item{capture_upper}{Optional upper capture boundary (default \code{Inf}). When
+finite, states at or above \code{capture_upper} are also captured (two-sided
 termination surface, as in Isaacs RM-1399 Example 5).}
 
 \item{max_iter}{Maximum value-iteration sweeps.}
@@ -45,15 +45,21 @@ termination surface, as in Isaacs RM-1399 Example 5).}
 \item{cap}{Value assigned to a node that cannot be forced to the target.}
 }
 \value{
-An object of class `dg_grid`. `value` is the capture time.
-  `converged` reports whether the nodal change fell below `tol`.
+An object of class \code{dg_grid}. \code{value} is the capture time.
+\code{converged} reports whether the nodal change fell below \code{tol}.
 }
 \description{
 Value iteration for the time to reach the terminal set
 \eqn{(-\infty, capture\_at] \cup [capture\_upper, \infty)}. The maximizer
-(`y`) delays capture and the minimizer (`z`) hastens it. A pure pair that
+(\code{y}) delays capture and the minimizer (\code{z}) hastens it. A pure pair that
 hits the target inside the slab pays the hitting time. A pair that misses
 pays one slab plus the interpolated time at the arrival state, bounded at
-`cap`. Uncaptured nodes start at `cap` and stay at `cap` when the minimizer
+\code{cap}. Uncaptured nodes start at \code{cap} and stay at \code{cap} when the minimizer
 cannot force a hit (delineating Isaacs's Game-of-Kind barrier).
+}
+\examples{
+# x' = y - z with |y| <= 1/2 and |z| <= 1: the gap closes at speed 1/2
+g <- dg_capture_time_grid(seq(0, 2, length.out = 21), delta = 0.1,
+                          y = c(-0.5, 0.5), z = c(-1, 1))
+g$value[c(1, 11, 21)]    # capture times from x = 0, 1, 2
 }

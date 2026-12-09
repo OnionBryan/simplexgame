@@ -14,8 +14,8 @@ game_tau_value(v, n = NULL, player_names = NULL)
 \item{player_names}{Character vector of length n.}
 }
 \value{
-An S3 object of class `coop_solution` with `utopia`, `minimal_rights` and `quasi_balanced`;
-  the allocations are NA when the game is not quasi-balanced.
+An S3 object of class \code{coop_solution} with \code{utopia}, \code{minimal_rights} and \code{quasi_balanced};
+the allocations are NA when the game is not quasi-balanced.
 }
 \description{
 The compromise between the utopia payoffs M_i = v(N) - v(N minus i) and the minimal rights
@@ -23,8 +23,13 @@ m_i = max over S containing i of v(S) - sum of M_j over the other members of S: 
 on the segment from m to M. It is defined for quasi-balanced games (m <= M and
 sum m <= v(N) <= sum M), which include every game with a nonempty core.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+game_tau_value(v)
+}
 \references{
 Tijs, S. H. (1981). Bounds for the core and the tau-value. In Game Theory and
-  Mathematical Economics, 123-132. Curiel, I. J., Maschler, M., and Tijs, S. H. (1987). Bankruptcy
-  games. Zeitschrift fuer Operations Research 31, A143-A159.
+Mathematical Economics, 123-132. Curiel, I. J., Maschler, M., and Tijs, S. H. (1987). Bankruptcy
+games. Zeitschrift fuer Operations Research 31, A143-A159.
 }

@@ -1,10 +1,6 @@
-# The dylib R loads, and the libraries it reaches in-process.
-#
-# 1. simplexgame.so has no link-time dependency on GHC or Forged-lab (portable).
-# 2. paper5cat answers inside this R process when present; the portable C++
-#    path gives the same numbers when it is not (checked in a child R with
-#    SIMPLEXGAME_DISABLE_PAPER5=1).
-# 3. LinARM DEC and the FNEON exterior kernel agree with closed forms.
+# Exact integer arithmetic and discrete exterior calculus against closed forms:
+# critical groups, the Ihara zeta, Smith normal form (including invariant factors
+# beyond 64 bits), integral homology, and the exterior derivative.
 
 library(simplexgame)
 
@@ -15,16 +11,6 @@ check <- function(ok, desc) {
     cat(sprintf("[FAIL] %s\n", desc))
     fails <<- c(fails, desc)
   }
-}
-
-st <- native_status()
-cat(sprintf("paper5cat loaded: %s  fneon archive: %s\n", st$paper5cat_loaded, st$fneon_hardware_archive))
-
-so <- getLoadedDLLs()[["simplexgame"]][["path"]]
-if (Sys.info()[["sysname"]] == "Darwin" && nzchar(Sys.which("otool"))) {
-  deps <- system2("otool", c("-L", shQuote(so)), stdout = TRUE)
-  check(!any(grepl("libHSrts|libpaper5cat|libm5_", deps)),
-        "simplexgame.so links no GHC RTS, paper5cat or m5 dylib")
 }
 
 # --- Exact objects, checked against closed forms ---
@@ -50,43 +36,10 @@ check(dec_persistent_betti(loop, list(c(0, 1, 2)), 1) == 0,
       "the loop dies when the triangle is filled: persistent beta_1 = 0")
 sk <- dec_stokes(list(c(0, 1, 2)), 0, c(1, 2, 4), c(1, 0, 0))
 check(abs(sk$stokes_residual) < 1e-12, "Stokes: <omega, boundary c> = <d omega, c>")
-d0 <- fneon_exterior(c(1, 2, 4, 8), 0, 4)
-check(identical(d0, c(1, 3, 2, 7, 6, 4)), "FNEON d_0 on the colex edge basis of the 3-simplex")
-d1 <- fneon_exterior(d0, 1, 4)
-check(all(d1 == 0), "FNEON d_1 o d_0 = 0")
-
-# --- Same numbers from the portable path (no paper5cat) ---
-if (isTRUE(st$paper5cat_loaded)) {
-  probe <- tempfile(fileext = ".R")
-  writeLines(c(
-    "library(simplexgame)",
-    "k4 <- t(combn(0:3, 2))",
-    "disc_cyc <- rbind(c(1L,2L), c(2L,3L), c(1L,3L), c(4L,5L), c(5L,6L), c(6L,7L), c(4L,7L))",
-    "big_snf_mat <- matrix(c(2000000000L, 0L, 0L, 1L, 2000000000L, 0L, 0L, 1L, 2000000000L), 3, 3)",
-    "x <- list(native_status()$paper5cat_loaded, ec_frobenius_trace(1, 1, 5)$ap,",
-    "  unlist(bruhat_tits_tree(3, 2, 9, 1, 2)[1:6]), ihara_zeta(4, k4)$coefficients,",
-    "  unlist(nilpotent_flow(3, -2, 5, 7)[1:4]), critical_group(4, k4)$invariant_factors,",
-    "  critical_group(8, disc_cyc)[c('invariant_factors', 'invariant_factors_str', 'jacobian_order_str', 'torsion_bits', 'two_torsion_rank', 'torsion_rank')],",
-    "  smith_normal_form(matrix(c(2, 4, 4, 6, 6, 12, 10, 4, 16), 3))$invariant_factors,",
-    "  smith_normal_form(big_snf_mat)[c('invariant_factors', 'invariant_factors_str', 'rank')])",
-    "dput(x)"), probe)
-  rscript <- file.path(R.home("bin"), "Rscript")
-  child <- system2(rscript, shQuote(probe), stdout = TRUE,
-                   env = "SIMPLEXGAME_DISABLE_PAPER5=1")
-  portable <- eval(parse(text = paste(child, collapse = "\n")))
-  k4 <- t(combn(0:3, 2))
-  disc_cyc <- rbind(c(1L,2L), c(2L,3L), c(1L,3L), c(4L,5L), c(5L,6L), c(6L,7L), c(4L,7L))
-  big_snf_mat <- matrix(c(2000000000L, 0L, 0L, 1L, 2000000000L, 0L, 0L, 1L, 2000000000L), 3, 3)
-  live <- list(ec_frobenius_trace(1, 1, 5)$ap,
-               unlist(bruhat_tits_tree(3, 2, 9, 1, 2)[1:6]), ihara_zeta(4, k4)$coefficients,
-               unlist(nilpotent_flow(3, -2, 5, 7)[1:4]), critical_group(4, k4)$invariant_factors,
-               critical_group(8, disc_cyc)[c("invariant_factors", "invariant_factors_str", "jacobian_order_str", "torsion_bits", "two_torsion_rank", "torsion_rank")],
-               smith_normal_form(matrix(c(2, 4, 4, 6, 6, 12, 10, 4, 16), 3))$invariant_factors,
-               smith_normal_form(big_snf_mat)[c("invariant_factors", "invariant_factors_str", "rank")])
-  check(identical(portable[[1]], FALSE), "child R runs without paper5cat")
-  check(isTRUE(all.equal(portable[-1], live, check.attributes = FALSE)),
-        "portable C++ path reproduces every paper5cat answer (including disconnected torsion & >int64 SNF)")
-}
+d0 <- dec_exterior(c(1, 2, 4, 8), 0, 4)
+check(identical(d0, c(1, 3, 2, 7, 6, 4)), "d_0 on the colex edge basis of the 3-simplex")
+d1 <- dec_exterior(d0, 1, 4)
+check(all(d1 == 0), "d_1 o d_0 = 0")
 
 # --- Arbitrary-precision sandpile critical group & SNF: edge cases & >int64 analytic oracles ---
 cg1 <- critical_group(1, matrix(integer(0), 0, 2))
@@ -162,7 +115,7 @@ jac_prim_disc <- critical_group(nxt, wedge_mat)
 check(jac_prim_disc$jacobian_order_str == "0" &&
         identical(jac_prim_disc$invariant_factors_str, "32589158477190044730") &&
         jac_prim_disc$torsion_rank == 1L,
-      "Disconnected (53# wedge) u K_1 preserves >2^64 cokernel torsion factor on -2 FFI fallthrough")
+      "Disconnected (53# wedge) u K_1 preserves >2^64 cokernel torsion factor")
 
 # Oracle 3: 3-fold wedge H v H v H of 93-bit prime-order fan graph (C_shared = P^3, Z/P^4 BigUInt SNF)
 fan_ds <- c(4L,5L,5L,5L,6L,4L,3L,4L,6L,5L,6L,5L,6L,3L,5L,5L,4L,6L,4L,6L,3L,

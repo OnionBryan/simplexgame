@@ -12,8 +12,8 @@ coalition_structure_optimal(v, n = NULL)
 \item{n}{Number of players (required when v is a function).}
 }
 \value{
-A list with `value` (the optimal total), `partition` (list of player vectors),
-  `block_values`, and `superadditive_cover` (the vector f, indexed by coalition mask).
+A list with \code{value} (the optimal total), \code{partition} (list of player vectors),
+\code{block_values}, and \code{superadditive_cover} (the vector f, indexed by coalition mask).
 }
 \description{
 Finds the partition of the players that maximizes the sum of the blocks' worths. With f(S) the best
@@ -24,10 +24,17 @@ the superadditive cover of v, the smallest superadditive game that is at least v
 superadditive at the grand coalition exactly when f(N) = v(N). When several partitions are optimal
 the coarsest split found first is returned (a coalition is kept whole on ties).
 }
+\examples{
+# {1,2} and {3} apart are worth 4 + 1 = 5, more than the grand coalition (4)
+v <- c(0, 1, 1, 4, 1, 2, 2, 4)
+cs <- coalition_structure_optimal(v)
+cs$value
+cs$partition
+}
 \references{
 Yeh, D. Y. (1986). A dynamic programming approach to the complete set partitioning
-  problem. BIT 26, 467-474. Rothkopf, M. H., Pekec, A., and Harstad, R. M. (1998). Computationally
-  manageable combinational auctions. Management Science 44, 1131-1147. Sandholm, T., Larson, K.,
-  Andersson, M., Shehory, O., and Tohme, F. (1999). Coalition structure generation with worst case
-  guarantees. Artificial Intelligence 111, 209-238.
+problem. BIT 26, 467-474. Rothkopf, M. H., Pekec, A., and Harstad, R. M. (1998). Computationally
+manageable combinational auctions. Management Science 44, 1131-1147. Sandholm, T., Larson, K.,
+Andersson, M., Shehory, O., and Tohme, F. (1999). Coalition structure generation with worst case
+guarantees. Artificial Intelligence 111, 209-238.
 }

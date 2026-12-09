@@ -33,3 +33,7 @@ A numeric vector of length 2^n.
 Generates the 2^n characteristic value vector for all coalitions in a syndicate,
 incorporating capital returns to scale and network broker diversity bonuses.
 }
+\examples{
+# Three members, the first one local: mixed coalitions earn the diversity bonus
+syndicate_characteristic_values(3, is_local = c(1, 0, 0))
+}

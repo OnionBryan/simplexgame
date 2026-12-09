@@ -27,17 +27,21 @@ dg_rm1391_example1(
 }
 \value{
 A list with optimal value, unalerted/alerted capture times under (c) and (d),
-  and \code{extrapolation_penalty}.
+and \code{extrapolation_penalty}.
 }
 \description{
 Reproduces Rufus Isaacs' RM-1391 (pp. 26--28, Figure 1a, 1c, 1d) analysis of
 planar simple-motion pursuit (\eqn{W > w > 0}):
 \itemize{
-  \item \bold{(a)} Optimal saddle play along the line of sight (\eqn{T^* = \|P_0 - E_0\| / (W - w)}).
-  \item \bold{(c)} Optimal feedback pursuit (P always steers directly toward E's current position)
-    when E travels along a fixed line \eqn{L} until \code{t_alert} and then flees directly away from P.
-  \item \bold{(d)} Unwarranted collision-course extrapolation (P steers toward the extrapolated
-    interception point on \eqn{L} until \code{t_alert}), which captures faster if E never wakes up
-    but incurs a strictly worse capture time when E wakes up at \code{t_alert} and flees.
+\item \bold{(a)} Optimal saddle play along the line of sight (\eqn{T^* = \|P_0 - E_0\| / (W - w)}).
+\item \bold{(c)} Optimal feedback pursuit (P always steers directly toward E's current position)
+when E travels along a fixed line \eqn{L} until \code{t_alert} and then flees directly away from P.
+\item \bold{(d)} Unwarranted collision-course extrapolation (P steers toward the extrapolated
+interception point on \eqn{L} until \code{t_alert}), which captures faster if E never wakes up
+but incurs a strictly worse capture time when E wakes up at \code{t_alert} and flees.
 }
+}
+\examples{
+res <- dg_rm1391_example1()
+str(res)
 }

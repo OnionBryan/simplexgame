@@ -2,7 +2,7 @@
 % Please edit documentation in R/replicator_dynamics.R
 \name{replicator_deriv}
 \alias{replicator_deriv}
-\title{Continuous and Discrete Replicator Dynamics}
+\title{Compute Replicator Dynamics Derivatives}
 \usage{
 replicator_deriv(x, game, ...)
 }
@@ -17,11 +17,6 @@ replicator_deriv(x, game, ...)
 Numeric vector of derivatives dx/dt.
 }
 \description{
-4th-order Runge-Kutta (RK4) integration on simplices with boundary
-projection, vector field evaluations, and trajectory generation.
-Compute Replicator Dynamics Derivatives
-}
-\details{
 Evaluates dx_i/dt = x_i * (w_i(x) - w_bar(x))
 }
 \examples{

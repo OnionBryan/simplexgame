@@ -1,10 +1,10 @@
-#ifndef LINARM_DEC_SPACE_HPP
-#define LINARM_DEC_SPACE_HPP
+#ifndef SG_DEC_SPACE_HPP
+#define SG_DEC_SPACE_HPP
 // Checked DEC on the actual labelled complex. These host-side compositions
 // distinguish chains, cochains and positive metrics and retain interior terms.
 // Binary floating arithmetic reports a Stokes residual; it does not certify
-// integral homology or replace the exact rational/Lean contracts in paper5.
-#include "linarm/dec.hpp"
+// integral homology or replace exact rational arithmetic.
+#include "kernels/dec.hpp"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace linarm {
+namespace sgdec {
 class DecSpace {
     struct Data { SimplicialComplex complex; };
     std::shared_ptr<const Data> data_;
@@ -139,5 +139,5 @@ private:
     static double weight(const Metric& m,int k,size_t i){return m.weights_.at(static_cast<size_t>(k)).at(i);}
     static double dot(const std::vector<double>& a,const std::vector<double>& b){double v=0;for(size_t i=0;i<a.size();++i)v+=a[i]*b[i];if(!std::isfinite(v))throw std::overflow_error("nonfinite DEC integration");return v;}
 };
-} // namespace linarm
+} // namespace sgdec
 #endif

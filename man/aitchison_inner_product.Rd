@@ -18,3 +18,8 @@ Scalar inner product or squared norm.
 Computes Hilbert space inner product <x, y>_a = sum(clr(x) * clr(y))
 on the simplex S^D.
 }
+\examples{
+x <- c(0.2, 0.3, 0.5)
+aitchison_inner_product(x, c(0.1, 0.6, 0.3))
+aitchison_inner_product(x)    # squared Aitchison norm
+}

@@ -28,7 +28,7 @@ dg_lq_nash(
 }
 \value{
 A list of gains, values, and costs recomputed by integrating the
-  closed-loop trajectory.
+closed-loop trajectory.
 }
 \description{
 Scalar state, \eqn{x' = a x + \sum_{i=1}^{3} b u_i}, each player paying
@@ -36,4 +36,9 @@ Scalar state, \eqn{x' = a x + \sum_{i=1}^{3} b u_i}, each player paying
 Feedback gains solve the coupled algebraic Riccati equation by backward
 integration. Open-loop gains are the stable eigenspace of the Hamiltonian
 system. The two gains are not the same.
+}
+\examples{
+eq <- dg_lq_nash(x0 = 1, horizon = 10, dt = 0.01)
+eq$feedback_value
+eq$open_value    # differs: open-loop and feedback Nash are not the same pair
 }

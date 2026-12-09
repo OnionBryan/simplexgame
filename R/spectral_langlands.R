@@ -1,4 +1,4 @@
-#' Spectrum of the simplex, and the Langlands shadow on its dual group
+#' Combinatorial Laplacian of the simplex 1-skeleton
 #'
 #' The 1-skeleton of the (n-1)-simplex is the complete graph K_n. Its
 #' combinatorial Laplacian is L = n I - J. The kernel is the constants.
@@ -8,16 +8,16 @@
 #'
 #' The Langlands dual of GL_2 has compact form SU(2). Sato-Tate measure is
 #' the pushforward of Haar measure under the trace, a probability measure on
-#' [-2, 2] whose even moments are Catalan numbers. An elliptic curve supplies
+#' \eqn{[-2, 2]} whose even moments are Catalan numbers. An elliptic curve supplies
 #' a Hecke eigenvalue a_p, and the Newton slopes of its Dieudonne isocrystal
-#' are the point of \eqn{\mathrm{Bun}_{\mathrm{GL}_2}} that paper5 records: (0, 1) when ordinary and
+#' are a point of \eqn{\mathrm{Bun}_{\mathrm{GL}_2}}: (0, 1) when ordinary and
 #' (1/2, 1/2) when supersingular. The Bruhat-Tits tree is the building those
 #' local parameters act on.
-
-#' Combinatorial Laplacian of the simplex 1-skeleton
 #'
 #' @param n Number of vertices, at least 2.
 #' @return The n by n integer matrix L = n I - J.
+#' @examples
+#' simplex_laplacian(4)
 #' @export
 simplex_laplacian <- function(n) {
   c_sg_simplex_laplacian(as.integer(n))
@@ -28,18 +28,22 @@ simplex_laplacian <- function(n) {
 #' @param n Number of vertices.
 #' @return A list with the Laplacian, the zero eigenvalue on the constants,
 #'   and the eigenvalue n on each Helmert column.
+#' @examples
+#' str(simplex_spectrum(3))
 #' @export
 simplex_spectrum <- function(n) {
   c_sg_simplex_spectrum(as.integer(n))
 }
 
-#' Moments of Sato-Tate measure on [-2, 2]
+#' Moments of the Sato-Tate measure on \[-2, 2\]
 #'
 #' The k-th moment is 0 when k is odd, and the Catalan number \eqn{C_{k/2}} when
 #' k is even. C_0 = 1 is the total mass.
 #'
 #' @param k Moment order, a nonnegative integer.
 #' @return An integer.
+#' @examples
+#' sapply(0:8, sato_tate_moment)    # Catalan numbers at even orders
 #' @export
 sato_tate_moment <- function(k) {
   c_sg_sato_tate_moment(as.integer(k))
@@ -53,6 +57,9 @@ sato_tate_moment <- function(k) {
 #' @param ap Frobenius trace.
 #' @param p The prime.
 #' @return A length-2 numeric vector of slopes.
+#' @examples
+#' newton_slopes(ap = -3, p = 5)    # ordinary
+#' newton_slopes(ap = 0, p = 5)     # supersingular
 #' @export
 newton_slopes <- function(ap, p) {
   c_sg_newton_slopes(as.integer(ap), as.integer(p))
@@ -67,6 +74,8 @@ newton_slopes <- function(ap, p) {
 #'
 #' @param x A numeric vector, one value per vertex.
 #' @return A list with `harmonic`, `coexact`, and the original `value`.
+#' @examples
+#' hodge_split(c(1, 2, 6))
 #' @export
 hodge_split <- function(x) {
   c_sg_hodge_split(as.numeric(x))
@@ -80,6 +89,8 @@ hodge_split <- function(x) {
 #'
 #' @param n Number of vertices.
 #' @return A list of Betti numbers and the dimensions of the split.
+#' @examples
+#' simplex_betti(4)
 #' @export
 simplex_betti <- function(n) {
   c_sg_simplex_betti(as.integer(n))
@@ -93,6 +104,8 @@ simplex_betti <- function(n) {
 #'
 #' @param n Number of vertices.
 #' @return The two poles and the ranks of their residues.
+#' @examples
+#' laplacian_poles(4)
 #' @export
 laplacian_poles <- function(n) {
   c_sg_laplacian_poles(as.integer(n))
@@ -122,6 +135,9 @@ ihara_from_spectrum <- function(n) {
 #'
 #' @param ap,p Frobenius trace and the prime.
 #' @return TRUE when the isocrystal splits.
+#' @examples
+#' isocrystal_splits(ap = -3, p = 5)
+#' isocrystal_splits(ap = 0, p = 5)
 #' @export
 isocrystal_splits <- function(ap, p) {
   c_sg_isocrystal_splits(as.integer(ap), as.integer(p))
@@ -135,6 +151,9 @@ isocrystal_splits <- function(ap, p) {
 #' @param a,b Weierstrass coefficients.
 #' @param p An odd prime.
 #' @return The number of projective points.
+#' @examples
+#' # y^2 = x^3 + x + 1 over F_5 has 9 points, so a_5 = 5 + 1 - 9 = -3
+#' ec_point_count(1, 1, 5)
 #' @export
 ec_point_count <- function(a, b, p) {
   c_sg_ec_point_count(as.integer(a), as.integer(b), as.integer(p))

@@ -16,3 +16,7 @@ D x D symmetric matrix of pairwise log-ratio variances.
 Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)).
 In compositional data, this replaces the flawed standard covariance matrix.
 }
+\examples{
+X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4), c(0.25, 0.25, 0.5))
+compositional_variation_matrix(X)
+}

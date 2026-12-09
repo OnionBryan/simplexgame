@@ -24,24 +24,30 @@ game_shapley_mc(
 \item{player_names}{Character vector of length n.}
 
 \item{antithetic}{If TRUE, sample permutations in pairs (a permutation and its reverse);
-`n_samples` is then rounded up to an even number.}
+\code{n_samples} is then rounded up to an even number.}
 
 \item{conf_level}{Coverage of the reported confidence intervals.}
 }
 \value{
-An S3 object of class `coop_solution`, with `std_error`, `conf_int` (n x 2) and
-  `n_units` (the number of independent sampling units: permutations, or pairs when antithetic).
+An S3 object of class \code{coop_solution}, with \code{std_error}, \code{conf_int} (n x 2) and
+\code{n_units} (the number of independent sampling units: permutations, or pairs when antithetic).
 }
 \description{
 Polynomial-time unbiased approximation of Shapley values for large cooperative
 games (e.g. n >= 15) where exact 2^n combinatorial enumeration is intractable.
 Each sampled permutation gives one draw of every player's marginal contribution, so the estimate
 comes with a standard error and a normal confidence interval (Castro et al. 2009, Section 3).
-With `antithetic = TRUE` each permutation is paired with its reverse and the pair's mean is the
+With \code{antithetic = TRUE} each permutation is paired with its reverse and the pair's mean is the
 sampling unit, which lowers the variance when early and late arrivals have negatively related
 marginal contributions and never biases the estimate.
 }
+\examples{
+# Symmetric three-player majority game: every Shapley value is 1/3
+v <- function(S) if (length(S) >= 2) 1 else 0
+set.seed(1)
+game_shapley_mc(v, n = 3, n_samples = 2000)
+}
 \references{
 Castro, J., Gomez, D., and Tejada, J. (2009). Polynomial calculation of the Shapley
-  value based on sampling. Computers and Operations Research 36, 1726-1730.
+value based on sampling. Computers and Operations Research 36, 1726-1730.
 }

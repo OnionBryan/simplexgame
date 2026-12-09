@@ -17,15 +17,15 @@ graph_modularity_exact(
 
 \item{resolution}{Resolution parameter gamma.}
 
-\item{n}{Number of nodes when `graph` is an edge matrix.}
+\item{n}{Number of nodes when \code{graph} is an edge matrix.}
 
 \item{max_nodes}{Limit on the number of search nodes.}
 
 \item{n_orders}{Number of node orders for the Leiden starting partition.}
 }
 \value{
-A list with `membership`, `modularity`, `proven` (TRUE when the search was exhaustive),
-  `search_nodes`, and `heuristic_modularity` (the Leiden value it started from).
+A list with \code{membership}, \code{modularity}, \code{proven} (TRUE when the search was exhaustive),
+\code{search_nodes}, and \code{heuristic_modularity} (the Leiden value it started from).
 }
 \description{
 Finds the partition with the highest modularity by branch and bound and, when the search completes,
@@ -35,10 +35,17 @@ modularity already secured plus an upper bound on what the remaining nodes can a
 node's best attachment, and the positive part of every remaining pair) cannot beat the best partition
 found. The search starts from the best Leiden partition, so most branches are cut early. Modularity
 maximization is NP-hard (Brandes et al. 2008): the search is practical for graphs of a few dozen
-nodes with clear structure and can exhaust `max_nodes` on larger or structureless ones, in which case
-`proven` is FALSE and the result is the best partition found, not a certified optimum.
+nodes with clear structure and can exhaust \code{max_nodes} on larger or structureless ones, in which case
+\code{proven} is FALSE and the result is the best partition found, not a certified optimum.
+}
+\examples{
+# Two triangles joined by the edge 3 -- 4
+edges <- rbind(c(1, 2), c(2, 3), c(1, 3), c(4, 5), c(5, 6), c(4, 6), c(3, 4))
+opt <- graph_modularity_exact(edges, n = 6)
+opt$membership
+opt$proven
 }
 \references{
 Brandes, U., Delling, D., Gaertler, M., Goerke, R., Hoefer, M., Nikoloski, Z., and Wagner, D.
-  (2008). On modularity clustering. IEEE Transactions on Knowledge and Data Engineering 20, 172-188.
+(2008). On modularity clustering. IEEE Transactions on Knowledge and Data Engineering 20, 172-188.
 }

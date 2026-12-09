@@ -14,8 +14,8 @@ game_prekernel_check(x, v, tol = 1e-06)
 \item{tol}{Tolerance on |s_ij - s_ji|, relative to max(1, max |v|).}
 }
 \value{
-A list with `in_prekernel`, `max_imbalance` (the largest |s_ij - s_ji|), `surplus` (the n x n
-  matrix s_ij, NA on the diagonal) and `efficiency_error`.
+A list with \code{in_prekernel}, \code{max_imbalance} (the largest |s_ij - s_ji|), \code{surplus} (the n x n
+matrix s_ij, NA on the diagonal) and \code{efficiency_error}.
 }
 \description{
 The maximum surplus of player i over player j at the allocation x is
@@ -24,7 +24,13 @@ s_ij(x) = max of the excess v(S) - x(S) over the coalitions S that contain i and
 prenucleolus always lies in the prekernel, which gives a check of a computed nucleolus that does not
 pass through a linear program.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+nuc <- game_nucleolus(v)
+game_prekernel_check(nuc$allocations, v)$in_prekernel
+}
 \references{
 Davis, M., and Maschler, M. (1965). The kernel of a cooperative game. Naval Research
-  Logistics Quarterly 12, 223-259.
+Logistics Quarterly 12, 223-259.
 }

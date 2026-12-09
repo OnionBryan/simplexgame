@@ -14,15 +14,14 @@ lp_max_le(objective, A, rhs)
 \item{rhs}{Right-hand side b >= 0 (length m).}
 }
 \value{
-A list with `status` (0 optimal, -1 unbounded), `objective`, `solution`, `shadow_prices`
-  and `objective_check`.
+A list with \code{status} (0 optimal, -1 unbounded), \code{objective}, \code{solution}, \code{shadow_prices}
+and \code{objective_check}.
 }
 \description{
-max c'x subject to A x <= b, x >= 0, with b >= 0 so the origin is feasible, on Forged-lab's
-single-phase tableau simplex (`forged_lp_max_le`, NEON on Apple arm64 and the same scalar loop
-elsewhere). The shadow prices (the optimal dual variables, d objective / d b_i) come from the
+max c'x subject to A x <= b, x >= 0, with b >= 0 so the origin is feasible, by a compiled
+single-phase tableau simplex (vectorized on arm64, the same scalar loop elsewhere). The shadow prices (the optimal dual variables, d objective / d b_i) come from the
 package's second tableau and its optimum is returned as a cross-check. For general programs
-(equalities, >= rows, free variables) use [lp_solve()].
+(equalities, >= rows, free variables) use \code{\link[=lp_solve]{lp_solve()}}.
 }
 \examples{
 # Maximize 3*x1 + 2*x2 s.t. x1 + x2 <= 4, 2*x1 + x2 <= 5, x >= 0

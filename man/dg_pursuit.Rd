@@ -36,7 +36,12 @@ An object of class \code{dg_grid}.
 }
 \description{
 Relative coordinate of an evader of speed \code{ve} and a pursuer of speed
-\code{vp > ve}. The value iteration's inner saddle is the Forged zero-sum LP
+\code{vp > ve}. The value iteration's inner saddle is the zero-sum LP
 over a uniform set of headings. Away from the capture disk the time is the
 distance to the disk divided by \code{vp - ve}.
+}
+\examples{
+rel <- seq(-1.6, 1.6, length.out = 9)
+g <- dg_pursuit(rel, rel, vp = 2, ve = 1, radius = 0.4, delta = 0.1)
+g
 }

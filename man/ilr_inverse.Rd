@@ -16,5 +16,8 @@ Vector or matrix on the simplex S^D.
 }
 \description{
 Maps Euclidean coordinates in R^\{D-1\} back to S^D:
-x = C( exp( t(Psi) \%*\% y* ) )
+\code{x = C(exp(t(Psi) \%*\% y))}, where C is the closure.
+}
+\examples{
+ilr_inverse(c(0.5, -0.25))
 }

@@ -17,3 +17,8 @@ A list with in_core, max_excess, and excesses table.
 \description{
 An imputation x is in the core iff e(S, x) = v(S) - x(S) <= 0 for all S.
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+game_core_check(c(3, 2, 1), v)$in_core
+}

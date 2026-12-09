@@ -13,5 +13,9 @@ game_from_dividends(d)
 Characteristic vector of length 2^n.
 }
 \description{
-The inverse of [harsanyi_dividends()]: v(S) = sum of d(T) over T subset of S.
+The inverse of \code{\link[=harsanyi_dividends]{harsanyi_dividends()}}: v(S) = sum of d(T) over T subset of S.
+}
+\examples{
+# Unanimity game on {1, 2}: one unit of dividend on that coalition
+game_from_dividends(c(0, 0, 0, 1, 0, 0, 0, 0))
 }

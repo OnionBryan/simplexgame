@@ -28,17 +28,16 @@ The semiring product, or the closure matrix of best path values.
 }
 \description{
 Many dynamic programs are a matrix product in which (+, x) is replaced by another pair of
-operations. The semirings are those of Forged-lab's `linarm/semiring.h`, here in portable double
-precision:
+operations. The semirings, all in double precision, are:
 \itemize{
-  \item "min_plus" (tropical): (min, +), shortest paths;
-  \item "max_plus": (max, +), longest or critical paths;
-  \item "bottleneck": (max, min), widest paths;
-  \item "viterbi": (max, x), most probable paths;
-  \item "boolean": (or, and) on 0/1, reachability;
-  \item "log": (logsumexp, +), sums of path probabilities in logs (the forward recursion).
+\item "min_plus" (tropical): (min, +), shortest paths;
+\item "max_plus": (max, +), longest or critical paths;
+\item "bottleneck": (max, min), widest paths;
+\item "viterbi": (max, x), most probable paths;
+\item "boolean": (or, and) on 0/1, reachability;
+\item "log": (logsumexp, +), sums of path probabilities in logs (the forward recursion).
 }
-`semiring_closure()` runs the Floyd-Warshall recursion (Floyd 1962; Warshall 1962), which gives the
+\code{semiring_closure()} runs the Floyd-Warshall recursion (Floyd 1962; Warshall 1962), which gives the
 best value over all paths for the idempotent semirings when no cycle improves on staying put (no
 negative cycle for "min_plus", no positive cycle for "max_plus", weights at most 1 for "viterbi");
 it stops with an error if a diagonal entry improves, which signals such a cycle. Put the semiring's
@@ -46,8 +45,15 @@ identity on the diagonal of W (0 for "min_plus" and "max_plus", Inf for "bottlen
 and "boolean") and its zero (Inf for "min_plus", -Inf for "max_plus" and "bottleneck", 0 for
 "viterbi" and "boolean") where there is no edge.
 }
+\examples{
+# W[i, j] is the length of the edge i -> j; Inf where there is none
+W <- matrix(Inf, 3, 3); diag(W) <- 0
+W[1, 2] <- 1; W[2, 3] <- 2; W[1, 3] <- 5
+semiring_matmul(W, W, "min_plus")    # best paths of at most two edges
+semiring_closure(W, "min_plus")      # all-pairs shortest paths
+}
 \references{
 Floyd, R. W. (1962). Algorithm 97: shortest path. Communications of the ACM 5, 345.
-  Warshall, S. (1962). A theorem on Boolean matrices. Journal of the ACM 9, 11-12.
-  Gondran, M., and Minoux, M. (2008). Graphs, Dioids and Semirings. Springer.
+Warshall, S. (1962). A theorem on Boolean matrices. Journal of the ACM 9, 11-12.
+Gondran, M., and Minoux, M. (2008). Graphs, Dioids and Semirings. Springer.
 }

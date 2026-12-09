@@ -11,8 +11,11 @@ simplex_spectrum(n)
 }
 \value{
 A list with the Laplacian, the zero eigenvalue on the constants,
-  and the eigenvalue n on each Helmert column.
+and the eigenvalue n on each Helmert column.
 }
 \description{
 Spectral decomposition of the simplex Laplacian
+}
+\examples{
+str(simplex_spectrum(3))
 }

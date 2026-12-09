@@ -1,11 +1,11 @@
-#' Differential games on a Friedman delta-grid
-#'
-#' Scalar affine/bilinear dynamics under piecewise-constant controls. The
-#' maximizer owns the pure actions `y` and the minimizer owns `z`, the same
-#' row/column convention as [solve_zerosum_matrix()]. Inside each slab the inner
-#' saddle is that Forged-lab zero-sum LP. The slab map is the exact affine flow
-#' (variation of constants), which is what a semi-Lagrangian step needs once
-#' the controls are frozen.
+# Differential games on a Friedman delta-grid
+#
+# Scalar affine/bilinear dynamics under piecewise-constant controls. The
+# maximizer owns the pure actions `y` and the minimizer owns `z`, the same
+# row/column convention as [solve_zerosum_matrix()]. Inside each slab the inner
+# saddle is that zero-sum linear program. The slab map is the exact affine flow
+# (variation of constants), which is what a semi-Lagrangian step needs once
+# the controls are frozen.
 
 #' Exact flow of the scalar affine dynamics
 #'
@@ -18,6 +18,8 @@
 #' @param b Constant drift, already including the frozen controls.
 #' @param t Time. A numeric vector. Recycled against `x` when both have length greater than 1.
 #' @return The state at time `t`.
+#' @examples
+#' dg_affine_flow(x = 1, alpha = -0.5, b = 1, t = c(0, 1, 2))
 #' @export
 dg_affine_flow <- function(x, alpha, b, t) {
   x <- as.numeric(x)
@@ -48,6 +50,9 @@ dg_affine_flow <- function(x, alpha, b, t) {
 #' @param beta_yz Bilinear interaction coefficient on `y * z` (default 0).
 #' @param gamma Constant drift.
 #' @return A data frame with columns `time`, `x`, `y`, and `z`.
+#' @examples
+#' tr <- dg_delta_trajectory(x0 = 0, y = c(1, -1), z = 0, t_end = 1, delta = 0.5, dt = 0.1)
+#' tail(tr, 3)
 #' @export
 dg_delta_trajectory <- function(x0, y, z, t_end, delta, dt,
                                 alpha = 0, beta_y = 1, beta_z = 1,
@@ -64,13 +69,19 @@ dg_delta_trajectory <- function(x0, y, z, t_end, delta, dt,
 #'
 #' Backward dynamic programming for the Mayer/Bolza payoff. On each slab the
 #' payoff matrix over pure actions is the running cost along the exact affine
-#' flow plus the interpolated value at the arrival state. The Forged zero-sum
+#' flow plus the interpolated value at the arrival state. The zero-sum
 #' LP solves that matrix. `y` maximizes and `z` minimizes.
 #'
 #' An arrival off the grid is continued with the slope of the nearest
 #' interval. That extension is exact while the value is affine in the state,
 #' and it is the wrong continuation past a kink, so a capture barrier still
 #' belongs inside the grid.
+#'
+#' The dynamics are scalar and affine or bilinear under piecewise-constant
+#' controls, with the same row/column convention as [solve_zerosum_matrix()].
+#' Inside each slab the inner saddle is that zero-sum linear program, and the
+#' slab map is the exact affine flow (variation of constants), which is what a
+#' semi-Lagrangian step needs once the controls are frozen.
 #'
 #' @param x Strictly increasing, uniformly spaced state nodes.
 #' @param t_end Horizon.
@@ -87,6 +98,12 @@ dg_delta_trajectory <- function(x0, y, z, t_end, delta, dt,
 #' @return An object of class `dg_grid`. `value` is the game value at time 0.
 #'   `y_mix` and `z_mix` are the saddle mixed actions at time 0, one row per state.
 #'   `y_policy` and `z_policy` are lists of mixed-strategy matrices across all slabs.
+#' @examples
+#' # x' = y + z with terminal payoff x: each side pushes at full speed and they cancel
+#' g <- dg_value_grid(seq(-2, 2, length.out = 21), t_end = 1, delta = 0.25,
+#'                    y = c(-1, 1), z = c(-1, 1))
+#' g
+#' round(g$value[11], 10)    # the value at x = 0
 #' @export
 dg_value_grid <- function(x, t_end, delta, y, z,
                           alpha = 0, beta_y = 1, beta_z = 1, beta_yz = 0, gamma = 0,
@@ -138,6 +155,11 @@ dg_value_grid <- function(x, t_end, delta, y, z,
 #' @param cap Value assigned to a node that cannot be forced to the target.
 #' @return An object of class `dg_grid`. `value` is the capture time.
 #'   `converged` reports whether the nodal change fell below `tol`.
+#' @examples
+#' # x' = y - z with |y| <= 1/2 and |z| <= 1: the gap closes at speed 1/2
+#' g <- dg_capture_time_grid(seq(0, 2, length.out = 21), delta = 0.1,
+#'                           y = c(-0.5, 0.5), z = c(-1, 1))
+#' g$value[c(1, 11, 21)]    # capture times from x = 0, 1, 2
 #' @export
 dg_capture_time_grid <- function(x, delta, y, z,
                                  alpha = 0, beta_y = 1, beta_z = -1,
@@ -162,7 +184,7 @@ dg_capture_time_grid <- function(x, delta, y, z,
 #' State \eqn{(x, y)} with \eqn{x' = u + v}, \eqn{y' = 1}, \eqn{u, v \in \{-1, 1\}},
 #' terminal payoff \eqn{x^2 + y}. The lower value is the game in which the
 #' maximizer commits on the slab. The upper value is the game in which the
-#' minimizer commits. The mixed value is the Forged zero-sum saddle of the
+#' minimizer commits. The mixed value is the zero-sum saddle of the
 #' same slab matrix. All three approach \eqn{x^2 + y + T} as the slab width
 #' shrinks. At \eqn{x = 0} that matrix has no pure saddle.
 #'
@@ -170,6 +192,10 @@ dg_capture_time_grid <- function(x, delta, y, z,
 #' @param t_end Horizon.
 #' @param slabs Number of slabs in the partition.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' g <- dg_fixed_duration(seq(-3, 3, length.out = 9), seq(0, 1, length.out = 3),
+#'                        t_end = 0.5, slabs = 4)
+#' g
 #' @export
 dg_fixed_duration <- function(x, y, t_end, slabs) {
   res <- c_dg_fixed_duration(as.numeric(x), as.numeric(y), as.numeric(t_end), as.integer(slabs))
@@ -187,6 +213,8 @@ dg_fixed_duration <- function(x, y, t_end, slabs) {
 #' @param t_end Horizon.
 #' @param dt Requested step. The step used divides the horizon.
 #' @return A data frame with columns \code{time}, \code{x1}, \code{x2}.
+#' @examples
+#' dg_nilpotent_trajectory(x1 = 0, x2 = 1, t_end = 2, dt = 0.5)
 #' @export
 dg_nilpotent_trajectory <- function(x1, x2, t_end, dt) {
   c_dg_nilpotent_trajectory(as.numeric(x1), as.numeric(x2), as.numeric(t_end), as.numeric(dt))
@@ -203,6 +231,10 @@ dg_nilpotent_trajectory <- function(x1, x2, t_end, dt) {
 #' @param slabs Number of slabs.
 #' @param x1_0,x2_0 State whose saddle trajectory is integrated.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' g <- dg_integrator_game(seq(-1, 2, length.out = 7), seq(-0.5, 1.5, length.out = 7),
+#'                         t_end = 1, slabs = 4, x1_0 = 0, x2_0 = 0.5)
+#' g
 #' @export
 dg_integrator_game <- function(x1, x2, t_end, slabs, x1_0, x2_0) {
   res <- c_dg_integrator_game(as.numeric(x1), as.numeric(x2), as.numeric(t_end), as.integer(slabs),
@@ -214,7 +246,7 @@ dg_integrator_game <- function(x1, x2, t_end, slabs, x1_0, x2_0) {
 #' Simple-motion capture time in the plane
 #'
 #' Relative coordinate of an evader of speed \code{ve} and a pursuer of speed
-#' \code{vp > ve}. The value iteration's inner saddle is the Forged zero-sum LP
+#' \code{vp > ve}. The value iteration's inner saddle is the zero-sum LP
 #' over a uniform set of headings. Away from the capture disk the time is the
 #' distance to the disk divided by \code{vp - ve}.
 #'
@@ -226,6 +258,10 @@ dg_integrator_game <- function(x1, x2, t_end, slabs, x1_0, x2_0) {
 #' @param max_iter Value-iteration limit.
 #' @param tol Stop when the largest nodal change falls below this.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' rel <- seq(-1.6, 1.6, length.out = 9)
+#' g <- dg_pursuit(rel, rel, vp = 2, ve = 1, radius = 0.4, delta = 0.1)
+#' g
 #' @export
 dg_pursuit <- function(x, y, vp, ve, radius, n_heading = 8, delta = 0.05,
                        max_iter = 80, tol = 1e-4) {
@@ -248,6 +284,10 @@ dg_pursuit <- function(x, y, vp, ve, radius, n_heading = 8, delta = 0.05,
 #' @param n_heading Headings on the circle.
 #' @param slabs Number of slabs.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' rel <- seq(-2, 2, length.out = 9)
+#' g <- dg_aiming(rel, rel, vp = 1.5, ve = 1, t_end = 1, slabs = 5)
+#' g
 #' @export
 dg_aiming <- function(x, y, vp, ve, t_end, n_heading = 8, slabs = 10) {
   res <- c_dg_aiming(as.numeric(x), as.numeric(y), as.numeric(vp), as.numeric(ve),
@@ -270,6 +310,10 @@ dg_aiming <- function(x, y, vp, ve, t_end, n_heading = 8, slabs = 10) {
 #' @param delta Slab width.
 #' @param slabs Number of slabs.
 #' @return An object of class \code{dg_grid} with the barrier samples.
+#' @examples
+#' g <- dg_battle(evader = seq(0.5, 4, by = 0.5), pursuer = seq(0.5, 8, by = 0.5),
+#'                vp = 2, ve = 1)
+#' g
 #' @export
 dg_battle <- function(evader, pursuer, vp, ve, delta = 0.25, slabs = 40) {
   res <- c_dg_battle(as.numeric(evader), as.numeric(pursuer), as.numeric(vp), as.numeric(ve),
@@ -287,6 +331,9 @@ dg_battle <- function(evader, pursuer, vp, ve, delta = 0.25, slabs = 40) {
 #' @param vp,ve Speeds.
 #' @param slabs Number of slabs covering the longest time to the target.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' g <- dg_survival(seq(0, 2, length.out = 21), vp = 2, ve = 1)
+#' g$value[21]    # close to 2^2 / (2 * (2 - 1)) = 2
 #' @export
 dg_survival <- function(x, vp, ve, slabs = 40) {
   res <- c_dg_survival(as.numeric(x), as.numeric(vp), as.numeric(ve), as.integer(slabs))
@@ -304,6 +351,9 @@ dg_survival <- function(x, vp, ve, slabs = 40) {
 #'   \eqn{1/2} is a node.
 #' @param wall Whether the wall is present.
 #' @return A list with the time from the origin.
+#' @examples
+#' dg_restricted(n_side = 5, wall = FALSE)
+#' dg_restricted(n_side = 5, wall = TRUE)
 #' @export
 dg_restricted <- function(n_side = 5, wall = TRUE) {
   c_dg_restricted(as.integer(n_side), as.logical(wall))
@@ -320,6 +370,9 @@ dg_restricted <- function(n_side = 5, wall = TRUE) {
 #' @param t_end Horizon.
 #' @param slabs Number of slabs.
 #' @return An object of class \code{dg_grid}.
+#' @examples
+#' g <- dg_dispersal(seq(-1, 1, length.out = 21), t_end = 0.5, slabs = 8)
+#' g
 #' @export
 dg_dispersal <- function(y, t_end = 0.5, slabs = 8) {
   res <- c_dg_dispersal(as.numeric(y), as.numeric(t_end), as.integer(slabs))
@@ -342,6 +395,10 @@ dg_dispersal <- function(y, t_end = 0.5, slabs = 8) {
 #' @param a,b1,b2,q,r,s Drift, control coefficients, state weight, minimizer
 #'   control weight, and maximizer control weight.
 #' @return A list of the feedback gains, the open-loop gains, and the value.
+#' @examples
+#' s <- dg_lq_saddle(x0 = 1, horizon = 10, dt = 0.01, s = 2)
+#' s$value
+#' c(s$feedback_gain_u, s$open_gain_u)    # the same gain: the zero-sum case
 #' @export
 dg_lq_saddle <- function(x0 = 1, horizon = 40, dt = 0.002,
                          a = -1, b1 = 1, b2 = 1, q = 1, r = 1, s = 1) {
@@ -431,6 +488,10 @@ dg_lq_saddle <- function(x0 = 1, horizon = 40, dt = 0.002,
 #' @param a,b,q,r Scalar state drift, control coefficient, state weight, and control weight.
 #' @return A list of gains, values, and costs recomputed by integrating the
 #'   closed-loop trajectory.
+#' @examples
+#' eq <- dg_lq_nash(x0 = 1, horizon = 10, dt = 0.01)
+#' eq$feedback_value
+#' eq$open_value    # differs: open-loop and feedback Nash are not the same pair
 #' @export
 dg_lq_nash <- function(x0 = 1, horizon = 40, dt = 0.002,
                        n = 3L, a = -1, b = 1, q = 1, r = 1) {
@@ -547,6 +608,9 @@ print.dg_grid <- function(x, ...) {
 #' @param W Maximum rate of change of path curvature.
 #' @param max_curvature Maximum admissible path curvature \eqn{|x_5|}.
 #' @return A data frame with columns \code{time, x1, x2, x3, x4, x5}.
+#' @examples
+#' path <- dg_rm1391_automobile(phi1 = 1, phi2 = 0.5, t_end = 2, delta = 0.5, dt = 0.05)
+#' tail(path, 2)
 #' @export
 dg_rm1391_automobile <- function(state0 = c(0, 0, 0, 0, 0), phi1 = 1, phi2 = 0,
                                  t_end = 10, delta = 0.5, dt = 0.01,
@@ -578,6 +642,9 @@ dg_rm1391_automobile <- function(state0 = c(0, 0, 0, 0, 0), phi1 = 1, phi2 = 0,
 #' @param dt RK4 integration step for the line-of-sight feedback curve.
 #' @return A list with optimal value, unalerted/alerted capture times under (c) and (d),
 #'   and \code{extrapolation_penalty}.
+#' @examples
+#' res <- dg_rm1391_example1()
+#' str(res)
 #' @export
 dg_rm1391_example1 <- function(p0 = c(0, 0), e0 = c(-1.5, 4.0), W = 1.0, w = 0.72,
                                e_heading = 0.0, t_alert = 2.0, dt = 0.002) {
@@ -604,6 +671,10 @@ dg_rm1391_example1 <- function(p0 = c(0, 0), e0 = c(-1.5, 4.0), W = 1.0, w = 0.7
 #' @param t_end Duration of the Figure 2(b)/(c) trajectory simulation.
 #' @param dt Time step.
 #' @return A list with \code{saddle_point}, \code{value}, \code{fig2b_values}, and \code{fig2c_values}.
+#' @examples
+#' res <- dg_rm1391_example2()
+#' res$saddle_point
+#' res$value
 #' @export
 dg_rm1391_example2 <- function(p0 = c(0, 0), e0 = c(0, 4), c_center = c(3, 1),
                                c_radius = 0.5, speed = 1.0, nonopt_heading = 2.2,
@@ -637,6 +708,9 @@ dg_rm1391_example2 <- function(p0 = c(0, 0), e0 = c(0, 4), c_center = c(3, 1),
 #' @param t_end Horizon for the Section 5 sliding-mode test.
 #' @param slabs Number of K-strategy slabs.
 #' @return A list of results for RM-1399 Section 5, Example 3, and Example 4.
+#' @examples
+#' res <- dg_rm1399_examples(slabs = 100L)
+#' str(res, max.level = 1)
 #' @export
 dg_rm1399_examples <- function(x1_0 = 0, x2_0 = 0, x3_0 = 1.5, t_end = 1.0, slabs = 400L) {
   c_dg_rm1399_examples(

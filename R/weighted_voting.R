@@ -10,7 +10,7 @@
 
 #' Characteristic Function of a Weighted Voting Game
 #'
-#' The simple game [q; w_1, ..., w_n]: v(S) = 1 when the weights of S sum to at least q, and 0 otherwise.
+#' The simple game \[q; w_1, ..., w_n\]: v(S) = 1 when the weights of S sum to at least q, and 0 otherwise.
 #'
 #' @param quota Whole number q, 1 <= q <= sum(weights).
 #' @param weights Nonnegative whole-number voting weights, one per player.
@@ -30,7 +30,7 @@ weighted_voting_game <- function(quota, weights) {
 
 #' Exact Power Indices of a Weighted Voting Game by Generating Functions
 #'
-#' Shapley-Shubik and Penrose-Banzhaf indices of [q; w_1, ..., w_n] without enumerating the 2^n
+#' Shapley-Shubik and Penrose-Banzhaf indices of \[q; w_1, ..., w_n\] without enumerating the 2^n
 #' coalitions. The number of coalitions of each total weight (and, for Shapley-Shubik, each size) is the
 #' coefficient array of the generating function prod_j (1 + x^(w_j) y) (Mann and Shapley 1962;
 #' Brams and Affuso 1976); the counts that exclude player i are obtained by dividing the product by
@@ -51,6 +51,9 @@ weighted_voting_game <- function(quota, weights) {
 #'   Weighted voting doesn't work: a mathematical analysis. Rutgers Law Review 19, 317-343.
 #'   Mann, I., and Shapley, L. S. (1962). Values of large games VI. RAND RM-3158.
 #'   Brams, S. J., and Affuso, P. J. (1976). Power and size: a new paradox. Theory and Decision 7, 29-56.
+#' @examples
+#' # [51; 50, 49, 1]: the one-vote player is as powerful as the 49-vote player
+#' voting_power(quota = 51, weights = c(50, 49, 1))$shapley_shubik
 #' @export
 voting_power <- function(quota, weights, player_names = NULL) {
   .check_voting(quota, weights)

@@ -15,6 +15,11 @@ ilr_transform(x, psi = NULL)
 Numeric vector (length D-1) or matrix (N x (D-1)) of unconstrained ILR coordinates.
 }
 \description{
-Isometrically maps the simplex S^D to unconstrained Euclidean space R^\{D-1\}.
-y* = ilr(x) = Psi \%*\% clr(x)
+Isometrically maps the simplex S^D to unconstrained Euclidean space R^\{D-1\}:
+\code{ilr(x) = Psi \%*\% clr(x)}.
+}
+\examples{
+y <- ilr_transform(c(0.2, 0.3, 0.5))
+y
+ilr_inverse(y)
 }

@@ -18,3 +18,7 @@ The number of projective points.
 Includes the point at infinity. This is the independent count the Hecke
 trace a_p = p + 1 - #E(F_p) is checked against.
 }
+\examples{
+# y^2 = x^3 + x + 1 over F_5 has 9 points, so a_5 = 5 + 1 - 9 = -3
+ec_point_count(1, 1, 5)
+}

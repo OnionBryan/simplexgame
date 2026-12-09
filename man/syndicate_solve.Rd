@@ -24,9 +24,16 @@ syndicate_solve(
 \item{diversity_bonus}{Diversity synergy multiplier (default 0.25).}
 }
 \value{
-An S3 object of class `syndicate_solution`.
+An S3 object of class \code{syndicate_solution}.
 }
 \description{
 Evaluates the Shapley value, Least Core excess, Nucleolus, and Aitchison ILR coordinates
 for an empirical syndicate.
+}
+\examples{
+adv <- data.frame(cik = c(1, 1, 1, 2, 2), crd = c(11, 12, 13, 11, 14),
+                  adviser_hq_area = c("Denver", "Boston", "Denver", "Austin", "Austin"))
+comp <- data.frame(cik = c(1, 2), csa_or_msa = c("Denver", "Boston"))
+panel <- syndicate_load_panel(adv, comp)
+syndicate_solve(panel[panel$cik == 1, ])
 }

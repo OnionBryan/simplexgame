@@ -69,20 +69,24 @@ c_dg_rm1399_examples <- function(x1_0, x2_0, x3_0, t_end, slabs) {
     .Call(`_simplexgame_c_dg_rm1399_examples`, x1_0, x2_0, x3_0, t_end, slabs)
 }
 
-c_forged_lp_max_le <- function(c, A, b) {
-    .Call(`_simplexgame_c_forged_lp_max_le`, c, A, b)
+c_modularity_exact <- function(Bmat, start, order, node_limit) {
+    .Call(`_simplexgame_c_modularity_exact`, Bmat, start, order, node_limit)
 }
 
-c_forged_qp_kkt <- function(Q, c, A, b) {
-    .Call(`_simplexgame_c_forged_qp_kkt`, Q, c, A, b)
+c_lp_max_le <- function(c, A, b) {
+    .Call(`_simplexgame_c_lp_max_le`, c, A, b)
 }
 
-c_forged_knapsack <- function(weights, values, capacity) {
-    .Call(`_simplexgame_c_forged_knapsack`, weights, values, capacity)
+c_qp_kkt <- function(Q, c, A, b) {
+    .Call(`_simplexgame_c_qp_kkt`, Q, c, A, b)
 }
 
-c_forged_dp_allocate <- function(returns, budget) {
-    .Call(`_simplexgame_c_forged_dp_allocate`, returns, budget)
+c_dp_knapsack <- function(weights, values, capacity) {
+    .Call(`_simplexgame_c_dp_knapsack`, weights, values, capacity)
+}
+
+c_dp_allocate <- function(returns, budget) {
+    .Call(`_simplexgame_c_dp_allocate`, returns, budget)
 }
 
 c_semiring_matmul <- function(A, B, kind) {
@@ -97,28 +101,24 @@ c_simd_backend <- function() {
     .Call(`_simplexgame_c_simd_backend`)
 }
 
-c_modularity_exact <- function(Bmat, start, order, node_limit) {
-    .Call(`_simplexgame_c_modularity_exact`, Bmat, start, order, node_limit)
+c_shapley_exact <- function(n, v) {
+    .Call(`_simplexgame_c_shapley_exact`, n, v)
 }
 
-c_linarm_shapley <- function(n, v) {
-    .Call(`_simplexgame_c_linarm_shapley`, n, v)
+c_replicator_rk4 <- function(A, x, dt, steps) {
+    .Call(`_simplexgame_c_replicator_rk4`, A, x, dt, steps)
 }
 
-c_linarm_replicator_rk4 <- function(A, x, dt, steps) {
-    .Call(`_simplexgame_c_linarm_replicator_rk4`, A, x, dt, steps)
+c_network_tatonnement <- function(p, v, Z, L, alpha, beta, gamma, dt, steps) {
+    .Call(`_simplexgame_c_network_tatonnement`, p, v, Z, L, alpha, beta, gamma, dt, steps)
 }
 
-c_linarm_network_tatonnement <- function(p, v, Z, L, alpha, beta, gamma, dt, steps) {
-    .Call(`_simplexgame_c_linarm_network_tatonnement`, p, v, Z, L, alpha, beta, gamma, dt, steps)
+c_von_neumann_growth <- function(D, M, psi, lr, steps) {
+    .Call(`_simplexgame_c_von_neumann_growth`, D, M, psi, lr, steps)
 }
 
-c_linarm_von_neumann_growth <- function(D, M, psi, lr, steps) {
-    .Call(`_simplexgame_c_linarm_von_neumann_growth`, D, M, psi, lr, steps)
-}
-
-c_linarm_ky_fan_minimax <- function(A, c, b, max_iter, tol) {
-    .Call(`_simplexgame_c_linarm_ky_fan_minimax`, A, c, b, max_iter, tol)
+c_ky_fan_extragradient <- function(A, c, b, max_iter, tol) {
+    .Call(`_simplexgame_c_ky_fan_extragradient`, A, c, b, max_iter, tol)
 }
 
 c_gt_solve_zerosum <- function(payoff) {
@@ -189,10 +189,6 @@ c_sg_fiber_hamiltonian <- function(cotangent, velocity, dims) {
     .Call(`_simplexgame_c_sg_fiber_hamiltonian`, cotangent, velocity, dims)
 }
 
-c_sg_native_status <- function() {
-    .Call(`_simplexgame_c_sg_native_status`)
-}
-
 c_sg_ec_frobenius_trace <- function(a, b, p) {
     .Call(`_simplexgame_c_sg_ec_frobenius_trace`, a, b, p)
 }
@@ -233,7 +229,7 @@ c_sg_dec_stokes <- function(simplices, k, cochain_vals, chain_vals) {
     .Call(`_simplexgame_c_sg_dec_stokes`, simplices, k, cochain_vals, chain_vals)
 }
 
-c_sg_fneon_complete_exterior <- function(x, k, n_vertices) {
-    .Call(`_simplexgame_c_sg_fneon_complete_exterior`, x, k, n_vertices)
+c_sg_dec_complete_exterior <- function(x, k, n_vertices) {
+    .Call(`_simplexgame_c_sg_dec_complete_exterior`, x, k, n_vertices)
 }
 

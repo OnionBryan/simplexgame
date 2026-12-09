@@ -15,7 +15,7 @@ graph_modularity(graph, membership, resolution = 1, directed = FALSE, n = NULL)
 
 \item{directed}{Treat the graph as directed.}
 
-\item{n}{Number of nodes when `graph` is an edge matrix (default: the largest node named).}
+\item{n}{Number of nodes when \code{graph} is an edge matrix (default: the largest node named).}
 }
 \value{
 Q.
@@ -35,7 +35,7 @@ graph_modularity(A, c(1, 1, 1, 2, 2, 2))
 }
 \references{
 Newman, M. E. J., and Girvan, M. (2004). Finding and evaluating community structure in
-  networks. Physical Review E 69, 026113. Reichardt, J., and Bornholdt, S. (2006). Statistical mechanics
-  of community detection. Physical Review E 74, 016110. Leicht, E. A., and Newman, M. E. J. (2008).
-  Community structure in directed networks. Physical Review Letters 100, 118703.
+networks. Physical Review E 69, 026113. Reichardt, J., and Bornholdt, S. (2006). Statistical mechanics
+of community detection. Physical Review E 74, 016110. Leicht, E. A., and Newman, M. E. J. (2008).
+Community structure in directed networks. Physical Review Letters 100, 118703.
 }

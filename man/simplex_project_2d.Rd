@@ -2,22 +2,22 @@
 % Please edit documentation in R/simplex_geometry.R
 \name{simplex_project_2d}
 \alias{simplex_project_2d}
-\title{Simplex Geometry and Coordinate Projections}
+\title{Project Barycentric Coordinates to 2D Equilateral Cartesian Coordinates}
 \usage{
 simplex_project_2d(p)
 }
 \arguments{
-\item{p}{A vector of length 3 or a matrix/data.frame with 3 columns summing to 1.
-p[,1] = bottom-left vertex (strategy 1)
-p[,2] = bottom-right vertex (strategy 2)
-p[,3] = top vertex (strategy 3)}
+\item{p}{A vector of length 3, or a matrix or data frame with 3 columns summing to 1:
+\code{p[, 1]} is the bottom-left vertex (strategy 1), \code{p[, 2]} the bottom-right vertex
+(strategy 2) and \code{p[, 3]} the top vertex (strategy 3).}
 }
 \value{
 A matrix or numeric vector of length 2 with Cartesian coordinates (X, Y).
 }
 \description{
-Exact equilateral isometric projection between 2-simplex (ternary)
-space and 2D Cartesian screen coordinates, with Euclidean projection
-onto the probability simplex.
 Project Barycentric Coordinates to 2D Equilateral Cartesian Coordinates
+}
+\examples{
+simplex_project_2d(c(1, 0, 0))     # bottom-left vertex
+simplex_project_2d(rep(1/3, 3))    # barycentre
 }

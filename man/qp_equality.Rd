@@ -16,12 +16,12 @@ qp_equality(Q, c, A = matrix(0, 0, length(c)), b = numeric(0))
 \item{b}{Right-hand side (length m).}
 }
 \value{
-A list with `status` (0, or -1 when the KKT matrix is singular), `solution`, `multipliers`
-  and `objective`.
+A list with \code{status} (0, or -1 when the KKT matrix is singular), \code{solution}, \code{multipliers}
+and \code{objective}.
 }
 \description{
-min 1/2 x'Qx + c'x subject to A x = b, solved from the Karush-Kuhn-Tucker system by Forged-lab's
-dense LU with partial pivoting (`forged_qp_kkt_solve`). The multipliers are returned in the sign
+min 1/2 x'Qx + c'x subject to A x = b, solved from the Karush-Kuhn-Tucker system by a compiled
+dense LU with partial pivoting. The multipliers are returned in the sign
 convention in which lambda_j is the sensitivity of the optimal value to b_j (the shadow price of
 constraint j). A single Newton step of a nonlinear equality-constrained problem is this solve with Q
 the Hessian of the Lagrangian and A the constraint Jacobian.

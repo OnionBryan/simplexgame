@@ -12,10 +12,15 @@ control_bundle(base, fiber_n, fiber_m)
 \item{fiber_n, fiber_m}{Dimensions of the two control simplices.}
 }
 \value{
-An object of class `control_bundle`.
+An object of class \code{control_bundle}.
 }
 \description{
 The bundle is an object of the slice category of spaces over the base:
 the projection forgets the fibre, and a section is a map from the base
 back into the fibre of mixed controls.
+}
+\examples{
+bundle <- control_bundle(base = c(0, 0.5, 1), fiber_n = 2, fiber_m = 2)
+bundle$fiber
+nrow(bundle$base)
 }

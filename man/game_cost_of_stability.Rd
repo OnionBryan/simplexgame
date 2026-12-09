@@ -12,15 +12,20 @@ game_cost_of_stability(v, n = NULL)
 \item{n}{Number of players (required when v is a function).}
 }
 \value{
-A list with `cost` and the stabilizing `allocation` (which sums to v(N) + cost).
+A list with \code{cost} and the stabilizing \code{allocation} (which sums to v(N) + cost).
 }
 \description{
 The smallest outside payment Delta >= 0 that, added to v(N), lets the grand coalition be divided so
 that no coalition can do better alone: min Delta subject to x(N) = v(N) + Delta and x(S) >= v(S) for
 every coalition S (Bachrach et al. 2009). It is zero exactly when the core is nonempty.
 }
+\examples{
+# Three-player majority game: the core is empty
+v <- weighted_voting_game(quota = 2, weights = c(1, 1, 1))
+game_cost_of_stability(v)$cost
+}
 \references{
 Bachrach, Y., Elkind, E., Meir, R., Pasechnik, D., Zuckerman, M., Rothe, J., and
-  Rosenschein, J. S. (2009). The cost of stability in coalitional games. In Algorithmic Game Theory
-  (SAGT 2009), 122-134.
+Rosenschein, J. S. (2009). The cost of stability in coalitional games. In Algorithmic Game Theory
+(SAGT 2009), 122-134.
 }

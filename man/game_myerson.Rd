@@ -17,8 +17,8 @@ n x n adjacency matrix (nonzero = linked; its symmetric closure is used).}
 \item{player_names}{Character vector of length n.}
 }
 \value{
-An S3 object of class `coop_solution` with the Myerson value in `allocations`, the restricted
-  characteristic vector in `restricted_game`, and the graph's `components` (a list of player vectors).
+An S3 object of class \code{coop_solution} with the Myerson value in \code{allocations}, the restricted
+characteristic vector in \code{restricted_game}, and the graph's \code{components} (a list of player vectors).
 }
 \description{
 With cooperation possible only along the links of a graph g, a coalition S is worth the sum of the
@@ -27,7 +27,13 @@ v^g(S) = sum of v(C) over the components C of S in g. The Myerson value is the S
 the unique allocation rule that is component efficient and fair (deleting a link changes the payoffs
 of its two endpoints by the same amount).
 }
+\examples{
+# v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
+v <- c(0, 0, 0, 4, 0, 3, 2, 6)
+# Players 1 and 3 can cooperate only through player 2
+game_myerson(v, edges = rbind(c(1, 2), c(2, 3)))
+}
 \references{
 Myerson, R. B. (1977). Graphs and cooperation in games. Mathematics of Operations
-  Research 2, 225-229.
+Research 2, 225-229.
 }

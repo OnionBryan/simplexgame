@@ -1,9 +1,9 @@
-// Forged-lab optimization kernels, vendored unchanged from native/src/optimize (lp_neon.cpp, kkt_neon.cpp,
+// Bindings for the optimization kernels in src/optimize (lp_neon.cpp, kkt_neon.cpp,
 // dp.cpp, optimize_capi.h): the product-mix simplex, the dense LU / KKT solve for equality-constrained
 // quadratic programs with multipliers as shadow prices, and the knapsack and stagewise-allocation dynamic
-// programs. Each source carries its own portable scalar loop; the NEON intrinsics are compiled only on Apple
-// arm64, so the same files build and give the same results on every other platform.
-// Also here: the six semirings of linarm/semiring.h in portable double precision.
+// programs. The vector loops come from sg_simd.h, which has a scalar loop for every platform without
+// NEON, AVX2 or SSE2.
+// Also here: six semirings in double precision.
 
 #include <Rcpp.h>
 #include <algorithm>
@@ -19,7 +19,7 @@
 using namespace Rcpp;
 
 namespace {
-// R matrices are column-major; the Forged C ABI is row-major.
+// R matrices are column-major; the kernel C ABI is row-major.
 std::vector<double> row_major(const NumericMatrix& M) {
     const int r = M.nrow(), c = M.ncol();
     std::vector<double> out(static_cast<std::size_t>(r) * static_cast<std::size_t>(c));
@@ -29,14 +29,14 @@ std::vector<double> row_major(const NumericMatrix& M) {
 }
 }  // namespace
 
-// max c'x s.t. Ax <= b (b >= 0), x >= 0 on forged_lp_max_le; shadow prices from the gt tableau.
+// max c'x s.t. Ax <= b (b >= 0), x >= 0 on sgk_lp_max_le; shadow prices from the gt tableau.
 // [[Rcpp::export]]
-List c_forged_lp_max_le(NumericVector c, NumericMatrix A, NumericVector b) {
+List c_lp_max_le(NumericVector c, NumericMatrix A, NumericVector b) {
     const int m = A.nrow(), n = A.ncol();
     if (c.size() != n || b.size() != m) stop("dimensions of c, A and b do not agree");
     std::vector<double> a = row_major(A), cc(c.begin(), c.end()), bb(b.begin(), b.end()), x(static_cast<std::size_t>(n), 0.0);
     int32_t status = 0;
-    const double opt = forged_lp_max_le(n, m, cc.data(), a.data(), bb.data(), x.data(), &status);
+    const double opt = sgk_lp_max_le(n, m, cc.data(), a.data(), bb.data(), x.data(), &status);
     std::vector<std::vector<double>> rows(static_cast<std::size_t>(m), std::vector<double>(static_cast<std::size_t>(n)));
     for (int i = 0; i < m; ++i) for (int j = 0; j < n; ++j) rows[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)] = A(i, j);
     std::vector<double> y, dual; double opt2 = NA_REAL; int iters = 0;
@@ -46,43 +46,43 @@ List c_forged_lp_max_le(NumericVector c, NumericMatrix A, NumericVector b) {
                         _["objective_check"] = ok2 ? opt2 : NA_REAL);
 }
 
-// min 1/2 x'Qx + c'x s.t. Ax = b on forged_qp_kkt_solve; lambda_j = d f* / d b_j.
+// min 1/2 x'Qx + c'x s.t. Ax = b on sgk_qp_kkt_solve; lambda_j = d f* / d b_j.
 // [[Rcpp::export]]
-List c_forged_qp_kkt(NumericMatrix Q, NumericVector c, NumericMatrix A, NumericVector b) {
+List c_qp_kkt(NumericMatrix Q, NumericVector c, NumericMatrix A, NumericVector b) {
     const int n = Q.nrow(), m = A.nrow();
     if (Q.ncol() != n || c.size() != n || (m > 0 && A.ncol() != n) || b.size() != m) stop("dimensions of Q, c, A and b do not agree");
     std::vector<double> q = row_major(Q), a = row_major(A), cc(c.begin(), c.end()), bb(b.begin(), b.end());
     std::vector<double> x(static_cast<std::size_t>(n), 0.0), lam(static_cast<std::size_t>(std::max(m, 1)), 0.0);
-    const int32_t st = forged_qp_kkt_solve(n, m, q.data(), a.data(), cc.data(), bb.data(), x.data(), lam.data());
+    const int32_t st = sgk_qp_kkt_solve(n, m, q.data(), a.data(), cc.data(), bb.data(), x.data(), lam.data());
     return List::create(_["status"] = static_cast<int>(st), _["x"] = NumericVector(x.begin(), x.end()),
                         _["lambda"] = NumericVector(lam.begin(), lam.begin() + m));
 }
 
 // [[Rcpp::export]]
-List c_forged_knapsack(IntegerVector weights, NumericVector values, int capacity) {
+List c_dp_knapsack(IntegerVector weights, NumericVector values, int capacity) {
     const int n = weights.size();
     if (values.size() != n) stop("weights and values must have the same length");
     std::vector<int32_t> w(weights.begin(), weights.end()), take(static_cast<std::size_t>(std::max(n, 1)), 0);
     std::vector<double> v(values.begin(), values.end());
     int32_t cnt = 0;
-    const double best = forged_knapsack01(n, w.data(), v.data(), capacity, take.data(), &cnt);
+    const double best = sgk_knapsack01(n, w.data(), v.data(), capacity, take.data(), &cnt);
     IntegerVector items(cnt);
     for (int k = 0; k < cnt; ++k) items[k] = take[static_cast<std::size_t>(k)] + 1;
     return List::create(_["value"] = best, _["items"] = items);
 }
 
 // [[Rcpp::export]]
-List c_forged_dp_allocate(NumericMatrix returns, int budget) {
+List c_dp_allocate(NumericMatrix returns, int budget) {
     const int stages = returns.nrow(), rowlen = returns.ncol();
     std::vector<double> r = row_major(returns);
     std::vector<int32_t> alloc(static_cast<std::size_t>(std::max(stages, 1)), 0);
-    const double best = forged_dp_allocate(stages, budget, r.data(), rowlen, alloc.data());
+    const double best = sgk_dp_allocate(stages, budget, r.data(), rowlen, alloc.data());
     return List::create(_["value"] = best, _["allocation"] = IntegerVector(alloc.begin(), alloc.begin() + stages));
 }
 
 namespace {
 // kind: 0 boolean (or, and), 1 tropical min (min, +), 2 max-plus (max, +), 3 bottleneck (max, min),
-// 4 Viterbi (max, *), 5 log (logsumexp, +); as in linarm/semiring.h.
+// 4 Viterbi (max, *), 5 log (logsumexp, +).
 inline double s_add(int kind, double a, double b) {
     switch (kind) {
         case 1: return std::min(a, b);

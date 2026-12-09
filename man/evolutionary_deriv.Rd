@@ -21,7 +21,7 @@ evolutionary_deriv(
 
 \item{eta}{Noise level of the logit dynamic (> 0).}
 
-\item{...}{Additional arguments passed to `game` when it is a function.}
+\item{...}{Additional arguments passed to \code{game} when it is a function.}
 }
 \value{
 Numeric vector dx/dt, summing to zero.
@@ -29,24 +29,30 @@ Numeric vector dx/dt, summing to zero.
 \description{
 The mean dynamic of a population game F under four revision protocols (Sandholm 2010, Chapters 5-6):
 \itemize{
-  \item "replicator" (Taylor and Jonker 1978): dx_i/dt = x_i (F_i - x.F); imitation, so strategies
-    that are absent stay absent and every vertex is a rest point;
-  \item "bnn" (Brown and von Neumann 1950): dx_i/dt = k_i - x_i sum(k), with k_i = max(F_i - x.F, 0)
-    the excess payoff over the population average;
-  \item "smith" (Smith 1984): dx_i/dt = sum_j x_j max(F_i - F_j, 0) - x_i sum_j max(F_j - F_i, 0),
-    pairwise comparison of payoffs;
-  \item "logit" (Fudenberg and Levine 1998): dx/dt = softmax(F / eta) - x, perturbed best response
-    with noise level eta.
+\item "replicator" (Taylor and Jonker 1978): dx_i/dt = x_i (F_i - x.F); imitation, so strategies
+that are absent stay absent and every vertex is a rest point;
+\item "bnn" (Brown and von Neumann 1950): dx_i/dt = k_i - x_i sum(k), with k_i = max(F_i - x.F, 0)
+the excess payoff over the population average;
+\item "smith" (Smith 1984): dx_i/dt = sum_j x_j max(F_i - F_j, 0) - x_i sum_j max(F_j - F_i, 0),
+pairwise comparison of payoffs;
+\item "logit" (Fudenberg and Levine 1998): dx/dt = softmax(F / eta) - x, perturbed best response
+with noise level eta.
 }
 The rest points of "bnn" and "smith" are exactly the Nash equilibria of F (Nash stationarity); the
 replicator dynamic also rests at every state whose support earns equal payoffs; the rest points of
 "logit" are the logit equilibria, which approach Nash equilibria as eta goes to zero.
 }
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+x <- c(0.5, 0.3, 0.2)
+evolutionary_deriv(x, A, dynamic = "smith")
+evolutionary_deriv(x, A, dynamic = "logit", eta = 0.2)
+}
 \references{
 Sandholm, W. H. (2010). Population Games and Evolutionary Dynamics. MIT Press.
-  Taylor, P. D., and Jonker, L. B. (1978). Evolutionarily stable strategies and game dynamics.
-  Mathematical Biosciences 40, 145-156. Brown, G. W., and von Neumann, J. (1950). Solutions of games by
-  differential equations. In Contributions to the Theory of Games I, 73-79. Smith, M. J. (1984). The
-  stability of a dynamic model of traffic assignment. Transportation Science 18, 245-252.
-  Fudenberg, D., and Levine, D. K. (1998). The Theory of Learning in Games. MIT Press.
+Taylor, P. D., and Jonker, L. B. (1978). Evolutionarily stable strategies and game dynamics.
+Mathematical Biosciences 40, 145-156. Brown, G. W., and von Neumann, J. (1950). Solutions of games by
+differential equations. In Contributions to the Theory of Games I, 73-79. Smith, M. J. (1984). The
+stability of a dynamic model of traffic assignment. Transportation Science 18, 245-252.
+Fudenberg, D., and Levine, D. K. (1998). The Theory of Learning in Games. MIT Press.
 }

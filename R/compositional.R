@@ -64,6 +64,8 @@ multiplicative_zero_replacement <- function(x, delta = NULL) {
 #'
 #' @param x Numeric vector or matrix with non-negative entries.
 #' @return Closed composition summing to 1.
+#' @examples
+#' simplex_closure(c(2, 3, 5))
 #' @export
 simplex_closure <- function(x) {
   if (is.vector(x)) {
@@ -82,11 +84,13 @@ simplex_closure <- function(x) {
 
 #' Aitchison Perturbation (Simplex Addition)
 #'
-#' Computes x \%oplus\% y = C(x1*y1, ..., xD*yD)
+#' Computes the perturbation of x by y, `C(x1 * y1, ..., xD * yD)`, where C is the closure.
 #'
 #' @param x First composition on S^D.
 #' @param y Second composition on S^D.
 #' @return Perturbed composition on S^D.
+#' @examples
+#' aitchison_perturbation(c(0.2, 0.3, 0.5), c(0.5, 0.25, 0.25))
 #' @export
 aitchison_perturbation <- function(x, y) {
   if (length(x) != length(y)) stop("Compositions must have the same dimension")
@@ -95,11 +99,13 @@ aitchison_perturbation <- function(x, y) {
 
 #' Aitchison Powering (Simplex Scalar Multiplication)
 #'
-#' Computes alpha \%odot\% x = C(x1^alpha, ..., xD^alpha)
+#' Computes the power transformation of x by alpha, `C(x1^alpha, ..., xD^alpha)`, where C is the closure.
 #'
 #' @param alpha Scalar real number.
 #' @param x Composition on S^D.
 #' @return Powered composition on S^D.
+#' @examples
+#' aitchison_powering(2, c(0.2, 0.3, 0.5))
 #' @export
 aitchison_powering <- function(alpha, x) {
   simplex_closure(x^alpha)
@@ -114,6 +120,10 @@ aitchison_powering <- function(alpha, x) {
 #' @param zero_handling Character string: "multiplicative" (Martín-Fernández 2003) or "none".
 #' @param delta Detection threshold for zero replacement.
 #' @return Vector or matrix in CLR coordinates.
+#' @examples
+#' z <- clr_transform(c(0.2, 0.3, 0.5))
+#' z
+#' sum(z)    # CLR coordinates sum to zero
 #' @export
 clr_transform <- function(x, zero_handling = c("multiplicative", "none"), delta = NULL) {
   zero_handling <- match.arg(zero_handling)
@@ -142,6 +152,8 @@ clr_transform <- function(x, zero_handling = c("multiplicative", "none"), delta 
 #'
 #' @param z Vector or matrix with sum of elements equal to 0.
 #' @return Composition on the simplex.
+#' @examples
+#' clr_inverse(clr_transform(c(0.2, 0.3, 0.5)))
 #' @export
 clr_inverse <- function(z) {
   if (is.vector(z)) {
@@ -161,6 +173,9 @@ clr_inverse <- function(z) {
 #' @param data Matrix or data.frame with D columns where each row is an observation.
 #' @param zero_handling Character string for zero strategy ("multiplicative" or "none").
 #' @return Compositional mean vector of length D.
+#' @examples
+#' X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4))
+#' aitchison_center(X)
 #' @export
 aitchison_center <- function(data, zero_handling = c("multiplicative", "none")) {
   zero_handling <- match.arg(zero_handling)
@@ -183,6 +198,8 @@ aitchison_center <- function(data, zero_handling = c("multiplicative", "none")) 
 #' @param x Composition vector on S^D.
 #' @param y Composition vector on S^D.
 #' @return Non-negative scalar distance.
+#' @examples
+#' aitchison_distance(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3))
 #' @export
 aitchison_distance <- function(x, y) {
   cx <- clr_transform(x)
@@ -197,6 +214,9 @@ aitchison_distance <- function(x, y) {
 #'
 #' @param data Matrix or data.frame of compositional observations.
 #' @return D x D symmetric matrix of pairwise log-ratio variances.
+#' @examples
+#' X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4), c(0.25, 0.25, 0.5))
+#' compositional_variation_matrix(X)
 #' @export
 compositional_variation_matrix <- function(data) {
   m <- multiplicative_zero_replacement(data)

@@ -1,7 +1,7 @@
-#' Continuous and Discrete Replicator Dynamics
-#'
-#' 4th-order Runge-Kutta (RK4) integration on simplices with boundary
-#' projection, vector field evaluations, and trajectory generation.
+# Continuous and Discrete Replicator Dynamics
+#
+# 4th-order Runge-Kutta (RK4) integration on simplices with boundary
+# projection, vector field evaluations, and trajectory generation.
 
 #' Compute Replicator Dynamics Derivatives
 #'
@@ -36,6 +36,9 @@ replicator_deriv <- function(x, game, ...) {
 #' @param game Payoff matrix or fitness function.
 #' @param ... Extra arguments to game.
 #' @return Updated state vector on simplex.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' rk4_step(c(0.5, 0.3, 0.2), dt = 0.01, game = A)
 #' @export
 rk4_step <- function(x, dt, game, ...) {
   n <- length(x)
@@ -124,6 +127,10 @@ replicator_trajectory <- function(x0, game, t_max = 50, dt = 0.02, tol = 1e-6, .
 #' @param ... Extra arguments passed to game.
 #' @return A data.frame with grid points (p1, p2, p3), projected (x, y),
 #'         projected velocity derivatives (dx_2d, dy_2d), and speed.
+#' @examples
+#' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+#' vf <- simplex_vector_field(A, n_grid = 10)
+#' head(vf, 3)
 #' @export
 simplex_vector_field <- function(game, n_grid = 30, ...) {
   pts <- list()
@@ -177,6 +184,9 @@ simplex_vector_field <- function(game, n_grid = 30, ...) {
 #' @param game Payoff matrix or fitness function.
 #' @param ... Additional arguments passed to game.
 #' @return Updated state vector on simplex.
+#' @examples
+#' A <- matrix(c(1, 2, 0, 0, 1, 2, 2, 0, 1), 3, byrow = TRUE)
+#' discrete_replicator_step(c(0.5, 0.3, 0.2), A)
 #' @export
 discrete_replicator_step <- function(x, game, ...) {
   if (is.matrix(game)) {

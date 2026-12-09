@@ -16,3 +16,6 @@ Projected vector of length K on the simplex.
 Exact orthogonal projection onto Delta^\{K-1\} = \{ x >= 0 : sum(x) == 1 \}
 using the sorting algorithm (Wang & Carreira-Perpinan 2013 / Duchi et al. 2008).
 }
+\examples{
+project_to_simplex(c(0.8, 0.6, -0.1))
+}

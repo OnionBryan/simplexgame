@@ -2,7 +2,7 @@
 % Please edit documentation in R/visualization.R
 \name{simplex_frame_data}
 \alias{simplex_frame_data}
-\title{Publication-Quality Simplex Visualizations (ggplot2)}
+\title{Generate Simplex Frame and Internal Coordinate Grid Lines}
 \usage{
 simplex_frame_data(
   labels = c("Strategy 1", "Strategy 2", "Strategy 3"),
@@ -18,8 +18,9 @@ simplex_frame_data(
 A list containing data frames for triangle boundary, grid lines, and vertex labels.
 }
 \description{
-Functions to generate camera-ready equilateral ternary simplex frames,
-vector field phase portraits, continuous trajectory streamlines,
-Aitchison confidence ellipses, and equilibria markers.
 Generate Simplex Frame and Internal Coordinate Grid Lines
+}
+\examples{
+frame <- simplex_frame_data(labels = c("Rock", "Paper", "Scissors"))
+names(frame)
 }

@@ -1,4 +1,4 @@
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 #include <vector>
 
 #if defined(__aarch64__)
@@ -27,7 +27,7 @@ static inline void replicator_deriv(int n, const double* A, const double* x, dou
 
 extern "C" {
 
-int linarm_replicator_dynamics_rk4_f64(int n, const double* A, double* x_inout, double dt, int steps) {
+int sgk_replicator_dynamics_rk4_f64(int n, const double* A, double* x_inout, double dt, int steps) {
     if (n <= 0) return -1;
     
     // Preallocate all scratch vectors outside the time-stepping loop
@@ -79,8 +79,8 @@ int linarm_replicator_dynamics_rk4_f64(int n, const double* A, double* x_inout, 
     return 0;
 }
 
-int32_t forged_replicator_dynamics_rk4(int32_t n, const double* A, double* x_inout, double dt, int32_t steps) {
-    return linarm_replicator_dynamics_rk4_f64(n, A, x_inout, dt, steps);
+int32_t sgk_replicator_dynamics_rk4(int32_t n, const double* A, double* x_inout, double dt, int32_t steps) {
+    return sgk_replicator_dynamics_rk4_f64(n, A, x_inout, dt, steps);
 }
 
 } // extern "C"

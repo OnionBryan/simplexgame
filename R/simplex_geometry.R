@@ -1,16 +1,18 @@
-#' Simplex Geometry and Coordinate Projections
-#'
-#' Exact equilateral isometric projection between 2-simplex (ternary)
-#' space and 2D Cartesian screen coordinates, with Euclidean projection
-#' onto the probability simplex.
+# Simplex Geometry and Coordinate Projections
+#
+# Exact equilateral isometric projection between 2-simplex (ternary)
+# space and 2D Cartesian screen coordinates, with Euclidean projection
+# onto the probability simplex.
 
 #' Project Barycentric Coordinates to 2D Equilateral Cartesian Coordinates
 #'
-#' @param p A vector of length 3 or a matrix/data.frame with 3 columns summing to 1.
-#'          p[,1] = bottom-left vertex (strategy 1)
-#'          p[,2] = bottom-right vertex (strategy 2)
-#'          p[,3] = top vertex (strategy 3)
+#' @param p A vector of length 3, or a matrix or data frame with 3 columns summing to 1:
+#'   `p[, 1]` is the bottom-left vertex (strategy 1), `p[, 2]` the bottom-right vertex
+#'   (strategy 2) and `p[, 3]` the top vertex (strategy 3).
 #' @return A matrix or numeric vector of length 2 with Cartesian coordinates (X, Y).
+#' @examples
+#' simplex_project_2d(c(1, 0, 0))     # bottom-left vertex
+#' simplex_project_2d(rep(1/3, 3))    # barycentre
 #' @export
 simplex_project_2d <- function(p) {
   if (is.vector(p) && length(p) == 3) {
@@ -41,6 +43,9 @@ simplex_project_2d <- function(p) {
 #' @param y Numeric Y coordinate (if x is scalar or vector).
 #' @param clamp Logical, if TRUE projects any out-of-bounds point onto the closed simplex.
 #' @return A matrix or vector of length 3 with barycentric coordinates (p1, p2, p3).
+#' @examples
+#' xy <- simplex_project_2d(c(0.2, 0.3, 0.5))
+#' simplex_invert_2d(xy[1], xy[2])
 #' @export
 simplex_invert_2d <- function(x, y = NULL, clamp = TRUE) {
   if (is.matrix(x) || is.data.frame(x)) {
@@ -79,6 +84,8 @@ simplex_invert_2d <- function(x, y = NULL, clamp = TRUE) {
 #'
 #' @param v Numeric vector of length K.
 #' @return Projected vector of length K on the simplex.
+#' @examples
+#' project_to_simplex(c(0.8, 0.6, -0.1))
 #' @export
 project_to_simplex <- function(v) {
   k <- length(v)
@@ -104,6 +111,9 @@ project_to_simplex <- function(v) {
 #' @param data Matrix or data.frame with K columns where rows represent compositions.
 #' @param clusters Named list of 3 integer vectors or character vectors specifying column membership.
 #' @return A matrix with 3 columns (summing to 1 per row) named after the cluster list.
+#' @examples
+#' X <- rbind(c(0.1, 0.2, 0.3, 0.4), c(0.4, 0.3, 0.2, 0.1))
+#' simplex_cluster_reduce(X, clusters = list(low = 1, mid = c(2, 3), high = 4))
 #' @export
 simplex_cluster_reduce <- function(data, clusters) {
   if (length(clusters) != 3) {

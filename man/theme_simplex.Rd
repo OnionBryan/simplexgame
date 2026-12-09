@@ -7,7 +7,7 @@
 theme_simplex()
 }
 \value{
-A `ggplot2` theme object.
+A \code{ggplot2} theme object.
 }
 \description{
 Minimalist publication theme with strict 1:1 isometric aspect ratio.

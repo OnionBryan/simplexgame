@@ -27,8 +27,8 @@ dg_delta_trajectory(
 
 \item{t_end}{Horizon.}
 
-\item{delta}{Requested slab width. The slab actually used is `t_end / n`,
-with `n` the integer nearest to `t_end / delta`.}
+\item{delta}{Requested slab width. The slab actually used is \code{t_end / n},
+with \code{n} the integer nearest to \code{t_end / delta}.}
 
 \item{dt}{Requested RK4 step inside a slab. The step actually used divides the slab.}
 
@@ -38,15 +38,19 @@ with `n` the integer nearest to `t_end / delta`.}
 
 \item{beta_z}{Coefficient of the minimizer's control.}
 
-\item{beta_yz}{Bilinear interaction coefficient on `y * z` (default 0).}
+\item{beta_yz}{Bilinear interaction coefficient on \code{y * z} (default 0).}
 
 \item{gamma}{Constant drift.}
 }
 \value{
-A data frame with columns `time`, `x`, `y`, and `z`.
+A data frame with columns \code{time}, \code{x}, \code{y}, and \code{z}.
 }
 \description{
-Holds `y` and `z` constant on successive slabs of width `delta` and integrates
+Holds \code{y} and \code{z} constant on successive slabs of width \code{delta} and integrates
 \eqn{x' = \alpha x + \beta_y y + \beta_z z + \beta_{yz} y z + \gamma} by
 classical RK4 inside each slab.
+}
+\examples{
+tr <- dg_delta_trajectory(x0 = 0, y = c(1, -1), z = 0, t_end = 1, delta = 0.5, dt = 0.1)
+tail(tr, 3)
 }

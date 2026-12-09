@@ -18,13 +18,15 @@ quasi-random sequence mapped uniformly onto the face without altering R's RNG).}
 \item{tol}{Numerical tolerance.}
 }
 \value{
-A list containing `is_nash`, `is_ess`, and `min_invasion_margin`.
+A list containing \code{is_nash}, \code{is_ess}, and \code{min_invasion_margin}.
 }
 \description{
 Tests Maynard Smith & Price (1973) conditions for a candidate strategy x*:
-1. Equilibrium / Nash: x*^T A x* >= y^T A x* for all y in Delta^\{n-1\}
-2. Stability against invasion: If x*^T A x* == y^T A x* (for y != x*),
-   then x*^T A y > y^T A y.
+\enumerate{
+\item Equilibrium / Nash: x*^T A x* >= y^T A x* for all y in Delta^\{n-1\}
+\item Stability against invasion: If x*^T A x* == y^T A x* (for y != x*),
+then x*^T A y > y^T A y.
+}
 }
 \examples{
 # Hawk-Dove game (V = 2, C = 4): mixed ESS at (0.5, 0.5)

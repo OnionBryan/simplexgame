@@ -1,5 +1,5 @@
-# Spectrum of the simplex 1-skeleton, Sato-Tate moments, and the live
-# paper5 Langlands shadow: Hecke trace a_p and the Bruhat-Tits tree.
+# Spectrum of the simplex 1-skeleton, Sato-Tate moments, and the
+# Langlands shadow: Hecke trace a_p and the Bruhat-Tits tree.
 
 library(simplexgame)
 
@@ -38,12 +38,11 @@ ap2 <- 5 + 1 - ec_point_count(1, 1, 5)
 check(ap2 == -3 && near(newton_slopes(ap2, 5), c(0, 1)),
       "y^2 = x^3 + x + 1 over F_5 is ordinary of slopes (0, 1)")
 
-# Live paper5 inside this R process (portable C++ fallback when the dylib is absent).
+# The exact trace against the independent point count.
 paper_ap <- ec_frobenius_trace(0, 1, 5)$ap
 bt_l <- bruhat_tits_tree(3, 1, 3, 1, 1)
 bt <- c(bt_l$valence, bt_l$sphere, bt_l$ball, bt_l$translation_length, bt_l$genus, bt_l$prime)
-cat(sprintf("paper5 backend: %s\n", bt_l$backend))
-check(paper_ap == ap, "live c_ec_ap matches the independent point count")
+check(paper_ap == ap, "ec_frobenius_trace matches the independent point count")
 # Tree of valence p+1. Sphere and ball are the closed forms, not the driver.
 p <- 3; r <- 1
 sphere <- (p + 1) * p^(r - 1)
@@ -64,7 +63,7 @@ check(near(parts$harmonic, c(1, 1, 1)) && near(parts$coexact, c(2, -1, -1)) &&
       "Hodge split writes a function as harmonic cohomology plus a tangent vector")
 
 # The zeta pole at u = 1 is the Laplacian kernel. Spectrum produces the same
-# reciprocal as paper5's Bass determinant on the triangle.
+# reciprocal as the Bass determinant on the triangle.
 zeta <- ihara_from_spectrum(3)
 check(sum(zeta) == 0, "Z(u) has a pole at u = 1, the cohomology pole")
 coeffs <- as.integer(ihara_zeta(3, rbind(c(0, 1), c(1, 2), c(0, 2)))$coefficients)

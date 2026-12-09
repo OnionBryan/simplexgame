@@ -20,3 +20,7 @@ Unit-speed motion from the origin to \eqn{(1, 0)}. Without the wall the
 length is 1. With the wall \eqn{x = 1/2}, \eqn{y < 1/2} forbidden, the
 shortest path has length \eqn{\sqrt{2}}.
 }
+\examples{
+dg_restricted(n_side = 5, wall = FALSE)
+dg_restricted(n_side = 5, wall = TRUE)
+}

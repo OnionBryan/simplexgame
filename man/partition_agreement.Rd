@@ -18,6 +18,10 @@ The adjusted Rand index; 1 when both partitions are trivial in the same way.
 The Rand index corrected for chance (Hubert and Arabie 1985): 1 for identical partitions, expected
 value 0 for independent ones, from the contingency table of the two labelings.
 }
+\examples{
+# The same partition under different labels
+partition_agreement(c(1, 1, 2, 2, 3, 3), c(2, 2, 1, 1, 3, 3))
+}
 \references{
 Hubert, L., and Arabie, P. (1985). Comparing partitions. Journal of Classification 2, 193-218.
 }

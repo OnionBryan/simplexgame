@@ -16,10 +16,15 @@ fiber_saddle(cotangent, velocity, tangent = FALSE, tol = 1e-08)
 \item{tol}{Tolerance for the tangency test.}
 }
 \value{
-The Ky Fan `zerosum_solution`.
+The Ky Fan \code{zerosum_solution}.
 }
 \description{
-Runs the Ky Fan solver on the pairing. If `tangent` is `TRUE`, every
+Runs the Ky Fan solver on the pairing. If \code{tangent} is \code{TRUE}, every
 pure velocity must lie in the tangent space of a simplex, the kernel of
 the sum of coordinates.
+}
+\examples{
+# One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+fiber_saddle(cotangent = 2, velocity)    # matching pennies, scaled by the cotangent
 }

@@ -32,17 +32,19 @@ or "lagrangian_descent" (C++ exact residual minimization).}
 }
 \value{
 A list containing:
-        - alpha: The optimal Von Neumann expansion rate (growth factor).
-        - psi: The normalized equilibrium production activity ray (sum(psi^2) == 1, psi >= 0).
-        - residual_norm: || M * psi - alpha * D * psi ||_2.
-        - convergence_history: data.frame of step, alpha, and residual_norm.
+- alpha: The optimal Von Neumann expansion rate (growth factor).
+- psi: The normalized equilibrium production activity ray (sum(psi^2) == 1, psi >= 0).
+- residual_norm: || M * psi - alpha * D * psi ||_2.
+- convergence_history: data.frame of step, alpha, and residual_norm.
 }
 \description{
 Computes the economic expansion rate alpha and activity ray psi
 over a broker network using the Dirac operator D (square root of graph Laplacian)
 and mass/production matrix M via:
-1. Rayleigh quotient gradient ascent (mode = "rayleigh_ascent") for maximal expansion rate.
-2. Lagrangian action descent (mode = "lagrangian_descent") matching linarm_von_neumann_dirac_growth_f64.
+\enumerate{
+\item Rayleigh quotient gradient ascent (mode = "rayleigh_ascent") for maximal expansion rate.
+\item Lagrangian action descent (mode = "lagrangian_descent").
+}
 }
 \examples{
 res <- von_neumann_dirac_growth(diag(3), diag(c(2.5, 1.8, 1.2)), steps = 100)

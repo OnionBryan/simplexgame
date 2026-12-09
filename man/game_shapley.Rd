@@ -2,7 +2,7 @@
 % Please edit documentation in R/cooperative.R
 \name{game_shapley}
 \alias{game_shapley}
-\title{Cooperative Game Theory Solvers}
+\title{Exact Shapley Value Computation}
 \usage{
 game_shapley(
   v,
@@ -21,15 +21,9 @@ game_shapley(
 \item{engine}{"auto", "native" (compiled C++ for n <= 20), or "r".}
 }
 \value{
-An S3 object of class `coop_solution` with allocations and properties.
+An S3 object of class \code{coop_solution} with allocations and properties.
 }
 \description{
-Exact combinatorial evaluation of the Shapley value, Owen value
-(coalitional structures / a priori unions), Monte Carlo Shapley approximation
-for large games (Castro et al. 2009), and Core / Excess stability.
-Exact Shapley Value Computation
-}
-\details{
 Computes the unique efficient, symmetric, and additive allocation
 phi_i(v) using bitmask representation (C++ or R).
 }

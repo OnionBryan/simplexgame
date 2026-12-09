@@ -20,16 +20,20 @@ A list of results for RM-1399 Section 5, Example 3, and Example 4.
 Reproduces Rufus Isaacs' RM-1399 (30 Nov 1954) examples illustrating Sam Karlin's
 K-strategies:
 \itemize{
-  \item \bold{Section 5 (pp. 13--15):} Discontinuous vector field \eqn{f = (1, 1)} on \eqn{x_1 \le 0}
-    and \eqn{(-3, 0)} on \eqn{x_1 > 0}, which has no classical solution on \eqn{x_1 = 0}
-    but under K-strategies converges to the sliding-mode trajectory \eqn{(0, 3t/4)}.
-  \item \bold{Example 3 (pp. 26--28, Figure 2):} Triangular vectogram on \eqn{x_1 \le 0} whose
-    centerline inclination \eqn{\alpha(x_1)} oscillates infinitely often on \eqn{[-L, 0]} so
-    the optimal tactic switches \eqn{\pm 1} infinitely many times, while the value function
-    remains smooth (\eqn{V(x_1, x_2) = -x_1}).
-  \item \bold{Example 4 (p. 28):} Navigation-variable transformation \eqn{\phi' = \phi - x_3}
-    on \eqn{\dot{x}_1 = \cos(\phi - x_3), \dot{x}_2 = \sin(\phi - x_3), \dot{x}_3 = -1},
-    terminal payoff \eqn{H = -x_1} at \eqn{x_3 = 0}, comparing the untransformed K-strategy
-    curvature loss against the exact single-slab optimality of \eqn{\phi'^* = 0}.
+\item \bold{Section 5 (pp. 13--15):} Discontinuous vector field \eqn{f = (1, 1)} on \eqn{x_1 \le 0}
+and \eqn{(-3, 0)} on \eqn{x_1 > 0}, which has no classical solution on \eqn{x_1 = 0}
+but under K-strategies converges to the sliding-mode trajectory \eqn{(0, 3t/4)}.
+\item \bold{Example 3 (pp. 26--28, Figure 2):} Triangular vectogram on \eqn{x_1 \le 0} whose
+centerline inclination \eqn{\alpha(x_1)} oscillates infinitely often on \eqn{[-L, 0]} so
+the optimal tactic switches \eqn{\pm 1} infinitely many times, while the value function
+remains smooth (\eqn{V(x_1, x_2) = -x_1}).
+\item \bold{Example 4 (p. 28):} Navigation-variable transformation \eqn{\phi' = \phi - x_3}
+on \eqn{\dot{x}_1 = \cos(\phi - x_3), \dot{x}_2 = \sin(\phi - x_3), \dot{x}_3 = -1},
+terminal payoff \eqn{H = -x_1} at \eqn{x_3 = 0}, comparing the untransformed K-strategy
+curvature loss against the exact single-slab optimality of \eqn{\phi'^* = 0}.
 }
+}
+\examples{
+res <- dg_rm1399_examples(slabs = 100L)
+str(res, max.level = 1)
 }

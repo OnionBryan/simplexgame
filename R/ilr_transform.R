@@ -1,16 +1,20 @@
-#' Isometric Log-Ratio (ILR) Geometry and Simplex Confidence Regions
-#'
-#' Implementation of the Egozcue et al. (2003) Isometric Log-Ratio (ILR)
-#' coordinate system, Aitchison Hilbert space inner products, and statistically
-#' rigorous compositional confidence regions.
+# Isometric Log-Ratio (ILR) Geometry and Simplex Confidence Regions
+#
+# Implementation of the Egozcue et al. (2003) Isometric Log-Ratio (ILR)
+# coordinate system, Aitchison Hilbert space inner products, and statistically
+# rigorous compositional confidence regions.
 
 #' Construct Orthonormal Helmert Contrast Matrix
 #'
-#' Builds (D-1) x D matrix Psi such that Psi \%*\% t(Psi) = I_\{D-1\}
-#' and t(Psi) \%*\% Psi = I_D - (1/D)*1*1^T.
+#' Builds the (D-1) x D matrix Psi such that `Psi %*% t(Psi)` is the identity of order D-1
+#' and `t(Psi) %*% Psi` is the centring matrix `I - (1/D) * J`, with J the all-ones matrix.
 #'
 #' @param d Dimension of the composition (number of parts).
 #' @return (d-1) x d orthonormal contrast matrix.
+#' @examples
+#' psi <- helmert_ilr_basis(3)
+#' psi
+#' round(psi %*% t(psi), 12)    # orthonormal rows
 #' @export
 helmert_ilr_basis <- function(d) {
   if (d < 2) stop("Dimension d must be >= 2")
@@ -25,12 +29,16 @@ helmert_ilr_basis <- function(d) {
 
 #' Isometric Log-Ratio (ILR) Transformation
 #'
-#' Isometrically maps the simplex S^D to unconstrained Euclidean space R^\{D-1\}.
-#' y* = ilr(x) = Psi \%*\% clr(x)
+#' Isometrically maps the simplex S^D to unconstrained Euclidean space R^\{D-1\}:
+#' `ilr(x) = Psi %*% clr(x)`.
 #'
 #' @param x Vector or matrix of compositions on S^D (strictly positive).
 #' @param psi Optional custom orthonormal contrast matrix.
 #' @return Numeric vector (length D-1) or matrix (N x (D-1)) of unconstrained ILR coordinates.
+#' @examples
+#' y <- ilr_transform(c(0.2, 0.3, 0.5))
+#' y
+#' ilr_inverse(y)
 #' @export
 ilr_transform <- function(x, psi = NULL) {
   if (is.vector(x)) {
@@ -54,11 +62,13 @@ ilr_transform <- function(x, psi = NULL) {
 #' Inverse Isometric Log-Ratio (Inverse ILR) Transformation
 #'
 #' Maps Euclidean coordinates in R^\{D-1\} back to S^D:
-#' x = C( exp( t(Psi) \%*\% y* ) )
+#' `x = C(exp(t(Psi) %*% y))`, where C is the closure.
 #'
 #' @param y Vector or matrix in ILR space.
 #' @param psi Optional contrast matrix matching the forward transform.
 #' @return Vector or matrix on the simplex S^D.
+#' @examples
+#' ilr_inverse(c(0.5, -0.25))
 #' @export
 ilr_inverse <- function(y, psi = NULL) {
   if (is.vector(y)) {
@@ -89,6 +99,10 @@ ilr_inverse <- function(y, psi = NULL) {
 #' @param x Composition on S^D.
 #' @param y Composition on S^D (optional; if omitted, computes ||x||_a^2).
 #' @return Scalar inner product or squared norm.
+#' @examples
+#' x <- c(0.2, 0.3, 0.5)
+#' aitchison_inner_product(x, c(0.1, 0.6, 0.3))
+#' aitchison_inner_product(x)    # squared Aitchison norm
 #' @export
 aitchison_inner_product <- function(x, y = NULL) {
   cx <- clr_transform(x)
@@ -106,9 +120,14 @@ aitchison_inner_product <- function(x, y = NULL) {
 #' then pulling it back through the inverse ILR and projecting isometrically to 2D.
 #'
 #' @param data Matrix or data.frame with 3 columns representing empirical compositions.
-#' @param level Confidence level (default 0.95 for 95\% confidence).
+#' @param level Confidence level (default 0.95 for 95% confidence).
 #' @param n_points Number of perimeter points along the ellipse boundary (default 120).
 #' @return A list containing ilr_mean, ilr_cov, contour_simplex, and contour_2d.
+#' @examples
+#' set.seed(1)
+#' X <- simplex_closure(matrix(rexp(90, rate = rep(c(1, 2, 3), each = 30)), 30, 3))
+#' ell <- simplex_confidence_ellipse(X, level = 0.9)
+#' head(ell$contour_2d, 3)
 #' @export
 simplex_confidence_ellipse <- function(data, level = 0.95, n_points = 120) {
   m <- as.matrix(data)

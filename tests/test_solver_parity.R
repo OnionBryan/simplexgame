@@ -1,4 +1,5 @@
-# Verification of Native Forged-lab Parity Engines in R
+# Compiled solvers against closed forms: Walrasian tatonnement, von Neumann-Dirac growth,
+# Ky Fan minimax (exact and extragradient) and regret matching.
 
 library(simplexgame)
 
@@ -112,7 +113,7 @@ assert_almost_equal(rm_res$value, 0.0, tol = 0.01, desc = "RPS minimax value = 0
 cat("\n===================================================\n")
 cat(sprintf("TOTAL TESTS: %d | PASSED: %d | FAILED: %d\n", pass_count + fail_count, pass_count, fail_count))
 if (fail_count == 0) {
-  cat("ALL NATIVE FORGED-LAB PARITY ENGINES VERIFIED 100% CLEAN IN R.\n")
+  cat("ALL COMPILED SOLVER CHECKS PASSED.\n")
 } else {
   stop("FAILURES DETECTED IN PARITY SUITE.")
 }

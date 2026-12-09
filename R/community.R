@@ -73,8 +73,7 @@ graph_modularity <- function(graph, membership, resolution = 1, directed = FALSE
 #' aggregation of communities into nodes and repetition ("louvain"), and by the refinement step of
 #' Traag, Waltman and van Eck (2019) before each aggregation ("leiden"), which guarantees that every
 #' community is connected; Louvain alone can return a community that is internally disconnected.
-#' "louvain_one_level" is the local-moving phase only and reproduces Forged-lab's Go implementation
-#' node for node. The procedure is deterministic for a given node order; `n_orders` > 1 reruns it on
+#' "louvain_one_level" is the local-moving phase only. The procedure is deterministic for a given node order; `n_orders` > 1 reruns it on
 #' random relabelings of the nodes, keeps the partition with the highest modularity, and reports how much
 #' the partitions agree, since modularity has many near-optimal partitions (Good, de Montjoye and
 #' Clauset 2010). Modularity also has a resolution limit (Fortunato and Barthelemy 2007): at
@@ -97,6 +96,12 @@ graph_modularity <- function(graph, membership, resolution = 1, directed = FALSE
 #'   Reports 9, 5233. Fortunato, S., and Barthelemy, M. (2007). Resolution limit in community detection.
 #'   PNAS 104, 36-41. Good, B. H., de Montjoye, Y.-A., and Clauset, A. (2010). Performance of modularity
 #'   maximization in practical contexts. Physical Review E 81, 046106.
+#' @examples
+#' # Two triangles joined by the edge 3 -- 4
+#' edges <- rbind(c(1, 2), c(2, 3), c(1, 3), c(4, 5), c(5, 6), c(4, 6), c(3, 4))
+#' cm <- graph_communities(edges, method = "leiden", n = 6)
+#' cm$membership
+#' cm$modularity
 #' @export
 graph_communities <- function(graph, method = c("leiden", "louvain", "louvain_one_level"), resolution = 1,
                               directed = FALSE, n = NULL, n_orders = 1) {
@@ -160,6 +165,9 @@ print.graph_communities <- function(x, ...) {
 #' @param b Community labels of the second partition, same length.
 #' @return The adjusted Rand index; 1 when both partitions are trivial in the same way.
 #' @references Hubert, L., and Arabie, P. (1985). Comparing partitions. Journal of Classification 2, 193-218.
+#' @examples
+#' # The same partition under different labels
+#' partition_agreement(c(1, 1, 2, 2, 3, 3), c(2, 2, 1, 1, 3, 3))
 #' @export
 partition_agreement <- function(a, b) {
   if (length(a) != length(b)) stop("the two partitions must label the same nodes")
@@ -193,6 +201,12 @@ partition_agreement <- function(a, b) {
 #'   `search_nodes`, and `heuristic_modularity` (the Leiden value it started from).
 #' @references Brandes, U., Delling, D., Gaertler, M., Goerke, R., Hoefer, M., Nikoloski, Z., and Wagner, D.
 #'   (2008). On modularity clustering. IEEE Transactions on Knowledge and Data Engineering 20, 172-188.
+#' @examples
+#' # Two triangles joined by the edge 3 -- 4
+#' edges <- rbind(c(1, 2), c(2, 3), c(1, 3), c(4, 5), c(5, 6), c(4, 6), c(3, 4))
+#' opt <- graph_modularity_exact(edges, n = 6)
+#' opt$membership
+#' opt$proven
 #' @export
 graph_modularity_exact <- function(graph, resolution = 1, n = NULL, max_nodes = 5e7, n_orders = 10) {
   g <- .graph_edges(graph, n, FALSE)

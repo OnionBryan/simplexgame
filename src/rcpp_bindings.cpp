@@ -1,16 +1,16 @@
 #include <Rcpp.h>
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 #include "gt/zerosum.hpp"
 
 using namespace Rcpp;
 
 // [[Rcpp::export]]
-NumericVector c_linarm_shapley(int n, NumericVector v) {
+NumericVector c_shapley_exact(int n, NumericVector v) {
     if (v.size() != (1 << n)) {
         stop("v must have size 2^n");
     }
     NumericVector phi(n);
-    int res = linarm_shapley_value_f64(n, v.begin(), phi.begin());
+    int res = sgk_shapley_value_f64(n, v.begin(), phi.begin());
     if (res != 0) {
         stop("Shapley computation failed in native kernel");
     }
@@ -18,7 +18,7 @@ NumericVector c_linarm_shapley(int n, NumericVector v) {
 }
 
 // [[Rcpp::export]]
-NumericVector c_linarm_replicator_rk4(NumericMatrix A, NumericVector x, double dt, int steps) {
+NumericVector c_replicator_rk4(NumericMatrix A, NumericVector x, double dt, int steps) {
     int n = x.size();
     if (A.nrow() != n || A.ncol() != n) {
         stop("A must be an n x n matrix matching length of x");
@@ -33,7 +33,7 @@ NumericVector c_linarm_replicator_rk4(NumericMatrix A, NumericVector x, double d
         }
     }
     
-    int res = linarm_replicator_dynamics_rk4_f64(n, A_row_major.data(), x_out.begin(), dt, steps);
+    int res = sgk_replicator_dynamics_rk4_f64(n, A_row_major.data(), x_out.begin(), dt, steps);
     if (res != 0) {
         stop("Replicator dynamics RK4 failed in native kernel");
     }
@@ -41,7 +41,7 @@ NumericVector c_linarm_replicator_rk4(NumericMatrix A, NumericVector x, double d
 }
 
 // [[Rcpp::export]]
-List c_linarm_network_tatonnement(NumericVector p, NumericVector v,
+List c_network_tatonnement(NumericVector p, NumericVector v,
                                   NumericVector Z, NumericMatrix L,
                                   double alpha, double beta, double gamma,
                                   double dt, int steps) {
@@ -95,7 +95,7 @@ List c_linarm_network_tatonnement(NumericVector p, NumericVector v,
     int rec = 1;
     while (done < steps) {
         int chunk = std::min(stride, steps - done);
-        int res = linarm_network_tatonnement_rk4_f64(n, p_out.begin(), v_out.begin(),
+        int res = sgk_network_tatonnement_rk4_f64(n, p_out.begin(), v_out.begin(),
                                                      Z.begin(), L_row_major.data(),
                                                      alpha, beta, gamma, dt, chunk);
         if (res != 0) {
@@ -113,7 +113,7 @@ List c_linarm_network_tatonnement(NumericVector p, NumericVector v,
 }
 
 // [[Rcpp::export]]
-List c_linarm_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector psi, double lr, int steps) {
+List c_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector psi, double lr, int steps) {
     int n = psi.size();
     if (D.nrow() != n || D.ncol() != n || M.nrow() != n || M.ncol() != n) {
         stop("D and M must be n x n matching length of psi");
@@ -129,7 +129,7 @@ List c_linarm_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector
     }
 
     double alpha = 1.0;
-    int res = linarm_von_neumann_dirac_growth_f64(n, D_row_major.data(), M_row_major.data(),
+    int res = sgk_von_neumann_dirac_growth_f64(n, D_row_major.data(), M_row_major.data(),
                                                   psi_out.begin(), &alpha, lr, steps);
     if (res != 0) {
         stop("Von Neumann growth solver failed in native kernel");
@@ -142,7 +142,7 @@ List c_linarm_von_neumann_growth(NumericMatrix D, NumericMatrix M, NumericVector
 }
 
 // [[Rcpp::export]]
-List c_linarm_ky_fan_minimax(NumericMatrix A, NumericVector c, NumericVector b, int max_iter, double tol) {
+List c_ky_fan_extragradient(NumericMatrix A, NumericVector c, NumericVector b, int max_iter, double tol) {
     int n = A.nrow();
     int m = A.ncol();
     if (c.size() != n || b.size() != m) {
@@ -158,7 +158,7 @@ List c_linarm_ky_fan_minimax(NumericMatrix A, NumericVector c, NumericVector b, 
         }
     }
 
-    int res = linarm_ky_fan_minimax_f64(n, m, A_row_major.data(), c.begin(), b.begin(),
+    int res = sgk_ky_fan_minimax_f64(n, m, A_row_major.data(), c.begin(), b.begin(),
                                         x_out.begin(), y_out.begin(), max_iter, tol);
     if (res != 0) {
         stop("Ky Fan minimax failed in native kernel");
@@ -238,7 +238,7 @@ List c_gt_regret_matching(NumericMatrix payoff, int iters) {
     );
 }
 
-// Exact least core and nucleolus (Forged-lab gt/cooperative.hpp, vendored unchanged): linear programs on the
+// Exact least core and nucleolus (gt/cooperative.hpp): linear programs on the
 // package's simplex tableau (gt/lp.hpp), so the least core is the LP optimum, not a numerical search.
 #include "gt/cooperative.hpp"
 

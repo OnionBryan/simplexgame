@@ -16,3 +16,6 @@ n x n symmetric idempotent projection matrix.
 Constructs the orthogonal projection onto T Delta^\{n-1\} = \{ v in R^n : sum(v) == 0 \}:
 P = I_n - (1/n) * 1_n * 1_n^T
 }
+\examples{
+tangent_projection(3)
+}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/spectral_langlands.R
 \name{simplex_laplacian}
 \alias{simplex_laplacian}
-\title{Spectrum of the simplex, and the Langlands shadow on its dual group}
+\title{Combinatorial Laplacian of the simplex 1-skeleton}
 \usage{
 simplex_laplacian(n)
 }
@@ -22,10 +22,12 @@ and fibrewise velocities live in that eigenspace.
 \details{
 The Langlands dual of GL_2 has compact form SU(2). Sato-Tate measure is
 the pushforward of Haar measure under the trace, a probability measure on
-[-2, 2] whose even moments are Catalan numbers. An elliptic curve supplies
+\eqn{[-2, 2]} whose even moments are Catalan numbers. An elliptic curve supplies
 a Hecke eigenvalue a_p, and the Newton slopes of its Dieudonne isocrystal
-are the point of \eqn{\mathrm{Bun}_{\mathrm{GL}_2}} that paper5 records: (0, 1) when ordinary and
+are a point of \eqn{\mathrm{Bun}_{\mathrm{GL}_2}}: (0, 1) when ordinary and
 (1/2, 1/2) when supersingular. The Bruhat-Tits tree is the building those
 local parameters act on.
-Combinatorial Laplacian of the simplex 1-skeleton
+}
+\examples{
+simplex_laplacian(4)
 }

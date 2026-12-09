@@ -1,11 +1,11 @@
-#include "linarm/gametheory.h"
+#include "kernels/gametheory.h"
 #include <vector>
 #include <cmath>
 #include <algorithm>
 
 extern "C" {
 
-int linarm_von_neumann_dirac_growth_f64(int n, const double* D, const double* M, double* psi_inout, double* alpha_out, double lr, int steps) {
+int sgk_von_neumann_dirac_growth_f64(int n, const double* D, const double* M, double* psi_inout, double* alpha_out, double lr, int steps) {
     if (n <= 0) return -1;
     
     std::vector<double> psi(n);
@@ -87,8 +87,8 @@ int linarm_von_neumann_dirac_growth_f64(int n, const double* D, const double* M,
     return 0;
 }
 
-int32_t forged_von_neumann_dirac_growth(int32_t n, const double* D, const double* M, double* psi_inout, double* alpha_out, double lr, int32_t steps) {
-    return linarm_von_neumann_dirac_growth_f64(n, D, M, psi_inout, alpha_out, lr, steps);
+int32_t sgk_von_neumann_dirac_growth(int32_t n, const double* D, const double* M, double* psi_inout, double* alpha_out, double lr, int32_t steps) {
+    return sgk_von_neumann_dirac_growth_f64(n, D, M, psi_inout, alpha_out, lr, steps);
 }
 
 } // extern "C"

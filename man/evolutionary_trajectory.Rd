@@ -39,6 +39,11 @@ evolutionary_trajectory(
 A data.frame with columns step, time, dt, the states p1..pn, speed, and 2D coordinates when n = 3.
 }
 \description{
-Integrates [evolutionary_deriv()] from x0 with the Cash-Karp 5(4) pair and step-size control of
-[adaptive_replicator_trajectory()].
+Integrates \code{\link[=evolutionary_deriv]{evolutionary_deriv()}} from x0 with the Cash-Karp 5(4) pair and step-size control of
+\code{\link[=adaptive_replicator_trajectory]{adaptive_replicator_trajectory()}}.
+}
+\examples{
+A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
+traj <- evolutionary_trajectory(c(0.5, 0.3, 0.2), A, dynamic = "bnn", t_max = 5)
+tail(traj[, c("time", "p1", "p2", "p3")], 2)
 }

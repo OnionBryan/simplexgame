@@ -1,14 +1,14 @@
 // dec.cpp — explicit-complex DEC: boundary maps, Hodge Laplacian, harmonics,
-// persistent Hodge Laplacian (Mémoli-Wan-Wang), and portable fallback for
-// m5/fneon_reference.h when the AArch64 fneonc archive is not linked.
+// persistent Hodge Laplacian (Mémoli-Wan-Wang), and the single-precision
+// kernels declared in kernels/dec_kernels.h.
 
-#include "linarm/dec.hpp"
-#include "m5/fneon_reference.h"
+#include "kernels/dec.hpp"
+#include "kernels/dec_kernels.h"
 
 #include <algorithm>
 #include <cmath>
 
-namespace linarm {
+namespace sgdec {
 
 int SimplicialComplex::idx(int k, const std::vector<int>& s) const {
     if (k < 0 || k > dim()) return -1;
@@ -218,10 +218,16 @@ int persistent_betti(const std::vector<std::vector<int>>& Ks,
         for (int i = 0; i < nK; ++i) for (int j = 0; j < nLK; ++j) Bm[(size_t)i*nLK+j] = upL[(size_t)KinL[i]*nL+Lonly[j]];
         std::vector<double> Dp = pseudo_inverse_sym(D, nLK);
         std::vector<double> BD((size_t)nK*nLK, 0.0);
-        for (int i = 0; i < nK; ++i) for (int j = 0; j < nLK; ++j){ double s=0;
-            for (int k = 0; k < nLK; ++k) s += Bm[(size_t)i*nLK+k]*Dp[(size_t)k*nLK+j]; BD[(size_t)i*nLK+j]=s; }
-        for (int i = 0; i < nK; ++i) for (int j = 0; j < nK; ++j){ double s=0;
-            for (int k = 0; k < nLK; ++k) s += BD[(size_t)i*nLK+k]*Bm[(size_t)j*nLK+k]; upKL[(size_t)i*nK+j] -= s; }
+        for (int i = 0; i < nK; ++i) for (int j = 0; j < nLK; ++j) {
+            double s = 0;
+            for (int k = 0; k < nLK; ++k) s += Bm[(size_t)i*nLK+k]*Dp[(size_t)k*nLK+j];
+            BD[(size_t)i*nLK+j] = s;
+        }
+        for (int i = 0; i < nK; ++i) for (int j = 0; j < nK; ++j) {
+            double s = 0;
+            for (int k = 0; k < nLK; ++k) s += BD[(size_t)i*nLK+k]*Bm[(size_t)j*nLK+k];
+            upKL[(size_t)i*nK+j] -= s;
+        }
     }
     std::vector<double> M((size_t)nK*nK);
     for (size_t i = 0; i < (size_t)nK*nK; ++i) M[i] = upKL[i] + downK[i];
@@ -287,14 +293,12 @@ void symeig_jacobi_full(std::vector<double> A, int n,
     }
 }
 
-} // namespace linarm
+} // namespace sgdec
 
-// Portable C fallback when libm5_fneon_reference.a is not linked.
-// Implements the exact Pascal-recurrence colex exterior derivatives and CSR DEC operators.
-#ifndef SIMPLEXGAME_HAVE_FNEON_ARCHIVE
+// Pascal-recurrence colex exterior derivatives and CSR DEC operators.
 extern "C" {
 
-void fneon_dec_complete_exterior0_apply(const float* x, float* y, int64_t nv) {
+void sg_dec_complete_exterior0_apply(const float* x, float* y, int64_t nv) {
     if (nv <= 1) return;
     int64_t r = 0;
     for (int64_t j = 1; j <= nv - 1; ++j) {
@@ -307,9 +311,9 @@ void fneon_dec_complete_exterior0_apply(const float* x, float* y, int64_t nv) {
     }
 }
 
-void fneon_dec_complete_exterior1_apply(const float* x, float* y, int64_t nv) {
+void sg_dec_complete_exterior1_apply(const float* x, float* y, int64_t nv) {
     if (nv <= 2) return;
-    int64_t r = 0, bk = 1, ck = 0;
+    int64_t r = 0, bk = 1;
     for (int64_t k = 2; k <= nv - 1; ++k) {
         int64_t bj = 0;
         for (int64_t j = 1; j <= k - 1; ++j) {
@@ -322,14 +326,13 @@ void fneon_dec_complete_exterior1_apply(const float* x, float* y, int64_t nv) {
             }
             bj += j;
         }
-        ck += bk;
         bk += k;
     }
 }
 
-void fneon_dec_complete_exterior2_apply(const float* x, float* y, int64_t nv) {
+void sg_dec_complete_exterior2_apply(const float* x, float* y, int64_t nv) {
     if (nv <= 3) return;
-    int64_t r = 0, cl = 1, dl = 0, el = 3;
+    int64_t r = 0, cl = 1, el = 3;
     for (int64_t l = 3; l <= nv - 1; ++l) {
         int64_t bk = 1, ck = 0;
         for (int64_t k = 2; k <= l - 1; ++k) {
@@ -348,13 +351,12 @@ void fneon_dec_complete_exterior2_apply(const float* x, float* y, int64_t nv) {
             ck += bk;
             bk += k;
         }
-        dl += cl;
         cl += el;
         el += l;
     }
 }
 
-void fneon_dec_complete_exterior3_apply(const float* x, float* y, int64_t nv) {
+void sg_dec_complete_exterior3_apply(const float* x, float* y, int64_t nv) {
     if (nv <= 4) return;
     int64_t r = 0, dm = 1, em = 4, fm = 6;
     for (int64_t m = 4; m <= nv - 1; ++m) {
@@ -388,7 +390,7 @@ void fneon_dec_complete_exterior3_apply(const float* x, float* y, int64_t nv) {
     }
 }
 
-void fneon_dec_csr_apply(const int32_t* row_ptr, const int32_t* col_idx,
+void sg_dec_csr_apply(const int32_t* row_ptr, const int32_t* col_idx,
                          const int8_t* values, const float* input, float* output,
                          int64_t nrows, int64_t batch) {
     if (nrows <= 0 || batch <= 0) return;
@@ -403,7 +405,7 @@ void fneon_dec_csr_apply(const int32_t* row_ptr, const int32_t* col_idx,
     }
 }
 
-void fneon_dec_codiff_apply(const int32_t* row_ptr, const int32_t* col_idx,
+void sg_dec_codiff_apply(const int32_t* row_ptr, const int32_t* col_idx,
                             const int8_t* values, const float* input, float* output,
                             int64_t nrows, int64_t batch, const float* w_in, const float* w_out) {
     if (nrows <= 0 || batch <= 0) return;
@@ -420,7 +422,7 @@ void fneon_dec_codiff_apply(const int32_t* row_ptr, const int32_t* col_idx,
     }
 }
 
-void fneon_dec_hodge_scale(const float* w, const float* x, float* y, int64_t n, int64_t b) {
+void sg_dec_hodge_scale(const float* w, const float* x, float* y, int64_t n, int64_t b) {
     if (n <= 0 || b <= 0) return;
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < b; ++j) {
@@ -429,33 +431,32 @@ void fneon_dec_hodge_scale(const float* w, const float* x, float* y, int64_t n, 
     }
 }
 
-void fneon_dec_add_to(int64_t n, const float* x, float* y) {
+void sg_dec_add_to(int64_t n, const float* x, float* y) {
     for (int64_t i = 0; i < n; ++i) y[i] += x[i];
 }
 
-void fneon_dec_dirac_apply(int64_t n, int64_t b,
+void sg_dec_dirac_apply(int64_t n, int64_t b,
                            const int32_t* dr, const int32_t* dc, const int8_t* dv,
                            const int32_t* tr, const int32_t* tc, const int8_t* tv,
                            const float* w, const float* iw, const float* x,
                            float* y, float* work) {
     if (n <= 0 || b <= 0) return;
-    fneon_dec_csr_apply(dr, dc, dv, x, y, n, b);
-    fneon_dec_codiff_apply(tr, tc, tv, x, work, n, b, w, iw);
-    fneon_dec_add_to(n * b, work, y);
+    sg_dec_csr_apply(dr, dc, dv, x, y, n, b);
+    sg_dec_codiff_apply(tr, tc, tv, x, work, n, b, w, iw);
+    sg_dec_add_to(n * b, work, y);
 }
 
-void fneon_dec_laplacian_apply(int64_t n, int64_t b,
+void sg_dec_laplacian_apply(int64_t n, int64_t b,
                                const int32_t* dr, const int32_t* dc, const int8_t* dv,
                                const int32_t* tr, const int32_t* tc, const int8_t* tv,
                                const float* w, const float* iw, const float* x,
                                float* y, float* work1, float* work2) {
     if (n <= 0 || b <= 0) return;
-    fneon_dec_csr_apply(dr, dc, dv, x, work1, n, b);
-    fneon_dec_codiff_apply(tr, tc, tv, work1, y, n, b, w, iw);
-    fneon_dec_codiff_apply(tr, tc, tv, x, work1, n, b, w, iw);
-    fneon_dec_csr_apply(dr, dc, dv, work1, work2, n, b);
-    fneon_dec_add_to(n * b, work2, y);
+    sg_dec_csr_apply(dr, dc, dv, x, work1, n, b);
+    sg_dec_codiff_apply(tr, tc, tv, work1, y, n, b, w, iw);
+    sg_dec_codiff_apply(tr, tc, tv, x, work1, n, b, w, iw);
+    sg_dec_csr_apply(dr, dc, dv, work1, work2, n, b);
+    sg_dec_add_to(n * b, work2, y);
 }
 
 } // extern "C"
-#endif // SIMPLEXGAME_HAVE_FNEON_ARCHIVE

@@ -1,4 +1,4 @@
-#' Topology of a saddle, and the bundle it lives in
+#' Topological hypotheses that grant a bilinear saddle
 #'
 #' A saddle of a bilinear payoff on two simplices exists because those sets
 #' are compact and convex in a finite-dimensional Banach space, where the
@@ -14,13 +14,14 @@
 #' Ky Fan minimax of that pairing. When the state lies on a simplex, an
 #' admissible velocity lies in the tangent space, the kernel of the sum,
 #' which is the image of the Helmert basis.
-
-#' Topological hypotheses that grant a bilinear saddle
 #'
 #' @param n,m Dimensions of the two strategy simplices.
 #' @param ambient `finite_simplex` or `banach_unbounded`.
 #' @return A list recording the Banach spaces, the topology, and whether
 #'   Sion's theorem applies.
+#' @examples
+#' saddle_topology(3, 3)$sion_applies
+#' saddle_topology(3, 3, ambient = "banach_unbounded")$sion_applies
 #' @export
 saddle_topology <- function(n, m, ambient = c("finite_simplex", "banach_unbounded")) {
   ambient <- match.arg(ambient)
@@ -61,6 +62,10 @@ saddle_topology <- function(n, m, ambient = c("finite_simplex", "banach_unbounde
 #' @param base A matrix whose rows are states, or a numeric vector of one coordinate.
 #' @param fiber_n,fiber_m Dimensions of the two control simplices.
 #' @return An object of class `control_bundle`.
+#' @examples
+#' bundle <- control_bundle(base = c(0, 0.5, 1), fiber_n = 2, fiber_m = 2)
+#' bundle$fiber
+#' nrow(bundle$base)
 #' @export
 control_bundle <- function(base, fiber_n, fiber_m) {
   if (fiber_n < 1 || fiber_m < 1) stop("fibre dimensions must be at least 1")
@@ -84,6 +89,10 @@ control_bundle <- function(base, fiber_n, fiber_m) {
 #' @param velocity Array of dimension `c(length(cotangent), n, m)`.
 #'   `velocity[, i, j]` is the state velocity of pure controls `(i, j)`.
 #' @return The `n` by `m` Hamiltonian matrix.
+#' @examples
+#' # One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+#' velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+#' fiber_hamiltonian(cotangent = 2, velocity)
 #' @export
 fiber_hamiltonian <- function(cotangent, velocity) {
   cotangent <- as.numeric(cotangent)
@@ -105,6 +114,10 @@ fiber_hamiltonian <- function(cotangent, velocity) {
 #' @param tangent Whether to require the velocities to be tangent.
 #' @param tol Tolerance for the tangency test.
 #' @return The Ky Fan `zerosum_solution`.
+#' @examples
+#' # One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+#' velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+#' fiber_saddle(cotangent = 2, velocity)    # matching pennies, scaled by the cotangent
 #' @export
 fiber_saddle <- function(cotangent, velocity, tangent = FALSE, tol = 1e-8) {
   velocity <- as.array(velocity)
@@ -126,6 +139,12 @@ fiber_saddle <- function(cotangent, velocity, tangent = FALSE, tol = 1e-8) {
 #' @param velocity Three-way array of pure velocities, common to every fibre.
 #' @param tangent Passed to [fiber_saddle()].
 #' @return A list of `zerosum_solution` objects, one per base point.
+#' @examples
+#' # One state coordinate; velocity[1, i, j] is the drift under pure controls (i, j)
+#' velocity <- array(c(1, -1, -1, 1), dim = c(1, 2, 2))
+#' bundle <- control_bundle(base = c(0, 1), fiber_n = 2, fiber_m = 2)
+#' sec <- equilibrium_section(bundle, cotangents = matrix(c(1, 2), ncol = 1), velocity)
+#' sapply(sec, function(s) s$value)
 #' @export
 equilibrium_section <- function(bundle, cotangents, velocity, tangent = FALSE) {
   if (!inherits(bundle, "control_bundle")) stop("bundle must be a control_bundle")

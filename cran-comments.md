@@ -37,4 +37,6 @@ All checks: 0 errors, 0 warnings, and no compiler warnings from the package's co
 * No function writes to the user's file space, the global environment or the
   random number generator state; the tests write only to `tempdir()`.
 * The package has no configure script and no system requirements beyond a
-  C++17 compiler. It loads no external code and reads no environment variables.
+  C++17 compiler. Its functions load no external code and read no environment
+  variables. One test uses a local data directory when `SIMPLEXGAME_SYNDICATE_DIR`
+  names one, and a generated panel otherwise.

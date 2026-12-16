@@ -154,10 +154,13 @@ print.coop_solution <- function(x, ...) {
 
 #' @export
 as.data.frame.coop_solution <- function(x, ...) {
+  alloc <- as.numeric(x$allocations)
+  # Shares of v(N), also when it is negative (a cost game); undefined when it is zero
+  has_shares <- isTRUE(abs(x$grand_value) > 1e-12 * max(abs(alloc)))
   df <- data.frame(
     player = names(x$allocations),
-    allocation = as.numeric(x$allocations),
-    share = as.numeric(x$allocations) / max(x$grand_value, 1e-12),
+    allocation = alloc,
+    share = if (has_shares) alloc / x$grand_value else NA_real_,
     concept = x$concept,
     stringsAsFactors = FALSE
   )

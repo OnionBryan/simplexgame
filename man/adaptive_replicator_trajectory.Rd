@@ -27,15 +27,16 @@ adaptive_replicator_trajectory(
 
 \item{dt_init}{Initial step size (default 0.01).}
 
-\item{max_steps}{Safety upper bound on total steps (default 20000).}
+\item{max_steps}{Upper bound on the number of attempted steps (default 20000).}
 }
 \value{
 A data.frame with columns: step, time, dt, states (p1..pn), speed, and 2D coordinates.
 }
 \description{
-Numerically integrates replicator dynamics using Cash-Karp RK45 with local
-error control. Guarantees precision near simplex boundaries and handles
-stiff trajectories where fixed-step methods fail.
+Integrates the replicator dynamics with the Cash-Karp 5(4) pair, choosing each step so that the
+estimated local error stays within \verb{atol + rtol * |x|}. Steps shrink where the state changes fast or
+a stage would leave the simplex, and grow along slow stretches. The method is explicit, so a stiff
+game costs many small steps; a warning is given when \code{max_steps} ends the run before \code{t_max}.
 }
 \examples{
 A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors

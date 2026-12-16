@@ -17,15 +17,26 @@ game_nucleolus(v, n = NULL, player_names = NULL)
 An S3 object of class \code{coop_solution}.
 }
 \description{
-The (pre)nucleolus of Schmeidler (1969): the allocation that lexicographically minimizes the vector of
-coalition excesses v(S) - x(S), computed by the Maschler-Peleg-Shapley sequence of linear programs,
-for n <= 12. The LPs run on the game scaled to max |v(S)| = 1 with a
+Among the allocations of v(N), the one that lexicographically minimizes the ordered vector of
+coalition excesses v(S) - x(S) (Schmeidler 1969), computed by the Maschler-Peleg-Shapley sequence of
+linear programs for n <= 12. Individual rationality, x_i >= v(i), is not imposed, so this is the
+prenucleolus; it is the nucleolus whenever it is individually rational, which holds in every
+superadditive game. \code{\link[=game_kohlberg_check]{game_kohlberg_check()}} verifies either one.
+}
+\details{
+The LPs run on the game scaled to max |v(S)| = 1 with a
 tolerance of 1e-6, so the result is accurate to about 1e-8 relative to that scale (the Talmud-rule bankruptcy
-games of Aumann and Maschler 1985 are reproduced to 4e-9). On a degenerate instance the sequence stops at
-the least-core point.
+games of Aumann and Maschler 1985 are reproduced to 4e-9). If the sequence cannot be completed, a
+least-core point is returned with a warning, and \code{concept} says so.
 }
 \examples{
 # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
 v <- c(0, 0, 0, 4, 0, 3, 2, 6)
 game_nucleolus(v, player_names = c("A", "B", "C"))
+}
+\references{
+Schmeidler, D. (1969). The nucleolus of a characteristic function game. SIAM Journal on
+Applied Mathematics 17, 1163-1170. Maschler, M., Peleg, B., and Shapley, L. S. (1979). Geometric
+properties of the kernel, nucleolus, and related solution concepts. Mathematics of Operations
+Research 4, 303-338.
 }

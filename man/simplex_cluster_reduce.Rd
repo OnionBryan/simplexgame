@@ -12,7 +12,7 @@ simplex_cluster_reduce(data, clusters)
 \item{clusters}{Named list of 3 integer vectors or character vectors specifying column membership.}
 }
 \value{
-A matrix with 3 columns (summing to 1 per row) named after the cluster list.
+A data.frame with 3 columns (summing to 1 per row) named after the cluster list.
 }
 \description{
 Cluster / Reduce High-Dimensional Simplex Data to 2-Simplex (Ternary)

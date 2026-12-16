@@ -2,26 +2,32 @@
 % Please edit documentation in R/compositional.R
 \name{multiplicative_zero_replacement}
 \alias{multiplicative_zero_replacement}
-\title{Bayesian Multiplicative Zero Replacement}
+\title{Multiplicative Zero Replacement}
 \usage{
 multiplicative_zero_replacement(x, delta = NULL)
 }
 \arguments{
-\item{x}{Compositional vector or matrix containing non-negative values.}
+\item{x}{Compositional vector or matrix (one composition per row) of finite, non-negative values.}
 
-\item{delta}{Positive replacement value on the closed (proportion) scale
-(default half the smallest closed positive part).}
+\item{delta}{Positive replacement value on the closed (proportion) scale; the number of zeros times
+\code{delta} must stay below 1. The default is half the smallest closed positive part of each
+composition, or a tenth of that part divided by the number of zeros when the zeros would
+otherwise take the whole unit.}
 }
 \value{
-Composition with zeros replaced, strictly preserving log-ratios.
+Composition summing to 1 with zeros replaced and the log-ratios of the positive parts kept.
 }
 \description{
 Replaces zeros in a compositional vector or matrix while preserving all pairwise
-log-ratios between non-zero components:
-r_j = delta_j  for x_j == 0
-r_j = x_j * (1 - sum_\{k in Z\} delta_k)  for x_j > 0
-followed by simplex closure.
+log-ratios between non-zero components (Martin-Fernandez, Barcelo-Vidal and
+Pawlowsky-Glahn 2003). The composition is closed to sum to one; each of its z zero parts becomes
+\code{delta}, and each positive part x_j becomes \code{x_j * (1 - z * delta)}.
 }
 \examples{
 multiplicative_zero_replacement(c(0, 0.4, 0.6))
+}
+\references{
+Martin-Fernandez, J. A., Barcelo-Vidal, C., and Pawlowsky-Glahn, V. (2003). Dealing with
+zeros and missing values in compositional data sets using nonparametric imputation. Mathematical
+Geology 35, 253-278.
 }

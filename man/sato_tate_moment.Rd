@@ -10,7 +10,8 @@ sato_tate_moment(k)
 \item{k}{Moment order, a nonnegative integer.}
 }
 \value{
-An integer.
+The moment, a whole number in double precision: exact up to 2^53 (k <= 60), rounded beyond,
+and Inf when it exceeds the largest double.
 }
 \description{
 The k-th moment is 0 when k is odd, and the Catalan number \eqn{C_{k/2}} when

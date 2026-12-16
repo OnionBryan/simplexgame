@@ -13,7 +13,8 @@ graph_modularity_exact(
 )
 }
 \arguments{
-\item{graph}{Numeric symmetric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight).}
+\item{graph}{Numeric symmetric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight).
+A 2 x 2 or 3 x 3 matrix is read as an adjacency matrix unless \code{n} is given and differs from its size.}
 
 \item{resolution}{Resolution parameter gamma.}
 

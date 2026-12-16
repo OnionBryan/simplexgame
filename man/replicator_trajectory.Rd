@@ -20,7 +20,8 @@ replicator_trajectory(x0, game, t_max = 50, dt = 0.02, tol = 1e-06, ...)
 \item{...}{Additional arguments passed to game.}
 }
 \value{
-A data.frame containing time, state vectors, speed, and 2D coordinates (if n=3).
+A data.frame with one row per step: \code{step}, \code{time}, the state \code{p1}, ..., \code{pn}, \code{speed} (the
+norm of dx/dt at that state) and, for three strategies, the plotting coordinates \code{x_2d} and \code{y_2d}.
 }
 \description{
 Numerically integrates the replicator system from initial condition x0

@@ -183,10 +183,13 @@ game_shapley_mc <- function(v, n, n_samples = 10000, player_names = NULL, antith
 #' Evaluates the Owen value when players are partitioned into strategic unions.
 #'
 #' @param v Characteristic vector of length 2^n or function v(S).
-#' @param partition List of vectors partitioning players 1:n.
+#' @param partition List of player vectors that together name every player in 1:n exactly once, or a
+#'   membership vector of length n.
 #' @param n Number of players.
 #' @param player_names Character vector of length n.
 #' @return An S3 object of class `coop_solution`.
+#' @references Owen, G. (1977). Values of games with a priori unions. In Mathematical Economics and Game
+#'   Theory, 76-88. Springer.
 #' @examples
 #' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
 #' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
@@ -196,12 +199,9 @@ game_shapley_mc <- function(v, n, n_samples = 10000, player_names = NULL, antith
 game_owen <- function(v, partition, n = NULL, player_names = NULL) {
   if (is.numeric(v)) {
     n <- round(log2(length(v)))
+    if (2^n != length(v)) stop("Length of numeric characteristic vector v must be exactly 2^n")
     v_vec <- v
-    v_fn <- function(s) {
-      if (length(s) == 0) return(0)
-      mask <- sum(2^(s - 1))
-      v_vec[mask + 1]
-    }
+    v_fn <- function(s) v_vec[sum(2^(s - 1)) + 1]
   } else if (is.function(v)) {
     if (is.null(n)) stop("n must be provided when v is a function")
     v_fn <- v
@@ -212,9 +212,7 @@ game_owen <- function(v, partition, n = NULL, player_names = NULL) {
   .check_exact_n(n)
   if (is.null(player_names)) player_names <- paste0("Player_", seq_len(n))
 
-  all_players <- unlist(partition)
-  if (length(unique(all_players)) != n) stop("partition must partition 1:n exactly")
-
+  partition <- .as_partition(partition, n)
   m <- length(partition)
   owen_val <- numeric(n)
   names(owen_val) <- player_names
@@ -292,6 +290,7 @@ game_core_check <- function(x, v) {
       v_vec[mask + 1] <- v(players)
     }
   } else {
+    if (length(v) != total_coalitions) stop("v must have length 2^length(x), one value per coalition")
     v_vec <- v
   }
 

@@ -115,14 +115,19 @@ aitchison_inner_product <- function(x, y = NULL) {
 
 #' Simplex Compositional Confidence Ellipse
 #'
-#' Constructs a statistically sound confidence region for empirical compositions
-#' on S^3 by computing the Mahalanobis contour in unconstrained ILR space R^2,
-#' then pulling it back through the inverse ILR and projecting isometrically to 2D.
+#' Draws the region expected to contain a given share of a population of three-part compositions, the
+#' ellipse of constant Mahalanobis distance from the sample mean in ILR coordinates, mapped back to
+#' the simplex and to the plotting plane. It assumes that the ILR coordinates are bivariate normal and takes
+#' the sample mean and covariance as if they were known (radius from the chi-squared distribution with 2
+#' degrees of freedom), so in small samples it is somewhat too narrow. It describes the spread of the
+#' compositions; a confidence region for their mean would be smaller by a factor of the square root of
+#' the sample size.
 #'
 #' @param data Matrix or data.frame with 3 columns representing empirical compositions.
-#' @param level Confidence level (default 0.95 for 95% confidence).
+#' @param level Share of the population the ellipse is to contain (default 0.95).
 #' @param n_points Number of perimeter points along the ellipse boundary (default 120).
-#' @return A list containing ilr_mean, ilr_cov, contour_simplex, and contour_2d.
+#' @return A list with `ilr_mean` and `ilr_cov` (sample mean and covariance in ILR coordinates),
+#'   `contour_simplex` (the ellipse as compositions) and `contour_2d` (its plotting coordinates).
 #' @examples
 #' set.seed(1)
 #' X <- simplex_closure(matrix(rexp(90, rate = rep(c(1, 2, 3), each = 30)), 30, 3))

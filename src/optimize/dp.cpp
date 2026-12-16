@@ -1,4 +1,4 @@
-// dp.cpp — dynamic programming (item 4): 0/1 knapsack and stagewise resource
+// dp.cpp: dynamic programming, 0/1 knapsack and stagewise resource
 // allocation. The DP recurrence is sequential and argmax-bound (each state's
 // value depends on earlier states, and we must recover WHICH choice attained the
 // max), so this is scalar rather than vectorised.
@@ -6,6 +6,7 @@
 #include "optimize/optimize_capi.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <limits>
 #include <vector>
 
@@ -23,7 +24,7 @@ double sgk_knapsack01(int32_t n, const int32_t *weights, const double *values,
     for (int i = 0; i < n; ++i) {
         const int w = weights[i];
         const double v = values[i];
-        for (int c = capacity; c >= w; --c) { // high→low: each item used once
+        for (int c = capacity; c >= w; --c) { // high to low: each item used once
             if (dp[c - w] + v > dp[c]) {
                 dp[c] = dp[c - w] + v;
                 keep[i][c] = 1;
@@ -47,7 +48,7 @@ double sgk_knapsack01(int32_t n, const int32_t *weights, const double *values,
 double sgk_dp_allocate(int32_t stages, int32_t budget, const double *returns,
                           int32_t rowlen, int32_t *alloc_out) {
     if (stages <= 0 || budget < 0) return 0.0;
-    std::vector<double> f((size_t)budget + 1, 0.0); // f_0 ≡ 0
+    std::vector<double> f((size_t)budget + 1, 0.0); // f_0 = 0
     std::vector<std::vector<int>> choice(stages, std::vector<int>((size_t)budget + 1, 0));
     for (int k = 0; k < stages; ++k) {
         std::vector<double> nf((size_t)budget + 1, -std::numeric_limits<double>::infinity());

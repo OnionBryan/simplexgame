@@ -35,6 +35,7 @@
 #' independently of the optimizer.
 #'
 #' @param graph Numeric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight), nodes 1..n.
+#'   A 2 x 2 or 3 x 3 matrix is read as an adjacency matrix unless `n` is given and differs from its size.
 #' @param membership Community label of each node.
 #' @param resolution Resolution parameter gamma (1 = standard modularity).
 #' @param directed Treat the graph as directed.
@@ -81,6 +82,7 @@ graph_modularity <- function(graph, membership, resolution = 1, directed = FALSE
 #' values of `resolution`.
 #'
 #' @param graph Numeric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight), nodes 1..n.
+#'   A 2 x 2 or 3 x 3 matrix is read as an adjacency matrix unless `n` is given and differs from its size.
 #' @param method "leiden", "louvain" or "louvain_one_level".
 #' @param resolution Resolution parameter gamma (> 0); larger values give more, smaller communities.
 #' @param directed Use Leicht-Newman directed modularity ("louvain" and "louvain_one_level" only).
@@ -193,6 +195,7 @@ partition_agreement <- function(a, b) {
 #' `proven` is FALSE and the result is the best partition found, not a certified optimum.
 #'
 #' @param graph Numeric symmetric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight).
+#'   A 2 x 2 or 3 x 3 matrix is read as an adjacency matrix unless `n` is given and differs from its size.
 #' @param resolution Resolution parameter gamma.
 #' @param n Number of nodes when `graph` is an edge matrix.
 #' @param max_nodes Limit on the number of search nodes.

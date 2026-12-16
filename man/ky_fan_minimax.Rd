@@ -20,23 +20,33 @@ ky_fan_minimax(
 
 \item{b}{Linear payoff vector for column maximizer y (length m, default 0).}
 
-\item{max_iter}{Maximum iterations for iterative engines (default 10000).}
+\item{max_iter}{Maximum number of extragradient iterations (default 10000).}
 
-\item{tol}{Convergence tolerance on strategy updates (default 1e-6).}
+\item{tol}{The extragradient iteration stops when the strategies change by less than this in one
+step (default 1e-6).}
 
-\item{engine}{Execution engine: "exact" (LP simplex tableau), "native" (compiled C++), or "r".}
+\item{engine}{"exact" (the linear program, the default), "native" (the same linear program entirely
+in compiled code, with extragradient iterations only if it fails) or "r" (the extragradient
+iteration in R, with a warning if \code{max_iter} steps do not reach \code{tol}).}
 }
 \value{
-An S3 object of class \code{zerosum_solution} with optimal strategies and value.
+An S3 object of class \code{zerosum_solution}: \code{row_strategy} (x), \code{col_strategy} (y), \code{value},
+\code{iterations} (simplex pivots, or extragradient iterations) and \code{engine}.
 }
 \description{
 Solves the continuous bilinear saddle-point minimax problem:
 \eqn{\min_{x \in \Delta_n} \max_{y \in \Delta_m} [ x^T A y + c^T x - b^T y ]}
-over probability simplices \eqn{\Delta_n} and \eqn{\Delta_m}. Supports exact linear programming
-simplex tableau ("exact"), native compiled C++ ("native"), and pure R extragradient ("r").
+over probability simplices \eqn{\Delta_n} and \eqn{\Delta_m}. On the simplices this is the matrix game
+with entries \eqn{A_{ij} + c_i - b_j}, so it can be solved exactly as a linear program; the
+extragradient iteration (Korpelevich 1976) reaches the same saddle point approximately.
 }
 \examples{
 # Matching Pennies: value 0, uniform equilibrium
 A <- matrix(c(1, -1, -1, 1), nrow = 2, byrow = TRUE)
 ky_fan_minimax(A)
+}
+\references{
+Korpelevich, G. M. (1976). The extragradient method for finding saddle points and other
+problems. Ekonomika i Matematicheskie Metody 12, 747-756 (in Russian; English translation in
+Matekon 13, 35-49, 1977).
 }

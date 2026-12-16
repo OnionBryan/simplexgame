@@ -20,7 +20,7 @@
 #' simplex_laplacian(4)
 #' @export
 simplex_laplacian <- function(n) {
-  c_sg_simplex_laplacian(as.integer(n))
+  c_sg_simplex_laplacian(.as_whole(n, "n"))
 }
 
 #' Spectral decomposition of the simplex Laplacian
@@ -32,7 +32,7 @@ simplex_laplacian <- function(n) {
 #' str(simplex_spectrum(3))
 #' @export
 simplex_spectrum <- function(n) {
-  c_sg_simplex_spectrum(as.integer(n))
+  c_sg_simplex_spectrum(.as_whole(n, "n"))
 }
 
 #' Moments of the Sato-Tate measure on \[-2, 2\]
@@ -41,12 +41,13 @@ simplex_spectrum <- function(n) {
 #' k is even. C_0 = 1 is the total mass.
 #'
 #' @param k Moment order, a nonnegative integer.
-#' @return An integer.
+#' @return The moment, a whole number in double precision: exact up to 2^53 (k <= 60), rounded beyond,
+#'   and Inf when it exceeds the largest double.
 #' @examples
 #' sapply(0:8, sato_tate_moment)    # Catalan numbers at even orders
 #' @export
 sato_tate_moment <- function(k) {
-  c_sg_sato_tate_moment(as.integer(k))
+  c_sg_sato_tate_moment(.as_whole(k, "k"))
 }
 
 #' Newton slopes of an elliptic curve over a prime field
@@ -62,7 +63,7 @@ sato_tate_moment <- function(k) {
 #' newton_slopes(ap = 0, p = 5)     # supersingular
 #' @export
 newton_slopes <- function(ap, p) {
-  c_sg_newton_slopes(as.integer(ap), as.integer(p))
+  c_sg_newton_slopes(.as_whole(ap, "ap"), .as_whole(p, "p"))
 }
 
 #' Hodge split of a function on the vertices
@@ -93,7 +94,7 @@ hodge_split <- function(x) {
 #' simplex_betti(4)
 #' @export
 simplex_betti <- function(n) {
-  c_sg_simplex_betti(as.integer(n))
+  c_sg_simplex_betti(.as_whole(n, "n"))
 }
 
 #' Poles of the Laplacian resolvent
@@ -108,7 +109,7 @@ simplex_betti <- function(n) {
 #' laplacian_poles(4)
 #' @export
 laplacian_poles <- function(n) {
-  c_sg_laplacian_poles(as.integer(n))
+  c_sg_laplacian_poles(.as_whole(n, "n"))
 }
 
 #' Reciprocal Ihara zeta of the complete graph, from the Laplacian spectrum
@@ -119,13 +120,15 @@ laplacian_poles <- function(n) {
 #' the cohomology pole. Marcolli identifies this determinant with an L-factor
 #' of the dual graph.
 #'
-#' @param n Number of vertices, at least 3 so the graph has a cycle.
-#' @return Integer coefficients of \eqn{Z(u)^{-1}}, low degree first.
+#' @param n Number of vertices, at least 3 so the graph has a cycle and at most 41.
+#' @return The integer coefficients of \eqn{Z(u)^{-1}}, low degree first, in double precision: exact up
+#'   to 2^53 and rounded beyond. Some exceed the largest double when n > 41, which is an error;
+#'   [ihara_zeta()] gives exact decimal strings for any graph.
 #' @examples
 #' ihara_from_spectrum(4)
 #' @export
 ihara_from_spectrum <- function(n) {
-  c_sg_ihara_from_spectrum(as.integer(n))
+  c_sg_ihara_from_spectrum(.as_whole(n, "n"))
 }
 
 #' Whether the Newton polygon of an elliptic curve splits into two slopes
@@ -140,15 +143,15 @@ ihara_from_spectrum <- function(n) {
 #' isocrystal_splits(ap = 0, p = 5)
 #' @export
 isocrystal_splits <- function(ap, p) {
-  c_sg_isocrystal_splits(as.integer(ap), as.integer(p))
+  c_sg_isocrystal_splits(.as_whole(ap, "ap"), .as_whole(p, "p"))
 }
 
 #' Point count of y^2 = x^3 + a x + b over F_p
 #'
 #' Includes the point at infinity. This is the independent count the Hecke
-#' trace a_p = p + 1 - #E(F_p) is checked against.
+#' trace a_p = p + 1 - #E(F_p) is checked against. The time is proportional to p.
 #'
-#' @param a,b Weierstrass coefficients.
+#' @param a,b Weierstrass coefficients, whole numbers.
 #' @param p An odd prime.
 #' @return The number of projective points.
 #' @examples
@@ -156,5 +159,5 @@ isocrystal_splits <- function(ap, p) {
 #' ec_point_count(1, 1, 5)
 #' @export
 ec_point_count <- function(a, b, p) {
-  c_sg_ec_point_count(as.integer(a), as.integer(b), as.integer(p))
+  c_sg_ec_point_count(.as_whole(a, "a"), .as_whole(b, "b"), .as_whole(p, "p"))
 }

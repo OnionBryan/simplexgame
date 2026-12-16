@@ -7,7 +7,7 @@
 ec_frobenius_trace(a, b, p)
 }
 \arguments{
-\item{a, b}{Weierstrass coefficients.}
+\item{a, b}{Weierstrass coefficients, whole numbers.}
 
 \item{p}{An odd prime.}
 }
@@ -16,7 +16,9 @@ A list with \code{ap} (the integer Frobenius trace) and \code{point_count}
 (the number of projective points, \code{p + 1 - ap}).
 }
 \description{
-Frobenius trace a_p of y^2 = x^3 + a x + b over F_p
+The trace is p + 1 minus the number of projective points, found by direct counting in time
+proportional to p. When the curve is singular modulo p (p divides 4 a^3 + 27 b^2) it is not an
+elliptic curve, and the value is the trace of its bad reduction, -1, 0 or 1.
 }
 \examples{
 ec_frobenius_trace(-1, 0, 5)

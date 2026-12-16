@@ -69,7 +69,8 @@ rk4_step <- function(x, dt, game, ...) {
 #' @param dt Integration step size (default 0.02).
 #' @param tol Convergence tolerance: stops if ||dx/dt|| < tol (default 1e-6).
 #' @param ... Additional arguments passed to game.
-#' @return A data.frame containing time, state vectors, speed, and 2D coordinates (if n=3).
+#' @return A data.frame with one row per step: `step`, `time`, the state `p1`, ..., `pn`, `speed` (the
+#'   norm of dx/dt at that state) and, for three strategies, the plotting coordinates `x_2d` and `y_2d`.
 #' @examples
 #' A <- matrix(c(-1, 2, 0, 1), nrow = 2, byrow = TRUE)
 #' tr <- replicator_trajectory(c(0.8, 0.2), A, t_max = 10, dt = 0.05)
@@ -83,25 +84,18 @@ replicator_trajectory <- function(x0, game, t_max = 50, dt = 0.02, tol = 1e-6, .
   mat_out <- matrix(0, nrow = steps + 1, ncol = n + 3)
   colnames(mat_out) <- c("step", "time", paste0("p", seq_len(n)), "speed")
 
-  d_init <- replicator_deriv(x, game, ...)
-  mat_out[1, ] <- c(0, 0, x, sqrt(sum(d_init^2)))
-
-  curr_step <- 0
-  curr_time <- 0
+  speed <- sqrt(sum(replicator_deriv(x, game, ...)^2))
+  mat_out[1, ] <- c(0, 0, x, speed)
 
   for (s in seq_len(steps)) {
-    dxdt <- replicator_deriv(x, game, ...)
-    speed <- sqrt(sum(dxdt^2))
-
     if (speed < tol && s > 5) {
       mat_out <- mat_out[seq_len(s), , drop = FALSE]
       break
     }
 
     x <- rk4_step(x, dt, game, ...)
-    curr_step <- s
-    curr_time <- s * dt
-    mat_out[s + 1, ] <- c(curr_step, curr_time, x, speed)
+    speed <- sqrt(sum(replicator_deriv(x, game, ...)^2))
+    mat_out[s + 1, ] <- c(s, s * dt, x, speed)
   }
 
   df <- as.data.frame(mat_out)

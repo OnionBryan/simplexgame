@@ -22,7 +22,8 @@ plot_simplex_phase(
 
 \item{empirical_data}{Optional data.frame or matrix of compositions (3 columns) to overlay.}
 
-\item{confidence_level}{Optional numeric (e.g. 0.95) to draw Aitchison confidence ellipse around empirical data.}
+\item{confidence_level}{Optional numeric (e.g. 0.95) to draw the ellipse of \code{\link[=simplex_confidence_ellipse]{simplex_confidence_ellipse()}},
+the region expected to hold that share of the compositions, around the empirical data.}
 
 \item{equilibria}{Optional list of equilibria from find_simplex_equilibria() to plot.}
 

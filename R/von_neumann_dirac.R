@@ -4,7 +4,8 @@
 #' over a broker network using the Dirac operator D (square root of graph Laplacian)
 #' and mass/production matrix M via:
 #' 1. Rayleigh quotient gradient ascent (mode = "rayleigh_ascent") for maximal expansion rate.
-#' 2. Lagrangian action descent (mode = "lagrangian_descent").
+#' 2. Gradient descent on the squared residual ||M psi - alpha D psi||^2 / 2 (mode =
+#'    "lagrangian_descent"), which stops at whichever growth ray is near the starting point.
 #'
 #' @param D Dirac operator matrix (n x n) representing spatial diffusion / square root of Laplacian.
 #' @param M Mass / production multiplier matrix (n x n) representing local economic transformations.
@@ -13,9 +14,9 @@
 #' @param steps Number of iterations (default 1000).
 #' @param tol Convergence tolerance on residual norm (default 1e-7).
 #' @param mode Optimization mode: "rayleigh_ascent" (default, maximizes growth rate)
-#'             or "lagrangian_descent" (C++ exact residual minimization).
+#'             or "lagrangian_descent" (minimizes the squared residual).
 #' @return A list containing:
-#'         - alpha: The optimal Von Neumann expansion rate (growth factor).
+#'         - alpha: The Von Neumann expansion rate (growth factor) at the returned psi.
 #'         - psi: The normalized equilibrium production activity ray (sum(psi^2) == 1, psi >= 0).
 #'         - residual_norm: || M * psi - alpha * D * psi ||_2.
 #'         - convergence_history: data.frame of step, alpha, and residual_norm.
@@ -78,7 +79,7 @@ von_neumann_dirac_growth <- function(D, M, psi_init = NULL, lr = 0.02, steps = 1
       grad_asc <- as.numeric(t(D) %*% residual) / max(den, 1e-12)
       psi <- psi + lr * grad_asc
     } else {
-      # Exact C++ Lagrangian descent: grad = (M - alpha*D)^T * residual
+      # Squared residual: grad = (M - alpha*D)^T * residual
       M_alpha_D <- M - alpha * D
       grad_desc <- as.numeric(t(M_alpha_D) %*% residual)
       psi <- psi - lr * grad_desc
@@ -98,9 +99,10 @@ von_neumann_dirac_growth <- function(D, M, psi_init = NULL, lr = 0.02, steps = 1
 
   df_hist <- do.call(rbind.data.frame, history[1:rec_count])
 
-  # Final evaluations
+  # Final evaluations, with alpha the Rayleigh quotient of the psi that is returned
   D_psi <- as.numeric(D %*% psi)
   M_psi <- as.numeric(M %*% psi)
+  if (sum(D_psi^2) > 1e-12) alpha <- sum(D_psi * M_psi) / sum(D_psi^2)
   final_res <- sqrt(sum((M_psi - alpha * D_psi)^2))
 
   return(list(

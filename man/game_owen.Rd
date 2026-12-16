@@ -9,7 +9,8 @@ game_owen(v, partition, n = NULL, player_names = NULL)
 \arguments{
 \item{v}{Characteristic vector of length 2^n or function v(S).}
 
-\item{partition}{List of vectors partitioning players 1:n.}
+\item{partition}{List of player vectors that together name every player in 1:n exactly once, or a
+membership vector of length n.}
 
 \item{n}{Number of players.}
 
@@ -26,4 +27,8 @@ Evaluates the Owen value when players are partitioned into strategic unions.
 v <- c(0, 0, 0, 4, 0, 3, 2, 6)
 # Players 1 and 2 bargain as an a priori union against player 3
 game_owen(v, partition = list(c(1, 2), 3))
+}
+\references{
+Owen, G. (1977). Values of games with a priori unions. In Mathematical Economics and Game
+Theory, 76-88. Springer.
 }

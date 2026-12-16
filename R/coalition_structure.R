@@ -152,6 +152,7 @@ game_partition_stability <- function(v, partition, n = NULL, tol = 1e-7) {
   M <- .member_matrix(n)
   bmask <- vapply(blocks, .mask_of, 0)
   other <- setdiff(seq_len(N - 1), bmask)
+  if (!length(other)) stop("the game needs at least two players")
   # variables: x_1..x_n (free), epsilon (free)
   A <- rbind(cbind(M[bmask + 1, , drop = FALSE], 0), cbind(M[other + 1, , drop = FALSE], 1))
   dir <- c(rep("=", length(bmask)), rep(">=", length(other)))
@@ -189,8 +190,9 @@ game_core_bounds <- function(v, n = NULL) {
   g <- .game_vector(v, n); v <- g$v; n <- g$n
   if (n > 11) stop("One constraint per coalition on a dense tableau; n <= 11")
   N <- 2^n; M <- .member_matrix(n)
-  A <- rbind(M[N, , drop = FALSE], M[2:(N - 1), , drop = FALSE])
-  dir <- c("=", rep(">=", N - 2)); rhs <- c(v[N], v[2:(N - 1)])
+  proper <- seq_len(N - 2) + 1                             # rows of the proper nonempty coalitions (none for n = 1)
+  A <- rbind(M[N, , drop = FALSE], M[proper, , drop = FALSE])
+  dir <- c("=", rep(">=", N - 2)); rhs <- c(v[N], v[proper])
   b <- matrix(NA_real_, n, 2, dimnames = list(paste0("Player_", seq_len(n)), c("min", "max")))
   for (i in seq_len(n)) for (mx in c(FALSE, TRUE)) {
     s <- lp_solve(as.numeric(seq_len(n) == i), A, dir, rhs, maximize = mx, free = rep(TRUE, n))
@@ -221,8 +223,9 @@ game_cost_of_stability <- function(v, n = NULL) {
   if (n > 11) stop("One constraint per coalition on a dense tableau; n <= 11")
   N <- 2^n; M <- .member_matrix(n)
   # variables x (free), Delta >= 0
-  A <- rbind(c(rep(1, n), -1), cbind(M[2:(N - 1), , drop = FALSE], 0))
-  s <- lp_solve(c(rep(0, n), 1), A, c("=", rep(">=", N - 2)), c(v[N], v[2:(N - 1)]), free = c(rep(TRUE, n), FALSE))
+  proper <- seq_len(N - 2) + 1                             # rows of the proper nonempty coalitions (none for n = 1)
+  A <- rbind(c(rep(1, n), -1), cbind(M[proper, , drop = FALSE], rep(0, N - 2)))
+  s <- lp_solve(c(rep(0, n), 1), A, c("=", rep(">=", N - 2)), c(v[N], v[proper]), free = c(rep(TRUE, n), FALSE))
   if (s$status != 0) return(list(cost = NA_real_, allocation = rep(NA_real_, n)))
   list(cost = s$solution[n + 1], allocation = s$solution[seq_len(n)])
 }

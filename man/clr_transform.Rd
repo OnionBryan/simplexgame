@@ -9,9 +9,10 @@ clr_transform(x, zero_handling = c("multiplicative", "none"), delta = NULL)
 \arguments{
 \item{x}{Vector or matrix of compositions.}
 
-\item{zero_handling}{Character string: "multiplicative" (Martín-Fernández 2003) or "none".}
+\item{zero_handling}{Character string: "multiplicative" (see \code{\link[=multiplicative_zero_replacement]{multiplicative_zero_replacement()}}) or
+"none".}
 
-\item{delta}{Detection threshold for zero replacement.}
+\item{delta}{Replacement value for zeros, passed to \code{\link[=multiplicative_zero_replacement]{multiplicative_zero_replacement()}}.}
 }
 \value{
 Vector or matrix in CLR coordinates.

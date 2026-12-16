@@ -1,5 +1,5 @@
 Package: simplexgame
-Title: Simplex Dynamics, Compositional Geometry, and Game Theoretic Solutions
+Title: Simplex Dynamics, Compositional Geometry, and Game Theory
 Version: 0.1.0
 Authors@R: person("Bryan", "Gibson", email = "bgibson12@student.gsu.edu", role = c("aut", "cre", "cph"))
 Description: Tools for evolutionary, cooperative and differential games on the

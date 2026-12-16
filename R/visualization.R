@@ -69,7 +69,9 @@ simplex_frame_data <- function(labels = c("Strategy 1", "Strategy 2", "Strategy 
 
 #' Simplex ggplot2 Theme
 #'
-#' Minimalist publication theme with strict 1:1 isometric aspect ratio.
+#' Minimalist publication theme: no axes or background, narrow margins and a small legend on the right.
+#' The equal scales an equilateral triangle needs are a coordinate setting, which [plot_simplex_phase()]
+#' adds with `ggplot2::coord_fixed()`.
 #'
 #' @return A `ggplot2` theme object.
 #' @examples
@@ -90,7 +92,8 @@ theme_simplex <- function() {
 #' @param vector_field Output of simplex_vector_field().
 #' @param trajectories Single data.frame or list of data.frames from replicator_trajectory().
 #' @param empirical_data Optional data.frame or matrix of compositions (3 columns) to overlay.
-#' @param confidence_level Optional numeric (e.g. 0.95) to draw Aitchison confidence ellipse around empirical data.
+#' @param confidence_level Optional numeric (e.g. 0.95) to draw the ellipse of [simplex_confidence_ellipse()],
+#'   the region expected to hold that share of the compositions, around the empirical data.
 #' @param equilibria Optional list of equilibria from find_simplex_equilibria() to plot.
 #' @param labels Vertex labels for bottom-left, bottom-right, top.
 #' @param arrow_scale Scaling factor for vector field arrows (default 0.025).

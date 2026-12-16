@@ -2,16 +2,16 @@
 % Please edit documentation in R/stability_analysis.R
 \name{find_simplex_equilibria}
 \alias{find_simplex_equilibria}
-\title{Locate All Interior and Boundary Equilibria (Fixed Points)}
+\title{Locate Interior and Boundary Equilibria (Rest Points)}
 \usage{
 find_simplex_equilibria(game, grid_res = 20, tol = 1e-05, n_dim = 3)
 }
 \arguments{
 \item{game}{Payoff matrix or fitness function.}
 
-\item{grid_res}{Grid resolution for initial seed search.}
+\item{grid_res}{Resolution of the starting points of the numerical search.}
 
-\item{tol}{Convergence tolerance.}
+\item{tol}{A candidate is kept when its speed, the norm of dx/dt, is below this tolerance.}
 
 \item{n_dim}{Strategy dimension when \code{game} is a function (default 3).}
 }
@@ -22,8 +22,12 @@ representative of a d-dimensional continuum of rest points on its face (a warnin
 those faces).
 }
 \description{
-Uses root-finding on the tangent manifold across simplex faces to locate
-stationary points (where dx/dt = 0).
+Finds the states where dx/dt = 0 under the replicator dynamics. For a payoff matrix with at most ten
+strategies every face of the simplex is examined: the rest points supported on a face solve a linear
+system, so all isolated rest points are found, to rounding error. For a fitness function, or more than
+ten strategies, the squared speed is minimized numerically from a grid of starting points (with more
+than three strategies, from random ones drawn with R's random number generator); that search can
+miss rest points and merges those closer than 0.03 to each other.
 }
 \examples{
 # Coordination game: three pure attractors and the unstable mixed rest points

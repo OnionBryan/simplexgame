@@ -65,9 +65,10 @@ cash_karp_step <- function(x, dt, deriv_fn) {
 
 #' Adaptive Step-Size Replicator Dynamics Trajectory
 #'
-#' Numerically integrates replicator dynamics using Cash-Karp RK45 with local
-#' error control. Guarantees precision near simplex boundaries and handles
-#' stiff trajectories where fixed-step methods fail.
+#' Integrates the replicator dynamics with the Cash-Karp 5(4) pair, choosing each step so that the
+#' estimated local error stays within `atol + rtol * |x|`. Steps shrink where the state changes fast or
+#' a stage would leave the simplex, and grow along slow stretches. The method is explicit, so a stiff
+#' game costs many small steps; a warning is given when `max_steps` ends the run before `t_max`.
 #'
 #' @param x0 Initial state on the simplex.
 #' @param game Payoff matrix or fitness function.
@@ -75,7 +76,7 @@ cash_karp_step <- function(x, dt, deriv_fn) {
 #' @param atol Absolute error tolerance (default 1e-8).
 #' @param rtol Relative error tolerance (default 1e-6).
 #' @param dt_init Initial step size (default 0.01).
-#' @param max_steps Safety upper bound on total steps (default 20000).
+#' @param max_steps Upper bound on the number of attempted steps (default 20000).
 #' @return A data.frame with columns: step, time, dt, states (p1..pn), speed, and 2D coordinates.
 #' @examples
 #' A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors
@@ -99,8 +100,8 @@ adaptive_replicator_trajectory <- function(x0, game, t_max = 50, atol = 1e-8, rt
   records <- vector("list", 1000)
   rec_idx <- 1
 
-  d_curr <- deriv_fn(x)
-  records[[rec_idx]] <- list(step = 0, time = 0.0, dt = dt, x = x, speed = sqrt(sum(d_curr^2)))
+  spd <- sqrt(sum(deriv_fn(x)^2))
+  records[[rec_idx]] <- list(step = 0, time = 0.0, dt = dt, x = x, speed = spd)
   rec_idx <- rec_idx + 1
 
   step_count <- 0
@@ -125,8 +126,7 @@ adaptive_replicator_trajectory <- function(x0, game, t_max = 50, atol = 1e-8, rt
       # Step accepted
       t <- t + dt
       x <- project_to_simplex(ck$x5)
-      d_next <- deriv_fn(x)
-      spd <- sqrt(sum(d_next^2))
+      spd <- sqrt(sum(deriv_fn(x)^2))
 
       records[[rec_idx]] <- list(step = step_count, time = t, dt = dt, x = x, speed = spd)
       rec_idx <- rec_idx + 1
@@ -150,6 +150,11 @@ adaptive_replicator_trajectory <- function(x0, game, t_max = 50, atol = 1e-8, rt
       warning("Adaptive step size below 1e-12; terminating integration")
       break
     }
+  }
+
+  if (step_count >= max_steps && t < t_max && spd >= atol) {
+    warning("max_steps = ", max_steps, " reached at time ", signif(t, 6), " of ", t_max, "; the trajectory is incomplete",
+            call. = FALSE)
   }
 
   valid_recs <- records[1:(rec_idx - 1)]

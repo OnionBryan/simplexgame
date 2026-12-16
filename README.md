@@ -30,7 +30,7 @@ on macOS).
 | :--- | :--- | :--- |
 | Simulate replicator dynamics (fixed RK4 or adaptive Cash-Karp) | `replicator_trajectory()`, `adaptive_replicator_trajectory()` | `data.frame` (`time`, `p1..pn`, `speed`; plus `dt` for the adaptive version) |
 | Simulate BNN, Smith, or logit revision dynamics | `evolutionary_trajectory()`, `evolutionary_deriv()` | `data.frame` (`time`, `dt`, `p1..pn`, `speed`) / numeric `dx/dt` |
-| Find all equilibria & check Maynard Smith ESS | `find_simplex_equilibria()`, `analyze_equilibrium_stability()`, `check_ess()` | `$state`, `$stability`, `$is_ess`, `$min_invasion_margin` |
+| Find equilibria & check Maynard Smith ESS | `find_simplex_equilibria()`, `analyze_equilibrium_stability()`, `check_ess()` | `$state`, `$stability`, `$is_ess`, `$min_invasion_margin` |
 | Impute zeros & transform compositions (CLR / ILR) | `multiplicative_zero_replacement()`, `clr_transform()`, `ilr_transform()` | closed composition / coordinates |
 | Plot ternary phase portrait + confidence ellipse | `simplex_vector_field()`, `plot_simplex_phase()` | `ggplot2` object |
 | Compute exact or MC Shapley, Owen, Banzhaf, Least-Core, Nucleolus | `game_shapley()`, `game_shapley_mc()`, `game_owen()`, `game_least_core()`, `game_nucleolus()` | `coop_solution` (`$allocations`, `$grand_value`); least core: `$epsilon_star`, `$least_core_allocation` |
@@ -50,7 +50,7 @@ on macOS).
 2. **Graph Laplacian sign (`L`):** `walrasian_tatonnement_rk4()` uses Jost's negative-semidefinite convention `L = A - D` (adjacency minus degree, zero row sums, non-positive diagonal), so `+ beta * L %*% p` diffuses prices across links. Passing `D - A` reverses diffusion and triggers a warning.
 3. **Engine selection (`walrasian_tatonnement_rk4`, `ky_fan_minimax`):**
    - `walrasian_tatonnement_rk4(engine = "native")` requires a static numeric excess-demand vector `Z`; use `engine = "auto"` (default) or `"r"` when `Z` is a function `Z(p)` or `L` is a sparse `Matrix::dgCMatrix`.
-   - `ky_fan_minimax(engine = "exact")` solves via exact simplex LP; `"native"` and `"r"` run Korpelevich extragradient.
+   - `ky_fan_minimax()` solves the exact linear program with `engine = "exact"` (default) and `"native"`; `"r"` runs the Korpelevich extragradient iteration, which is approximate and warns if it has not converged.
 4. **Matrix vs function `game`:** Evolutionary ODE functions accept either an `n x n` payoff matrix `A` (`F(x) = A %*% x`) or a fitness function `function(x, ...)`. `check_ess()` requires a payoff matrix `A`, and uses deterministic Halton quasi-random sampling (never touching `.Random.seed`).
 
 ## Examples

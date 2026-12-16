@@ -78,7 +78,7 @@ double ky_fan_of(const std::vector<std::vector<double>>& payoff) {
     std::vector<double> x(static_cast<size_t>(n)), y(static_cast<size_t>(m));
     for (int i = 0; i < n; ++i)
         for (int j = 0; j < m; ++j) A[static_cast<size_t>(i * m + j)] = payoff[static_cast<size_t>(i)][static_cast<size_t>(j)];
-    const int rc = sgk_ky_fan_minimax_f64(n, m, A.data(), c.data(), b.data(), x.data(), y.data(), 20000, 1e-10);
+    const int rc = sgk_ky_fan_minimax_f64(n, m, A.data(), c.data(), b.data(), x.data(), y.data(), 20000, 1e-10, nullptr);
     ++g_ky_calls;
     if (rc != 0) stop("Ky Fan minimax failed");
     double val = 0.0;

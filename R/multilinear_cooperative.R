@@ -84,6 +84,8 @@ game_banzhaf <- function(v, n = NULL, player_names = NULL) {
 multilinear_extension <- function(t, v, n = NULL) {
   t <- as.numeric(t)
   if (is.null(n)) n <- length(t)
+  if (length(t) != n) stop("t must have one entry per player")
+  .check_exact_n(n)
   total_coalitions <- 2^n
 
   if (is.function(v)) {
@@ -93,6 +95,7 @@ multilinear_extension <- function(t, v, n = NULL) {
       v_vec[mask + 1] <- v(players)
     }
   } else {
+    if (length(v) != total_coalitions) stop("v must have length 2^n, one value per coalition")
     v_vec <- v
   }
 
@@ -113,12 +116,13 @@ multilinear_extension <- function(t, v, n = NULL) {
 #'
 #' Solves for the minimal epsilon such that the epsilon-core is non-empty:
 #' min epsilon s.t. x(S) + epsilon >= v(S) for all non-trivial S, and sum(x) = v(N),
-#' as a linear program on the compiled simplex tableau. The allocation is the
+#' as a linear program on the compiled simplex tableau, for n <= 12. The allocation is the
 #' LP's optimal point; epsilon* is its largest coalition excess.
 #'
 #' @param v Characteristic vector of length 2^n (v(empty) = 0) or function v(S).
 #' @param n Number of players.
-#' @return A list with epsilon_star (least-core bound) and least_core_allocation x*.
+#' @return A list with `epsilon_star` (the least-core bound; NA for one player, who has no proper
+#'   coalition) and `least_core_allocation` x*.
 #' @examples
 #' # Three-player majority game: the core is empty, so epsilon is positive
 #' v <- weighted_voting_game(quota = 2, weights = c(1, 1, 1))
@@ -127,23 +131,33 @@ multilinear_extension <- function(t, v, n = NULL) {
 game_least_core <- function(v, n = NULL) {
   v_vec <- .coalition_vector(v, n)
   n <- round(log2(length(v_vec)))
+  if (n > 12) stop("One constraint per coalition on a dense tableau; n <= 12")
+  if (n == 1) return(list(epsilon_star = NA_real_, least_core_allocation = v_vec[2] - v_vec[1]))
   x <- c_gt_least_core(v_vec, n)
   list(epsilon_star = .max_excess(x, v_vec), least_core_allocation = x)
 }
 
 #' Nucleolus
 #'
-#' The (pre)nucleolus of Schmeidler (1969): the allocation that lexicographically minimizes the vector of
-#' coalition excesses v(S) - x(S), computed by the Maschler-Peleg-Shapley sequence of linear programs,
-#' for n <= 12. The LPs run on the game scaled to max |v(S)| = 1 with a
+#' Among the allocations of v(N), the one that lexicographically minimizes the ordered vector of
+#' coalition excesses v(S) - x(S) (Schmeidler 1969), computed by the Maschler-Peleg-Shapley sequence of
+#' linear programs for n <= 12. Individual rationality, x_i >= v(i), is not imposed, so this is the
+#' prenucleolus; it is the nucleolus whenever it is individually rational, which holds in every
+#' superadditive game. [game_kohlberg_check()] verifies either one.
+#'
+#' The LPs run on the game scaled to max |v(S)| = 1 with a
 #' tolerance of 1e-6, so the result is accurate to about 1e-8 relative to that scale (the Talmud-rule bankruptcy
-#' games of Aumann and Maschler 1985 are reproduced to 4e-9). On a degenerate instance the sequence stops at
-#' the least-core point.
+#' games of Aumann and Maschler 1985 are reproduced to 4e-9). If the sequence cannot be completed, a
+#' least-core point is returned with a warning, and `concept` says so.
 #'
 #' @param v Characteristic vector of length 2^n (v(empty) = 0) or function v(S).
 #' @param n Number of players.
 #' @param player_names Character vector of length n.
 #' @return An S3 object of class `coop_solution`.
+#' @references Schmeidler, D. (1969). The nucleolus of a characteristic function game. SIAM Journal on
+#'   Applied Mathematics 17, 1163-1170. Maschler, M., Peleg, B., and Shapley, L. S. (1979). Geometric
+#'   properties of the kernel, nucleolus, and related solution concepts. Mathematics of Operations
+#'   Research 4, 303-338.
 #' @examples
 #' # v is indexed by coalition mask: empty, {1}, {2}, {1,2}, {3}, {1,3}, {2,3}, {1,2,3}
 #' v <- c(0, 0, 0, 4, 0, 3, 2, 6)
@@ -152,10 +166,16 @@ game_least_core <- function(v, n = NULL) {
 game_nucleolus <- function(v, n = NULL, player_names = NULL) {
   v_vec <- .coalition_vector(v, n)
   n <- round(log2(length(v_vec)))
-  x <- c_gt_nucleolus(v_vec, n)
+  sol <- c_gt_nucleolus(v_vec, n)
+  x <- sol$allocation
+  if (!sol$complete) {
+    warning("the sequence of linear programs stopped early; the allocation is a least-core point, not the nucleolus",
+            call. = FALSE)
+  }
   if (is.null(player_names)) player_names <- paste0("Player_", seq_len(n))
   names(x) <- player_names
-  out <- list(concept = "Nucleolus (Maschler-Peleg-Shapley LPs)", allocations = x,
+  out <- list(concept = if (sol$complete) "Nucleolus (Maschler-Peleg-Shapley LPs)" else "Least Core (nucleolus LPs stopped early)",
+              allocations = x,
               grand_value = v_vec[length(v_vec)], n_players = n)
   class(out) <- "coop_solution"
   out
@@ -164,6 +184,7 @@ game_nucleolus <- function(v, n = NULL, player_names = NULL) {
 .coalition_vector <- function(v, n) {
   if (is.function(v)) {
     if (is.null(n)) stop("n must be specified when v is a function")
+    .check_exact_n(n)
     return(vapply(0:(2^n - 1), function(m) v(which(as.logical(intToBits(m)[1:n]))), 0))
   }
   v <- as.numeric(v)

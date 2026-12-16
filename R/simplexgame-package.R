@@ -1,4 +1,4 @@
-#' simplexgame: Simplex Dynamics, Compositional Geometry, and Game Theoretic Solutions
+#' simplexgame: Simplex Dynamics, Compositional Geometry, and Game Theory
 #'
 #' High-precision continuous replicator dynamics (RK4, Cash-Karp 5(4)),
 #' equilateral simplex projection, Aitchison compositional geometry (ILR/CLR),

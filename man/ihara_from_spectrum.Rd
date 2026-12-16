@@ -7,10 +7,12 @@
 ihara_from_spectrum(n)
 }
 \arguments{
-\item{n}{Number of vertices, at least 3 so the graph has a cycle.}
+\item{n}{Number of vertices, at least 3 so the graph has a cycle and at most 41.}
 }
 \value{
-Integer coefficients of \eqn{Z(u)^{-1}}, low degree first.
+The integer coefficients of \eqn{Z(u)^{-1}}, low degree first, in double precision: exact up
+to 2^53 and rounded beyond. Some exceed the largest double when n > 41, which is an error;
+\code{\link[=ihara_zeta]{ihara_zeta()}} gives exact decimal strings for any graph.
 }
 \description{
 Bass's formula writes \eqn{Z(u)^{-1}} from the adjacency eigenvalues. Those are

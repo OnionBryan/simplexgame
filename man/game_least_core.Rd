@@ -12,12 +12,13 @@ game_least_core(v, n = NULL)
 \item{n}{Number of players.}
 }
 \value{
-A list with epsilon_star (least-core bound) and least_core_allocation x*.
+A list with \code{epsilon_star} (the least-core bound; NA for one player, who has no proper
+coalition) and \code{least_core_allocation} x*.
 }
 \description{
 Solves for the minimal epsilon such that the epsilon-core is non-empty:
 min epsilon s.t. x(S) + epsilon >= v(S) for all non-trivial S, and sum(x) = v(N),
-as a linear program on the compiled simplex tableau. The allocation is the
+as a linear program on the compiled simplex tableau, for n <= 12. The allocation is the
 LP's optimal point; epsilon* is its largest coalition excess.
 }
 \examples{

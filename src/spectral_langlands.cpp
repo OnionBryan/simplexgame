@@ -54,26 +54,6 @@ int64_t legendre_mod(int64_t a, int64_t p) {
     return (ls == p - 1) ? -1 : ls;
 }
 
-std::vector<int64_t> poly_mul_i64(const std::vector<int64_t>& a,
-                                  const std::vector<int64_t>& b) {
-    if (a.empty() || b.empty()) return {};
-    std::vector<int64_t> out(a.size() + b.size() - 1, 0);
-    for (size_t i = 0; i < a.size(); ++i) {
-        for (size_t j = 0; j < b.size(); ++j) {
-            out[i + j] += a[i] * b[j];
-        }
-    }
-    return out;
-}
-
-std::vector<int64_t> poly_pow_i64(const std::vector<int64_t>& p, int32_t k) {
-    std::vector<int64_t> acc = {1};
-    for (int32_t i = 0; i < k; ++i) {
-        acc = poly_mul_i64(acc, p);
-    }
-    return acc;
-}
-
 } // namespace
 
 extern "C" {
@@ -147,8 +127,8 @@ int32_t sg_hodge_split(int32_t n, const double *x, double *harmonic,
 
 int32_t sg_simplex_betti(int32_t n, int32_t *b0, int32_t *b1, int32_t *edges,
                          int32_t *cut_dim, int32_t *splits_edges) {
-    if (n < 2 || !b0 || !b1 || !edges || !cut_dim || !splits_edges) return -1;
-    int32_t e = n * (n - 1) / 2;
+    if (n < 2 || n > 65536 || !b0 || !b1 || !edges || !cut_dim || !splits_edges) return -1;
+    int32_t e = static_cast<int32_t>(static_cast<int64_t>(n) * (n - 1) / 2);
     int32_t beta1 = e - n + 1;
     int32_t cut = n - 1;
     *b0 = 1;
@@ -165,41 +145,6 @@ int32_t sg_laplacian_poles(int32_t n, double *poles, int32_t *residue_rank) {
     poles[1] = static_cast<double>(n);
     residue_rank[0] = 1;
     residue_rank[1] = n - 1;
-    return 0;
-}
-
-int32_t sg_ihara_from_spectrum(int32_t n, int32_t *out_len, int64_t *out_coeffs) {
-    if (n < 3 || !out_len || !out_coeffs) return -1;
-    int64_t d = n - 1;
-    int32_t chi = n * (n - 1) / 2 - n;
-    std::vector<int64_t> kernel_factor = {1, -d, d - 1};
-    std::vector<int64_t> tangent_factor = {1, 1, d - 1};
-    std::vector<int64_t> det_poly = kernel_factor;
-    for (int32_t i = 0; i < n - 1; ++i) {
-        det_poly = poly_mul_i64(det_poly, tangent_factor);
-    }
-    std::vector<int64_t> cycle_factor = poly_pow_i64({1, 0, -1}, chi);
-    std::vector<int64_t> full = poly_mul_i64(cycle_factor, det_poly);
-    *out_len = static_cast<int32_t>(full.size());
-    for (size_t i = 0; i < full.size(); ++i) {
-        out_coeffs[i] = full[i];
-    }
-    return 0;
-}
-
-int32_t sg_sato_tate_moment(int32_t k, int64_t *out) {
-    if (k < 0 || !out) return -1;
-    if (k % 2 == 1) {
-        *out = 0;
-        return 0;
-    }
-    int32_t m = k / 2;
-    __int128_t c = 1;
-    for (int32_t i = 1; i <= m; ++i) {
-        c = (c * (m + i)) / i;
-    }
-    c /= (m + 1);
-    *out = static_cast<int64_t>(c);
     return 0;
 }
 
@@ -222,6 +167,7 @@ int32_t sg_ec_point_count(int64_t a, int64_t b, int64_t p, int64_t *out) {
     if (p < 3 || (p % 2 == 0) || !out) return -1;
     int64_t s = 1; // Point at infinity
     for (int64_t x = 0; x < p; ++x) {
+        if ((x & 0xFFFFF) == 0xFFFFF) Rcpp::checkUserInterrupt();
         int64_t x2 = static_cast<int64_t>((__int128_t(x) * x) % p);
         int64_t x3 = static_cast<int64_t>((__int128_t(x2) * x) % p);
         int64_t ax = static_cast<int64_t>((__int128_t(mod_pos(a, p)) * x) % p);
@@ -1269,112 +1215,146 @@ ExactCriticalGroupResult compute_exact_critical_group(int32_t n, int32_t ne, con
     return res;
 }
 
-// Portable Bass determinant Z_G(u)^{-1} = (1 - u^2)^{ne - nv} det(I - A u + (D - I) u^2)
-// via exact integer polynomial Bareiss elimination.
-int32_t portable_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
-                            int64_t *out_coeffs) {
-    if (nv < 1 || ne < 0 || (!edges && ne > 0) || !out_coeffs) return -1;
-    std::vector<int64_t> deg(nv, 0);
-    std::vector<int64_t> adj(static_cast<size_t>(nv) * nv, 0);
-    for (int32_t e = 0; e < ne; ++e) {
-        int64_t u = edges[2 * e];
-        int64_t v = edges[2 * e + 1];
-        if (u < 0 || u >= nv || v < 0 || v >= nv) return -1;
-        if (u == v) {
-            deg[u] += 2;
-            adj[u * nv + u] += 2;
-        } else {
-            deg[u] += 1;
-            deg[v] += 1;
-            adj[u * nv + v] += 1;
-            adj[v * nv + u] += 1;
-        }
-    }
-    // Evaluate det(I - A u + (D - I) u^2) by exact Bareiss over polynomials in u.
-    auto poly_trim = [](std::vector<int64_t>& p) {
-        while (p.size() > 1 && p.back() == 0) p.pop_back();
-        if (p.empty()) p.push_back(0);
-    };
-    auto poly_sub = [&](const std::vector<int64_t>& a, const std::vector<int64_t>& b) {
-        std::vector<int64_t> res(std::max(a.size(), b.size()), 0);
-        for (size_t i = 0; i < a.size(); ++i) res[i] += a[i];
-        for (size_t i = 0; i < b.size(); ++i) res[i] -= b[i];
-        poly_trim(res);
-        return res;
-    };
-    auto poly_div_exact = [&](std::vector<int64_t> a, const std::vector<int64_t>& b) {
-        poly_trim(a);
-        std::vector<int64_t> bb = b;
-        poly_trim(bb);
-        if (bb.size() == 1 && bb[0] == 1) return a;
-        if (bb.size() == 1 && bb[0] == -1) {
-            for (auto &x : a) x = -x;
-            return a;
-        }
-        if (a.size() < bb.size()) return std::vector<int64_t>{0};
-        size_t qlen = a.size() - bb.size() + 1;
-        std::vector<int64_t> q(qlen, 0);
-        for (std::ptrdiff_t k = static_cast<std::ptrdiff_t>(qlen) - 1; k >= 0; --k) {
-            int64_t coeff = a[k + bb.size() - 1] / bb.back();
-            q[k] = coeff;
-            for (size_t j = 0; j < bb.size(); ++j) {
-                a[k + j] -= coeff * bb[j];
-            }
-        }
-        poly_trim(q);
-        return q;
-    };
+/* ==========================================================================
+ * Integer polynomials, low degree first. The same code runs on int64 with every operation checked
+ * and, when a coefficient leaves that range, again on BigInt.
+ * ========================================================================== */
 
-    std::vector<std::vector<int64_t>> M(static_cast<size_t>(nv) * nv);
-    for (int32_t i = 0; i < nv; ++i) {
-        for (int32_t j = 0; j < nv; ++j) {
-            int64_t a_ij = adj[i * nv + j];
-            if (i == j) {
-                M[i * nv + j] = {1, -a_ij, deg[i] - 1};
-            } else {
-                M[i * nv + j] = {0, -a_ij, 0};
+struct CoefficientOverflow {};
+
+struct Int64Ring {
+    using T = int64_t;
+    static T narrow(__int128_t v) {
+        if (v > static_cast<__int128_t>(INT64_MAX) || v < static_cast<__int128_t>(INT64_MIN)) throw CoefficientOverflow();
+        return static_cast<T>(v);
+    }
+    static T of(int64_t v) { return v; }
+    static bool is_zero(T a) { return a == 0; }
+    static T add(T a, T b) { return narrow(static_cast<__int128_t>(a) + b); }
+    static T sub(T a, T b) { return narrow(static_cast<__int128_t>(a) - b); }
+    static T mul(T a, T b) { return narrow(static_cast<__int128_t>(a) * b); }
+    static T div_exact(T a, T b) { return narrow(static_cast<__int128_t>(a) / b); }
+    static BigInt big(T a) { return BigInt::from_i64(a); }
+};
+
+struct BigIntRing {
+    using T = BigInt;
+    static T of(int64_t v) { return BigInt::from_i64(v); }
+    static bool is_zero(const T& a) { return a.is_zero(); }
+    static T add(const T& a, const T& b) { return BigInt::add(a, b); }
+    static T sub(const T& a, const T& b) { return BigInt::sub(a, b); }
+    static T mul(const T& a, const T& b) { return BigInt::mul(a, b); }
+    static T div_exact(const T& a, const T& b) { return BigInt::div_exact(a, b); }
+    static BigInt big(const T& a) { return a; }
+};
+
+template <class R>
+struct IntPoly {
+    using V = std::vector<typename R::T>;
+
+    static void trim(V& p) {
+        while (p.size() > 1 && R::is_zero(p.back())) p.pop_back();
+        if (p.empty()) p.push_back(R::of(0));
+    }
+    static V mul(const V& a, const V& b) {
+        V out(a.size() + b.size() - 1, R::of(0));
+        for (size_t i = 0; i < a.size(); ++i) {
+            if (R::is_zero(a[i])) continue;
+            for (size_t j = 0; j < b.size(); ++j) {
+                if (!R::is_zero(b[j])) out[i + j] = R::add(out[i + j], R::mul(a[i], b[j]));
             }
-            poly_trim(M[i * nv + j]);
+        }
+        trim(out);
+        return out;
+    }
+    static V sub(const V& a, const V& b) {
+        V out(std::max(a.size(), b.size()), R::of(0));
+        for (size_t i = 0; i < a.size(); ++i) out[i] = a[i];
+        for (size_t i = 0; i < b.size(); ++i) out[i] = R::sub(out[i], b[i]);
+        trim(out);
+        return out;
+    }
+    // Quotient of an exact division (b divides a in Z[u]).
+    static V div_exact(V a, V b) {
+        trim(a);
+        trim(b);
+        if (a.size() < b.size()) return V{R::of(0)};
+        V q(a.size() - b.size() + 1, R::of(0));
+        for (size_t k = q.size(); k-- > 0;) {
+            q[k] = R::div_exact(a[k + b.size() - 1], b.back());
+            if (R::is_zero(q[k])) continue;
+            for (size_t j = 0; j < b.size(); ++j) a[k + j] = R::sub(a[k + j], R::mul(q[k], b[j]));
+        }
+        trim(q);
+        return q;
+    }
+    // (1 - u^2)^k by the binomial recurrence.
+    static V one_minus_u2_pow(int32_t k) {
+        V out(2 * static_cast<size_t>(k) + 1, R::of(0));
+        typename R::T c = R::of(1);
+        for (int32_t j = 0; j <= k; ++j) {
+            out[2 * static_cast<size_t>(j)] = (j % 2 == 0) ? c : R::sub(R::of(0), c);
+            c = R::div_exact(R::mul(c, R::of(k - j)), R::of(static_cast<int64_t>(j) + 1));
+        }
+        return out;
+    }
+    static std::vector<BigInt> to_big(const V& p) {
+        std::vector<BigInt> out;
+        out.reserve(p.size());
+        for (const auto& x : p) out.push_back(R::big(x));
+        return out;
+    }
+};
+
+// Bass: Z(u)^{-1} = (1 - u^2)^{ne - nv} det(I - A u + (D - I) u^2), the determinant by Bareiss elimination
+// over Z[u]. At u = 0 the matrix is the identity, so every leading minor is nonzero and no row exchange is needed.
+template <class R>
+std::vector<BigInt> bass_reciprocal(int32_t nv, int32_t ne, const std::vector<int64_t>& deg,
+                                    const std::vector<int64_t>& adj) {
+    using P = IntPoly<R>;
+    const size_t n = static_cast<size_t>(nv);
+    std::vector<typename P::V> M(n * n);
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < n; ++j) {
+            const int64_t a_ij = adj[i * n + j];
+            if (i == j) M[i * n + j] = {R::of(1), R::of(-a_ij), R::of(deg[i] - 1)};
+            else M[i * n + j] = {R::of(0), R::of(-a_ij)};
+            P::trim(M[i * n + j]);
         }
     }
-    std::vector<int64_t> prev_piv = {1};
-    int64_t sign = 1;
-    for (int32_t k = 0; k < nv - 1; ++k) {
-        if (M[k * nv + k].size() == 1 && M[k * nv + k][0] == 0) {
-            int32_t swap_r = -1;
-            for (int32_t r = k + 1; r < nv; ++r) {
-                if (!(M[r * nv + k].size() == 1 && M[r * nv + k][0] == 0)) {
-                    swap_r = r;
-                    break;
-                }
-            }
-            if (swap_r < 0) break;
-            for (int32_t c = k; c < nv; ++c) std::swap(M[k * nv + c], M[swap_r * nv + c]);
-            sign = -sign;
-        }
-        for (int32_t i = k + 1; i < nv; ++i) {
-            for (int32_t j = k + 1; j < nv; ++j) {
-                auto num = poly_sub(poly_mul_i64(M[k * nv + k], M[i * nv + j]),
-                                    poly_mul_i64(M[i * nv + k], M[k * nv + j]));
-                M[i * nv + j] = poly_div_exact(num, prev_piv);
+    typename P::V prev_piv = {R::of(1)};
+    for (size_t k = 0; k + 1 < n; ++k) {
+        Rcpp::checkUserInterrupt();
+        for (size_t i = k + 1; i < n; ++i) {
+            for (size_t j = k + 1; j < n; ++j) {
+                M[i * n + j] = P::div_exact(P::sub(P::mul(M[k * n + k], M[i * n + j]), P::mul(M[i * n + k], M[k * n + j])), prev_piv);
             }
         }
-        prev_piv = M[k * nv + k];
+        prev_piv = M[k * n + k];
     }
-    std::vector<int64_t> det_poly = M[(nv - 1) * nv + (nv - 1)];
-    if (sign < 0) {
-        for (auto &x : det_poly) x = -x;
-    }
-    int32_t chi = ne - nv;
-    std::vector<int64_t> full = (chi >= 0)
-        ? poly_mul_i64(poly_pow_i64({1, 0, -1}, chi), det_poly)
-        : poly_div_exact(det_poly, poly_pow_i64({1, 0, -1}, -chi));
-    int32_t target_len = 2 * ne + 1;
-    for (int32_t i = 0; i < target_len; ++i) {
-        out_coeffs[i] = (i < static_cast<int32_t>(full.size())) ? full[i] : 0;
-    }
-    return target_len;
+    const typename P::V& det = M[n * n - 1];
+    const int32_t chi = ne - nv;
+    return P::to_big(chi >= 0 ? P::mul(P::one_minus_u2_pow(chi), det) : P::div_exact(det, P::one_minus_u2_pow(-chi)));
 }
+
+// The same polynomial for the complete graph K_n from its Laplacian spectrum: adjacency eigenvalue d = n - 1 once
+// and -1 with multiplicity n - 1, hence (1 - u^2)^{n(n-1)/2 - n} (1 - d u + (d-1) u^2) (1 + u + (d-1) u^2)^{n-1}.
+template <class R>
+std::vector<BigInt> complete_graph_reciprocal(int32_t n) {
+    using P = IntPoly<R>;
+    const int64_t d = static_cast<int64_t>(n) - 1;
+    const typename P::V tangent = {R::of(1), R::of(1), R::of(d - 1)};
+    typename P::V det = {R::of(1), R::of(-d), R::of(d - 1)};
+    for (int32_t i = 0; i < n - 1; ++i) det = P::mul(det, tangent);
+    const int64_t chi = static_cast<int64_t>(n) * d / 2 - n;
+    return P::to_big(P::mul(P::one_minus_u2_pow(static_cast<int32_t>(chi)), det));
+}
+
+double to_double(const BigInt& a) { return a.sign < 0 ? -a.mag.to_double() : a.mag.to_double(); }
+
+std::string to_string(const BigInt& a) { return (a.sign < 0 ? "-" : "") + a.mag.to_string(); }
+
+bool is_prime_int(int p) { return p >= 2 && is_probable_prime_big(BigUInt::from_u64(static_cast<uint64_t>(p))); }
 
 } // namespace
 
@@ -1384,30 +1364,6 @@ int64_t sg_ec_ap(int64_t a, int64_t b, int64_t p) {
     int64_t pts = 0;
     if (sg_ec_point_count(a, b, p, &pts) != 0) return 0;
     return p + 1 - pts;
-}
-
-int32_t sg_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
-                              int64_t g, int64_t *out6) {
-    if (!out6 || p < 2 || r < 0 || q_num == 0 || q_den == 0 || g < 0) return -1;
-    int64_t pr_minus_1 = 1;
-    for (int64_t i = 0; i < r - 1; ++i) pr_minus_1 *= p;
-    int64_t pr = (r == 0) ? 1 : pr_minus_1 * p;
-    int64_t sphere = (r == 0) ? 1 : (p + 1) * pr_minus_1;
-    int64_t ball = 1 + (p + 1) * (pr - 1) / (p - 1);
-    int64_t trans = std::llabs(padic_val_i64(p, q_num) - padic_val_i64(p, q_den));
-    out6[0] = p + 1;
-    out6[1] = sphere;
-    out6[2] = ball;
-    out6[3] = trans;
-    out6[4] = g;
-    out6[5] = p;
-    return 0;
-}
-
-int32_t sg_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
-                             int64_t *out_coeffs) {
-    if (nv < 1 || ne < 0 || !out_coeffs) return -1;
-    return portable_ihara_zeta(nv, ne, edges, out_coeffs);
 }
 
 int32_t sg_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
@@ -1511,6 +1467,7 @@ List c_sg_hodge_split(NumericVector x) {
 // [[Rcpp::export]]
 List c_sg_simplex_betti(int n) {
     if (n < 2) stop("n must be at least 2");
+    if (n > 65536) stop("n must be at most 65536: the number of edges n (n - 1) / 2 must fit an R integer");
     int32_t b0 = 0, b1 = 0, edges = 0, cut_dim = 0, splits = 0;
     if (sg_simplex_betti(n, &b0, &b1, &edges, &cut_dim, &splits) != 0) {
         stop("sg_simplex_betti failed");
@@ -1541,27 +1498,38 @@ List c_sg_laplacian_poles(int n) {
 // [[Rcpp::export]]
 NumericVector c_sg_ihara_from_spectrum(int n) {
     if (n < 3) stop("n must be at least 3");
-    std::vector<int64_t> coeffs(static_cast<size_t>(n) * (n - 1) + 1, 0);
-    int32_t len = 0;
-    if (sg_ihara_from_spectrum(n, &len, coeffs.data()) != 0) {
-        stop("sg_ihara_from_spectrum failed");
+    if (n > 41) stop("the coefficients exceed the largest double for n > 41; ihara_zeta() gives them as decimal strings");
+    std::vector<BigInt> coeffs;
+    try {
+        coeffs = complete_graph_reciprocal<Int64Ring>(n);
+    } catch (const CoefficientOverflow&) {
+        coeffs = complete_graph_reciprocal<BigIntRing>(n);
     }
-    NumericVector out(len);
-    for (int32_t i = 0; i < len; ++i) out[i] = static_cast<double>(coeffs[i]);
+    NumericVector out(static_cast<R_xlen_t>(coeffs.size()));
+    for (size_t i = 0; i < coeffs.size(); ++i) {
+        const double x = to_double(coeffs[i]);
+        if (!std::isfinite(x)) stop("the coefficients exceed the largest double");
+        out[static_cast<R_xlen_t>(i)] = x;
+    }
     return out;
 }
 
+// Even moments are the Catalan numbers, C_{i+1} = C_i * 2(2i + 1) / (i + 2).
 // [[Rcpp::export]]
-int c_sg_sato_tate_moment(int k) {
+double c_sg_sato_tate_moment(int k) {
     if (k < 0) stop("k must be nonnegative");
-    int64_t val = 0;
-    if (sg_sato_tate_moment(k, &val) != 0) stop("sg_sato_tate_moment failed");
-    return static_cast<int>(val);
+    if (k % 2 == 1) return 0.0;
+    if (k > 1100) return R_PosInf;                           // C_550 > 2^1024
+    BigUInt c = BigUInt::from_u64(1);
+    for (uint64_t i = 0; i < static_cast<uint64_t>(k / 2); ++i) {
+        c = BigUInt::divmod_u64(BigUInt::mul_u64(c, 2 * (2 * i + 1)), i + 2).first;
+    }
+    return c.to_double();
 }
 
 // [[Rcpp::export]]
 NumericVector c_sg_newton_slopes(int ap, int p) {
-    if (p < 2) stop("p must be a prime");
+    if (!is_prime_int(p)) stop("p must be a prime");
     NumericVector slopes(2);
     int32_t splits = 0;
     if (sg_newton_slopes(ap, p, slopes.begin(), &splits) != 0) {
@@ -1572,7 +1540,7 @@ NumericVector c_sg_newton_slopes(int ap, int p) {
 
 // [[Rcpp::export]]
 bool c_sg_isocrystal_splits(int ap, int p) {
-    if (p < 2) stop("p must be a prime");
+    if (!is_prime_int(p)) stop("p must be a prime");
     double slopes[2] = {0.0, 0.0};
     int32_t splits = 0;
     if (sg_newton_slopes(ap, p, slopes, &splits) != 0) {
@@ -1582,11 +1550,11 @@ bool c_sg_isocrystal_splits(int ap, int p) {
 }
 
 // [[Rcpp::export]]
-int c_sg_ec_point_count(int a, int b, int p) {
-    if (p < 3 || (p % 2 == 0)) stop("p must be an odd prime");
+double c_sg_ec_point_count(int a, int b, int p) {
+    if (p == 2 || !is_prime_int(p)) stop("p must be an odd prime");
     int64_t out = 0;
     if (sg_ec_point_count(a, b, p, &out) != 0) stop("sg_ec_point_count failed");
-    return static_cast<int>(out);
+    return static_cast<double>(out);
 }
 
 // [[Rcpp::export]]
@@ -1604,29 +1572,36 @@ NumericMatrix c_sg_fiber_hamiltonian(NumericVector cotangent, NumericVector velo
 
 // [[Rcpp::export]]
 List c_sg_ec_frobenius_trace(int a, int b, int p) {
-    if (p < 3 || (p % 2 == 0)) stop("p must be an odd prime");
-    int64_t ap = sg_ec_ap(a, b, p);
+    if (p == 2 || !is_prime_int(p)) stop("p must be an odd prime");
+    const int64_t ap = sg_ec_ap(a, b, p);
     return List::create(
         Named("ap") = static_cast<int>(ap),
-        Named("point_count") = static_cast<int>(p + 1 - ap)
+        Named("point_count") = static_cast<double>(static_cast<int64_t>(p) + 1 - ap)
     );
 }
 
 // [[Rcpp::export]]
 List c_sg_bruhat_tits_tree(int p, int r, int q_num, int q_den, int g) {
-    if (p < 2 || r < 0 || q_num == 0 || q_den == 0 || g < 0)
-        stop("invalid Bruhat-Tits parameters");
-    int64_t out6[6] = {0};
-    if (sg_bruhat_tits(p, r, q_num, q_den, g, out6) != 0) {
-        stop("sg_bruhat_tits failed");
+    if (!is_prime_int(p)) stop("p must be a prime");
+    if (r < 0 || q_num == 0 || q_den == 0 || g < 0) stop("need r >= 0, nonzero q_num and q_den, and g >= 0");
+    // sphere = (p + 1) p^(r - 1), ball = 1 + (p + 1)(p^r - 1) / (p - 1); both exceed the doubles once p^r > 2^1024
+    double sphere = 1.0, ball = 1.0;
+    const uint64_t q = static_cast<uint64_t>(p);
+    if (r > 0 && r * std::log2(static_cast<double>(p)) > 1100.0) {
+        sphere = ball = R_PosInf;
+    } else if (r > 0) {
+        const BigUInt inner = BigUInt::pow_int(BigUInt::from_u64(q), r - 1);
+        const BigUInt pr_minus_1 = BigUInt::sub(BigUInt::mul_u64(inner, q), BigUInt::from_u64(1));
+        sphere = BigUInt::mul_u64(inner, q + 1).to_double();
+        ball = BigUInt::add(BigUInt::from_u64(1), BigUInt::mul_u64(BigUInt::divmod_u64(pr_minus_1, q - 1).first, q + 1)).to_double();
     }
     return List::create(
-        Named("valence") = static_cast<int>(out6[0]),
-        Named("sphere") = static_cast<double>(out6[1]),
-        Named("ball") = static_cast<double>(out6[2]),
-        Named("translation_length") = static_cast<int>(out6[3]),
-        Named("genus") = static_cast<int>(out6[4]),
-        Named("prime") = static_cast<int>(out6[5])
+        Named("valence") = static_cast<double>(p) + 1.0,
+        Named("sphere") = sphere,
+        Named("ball") = ball,
+        Named("translation_length") = static_cast<int>(std::llabs(padic_val_i64(p, q_num) - padic_val_i64(p, q_den))),
+        Named("genus") = g,
+        Named("prime") = p
     );
 }
 
@@ -1635,23 +1610,38 @@ List c_sg_ihara_zeta(int nv, IntegerMatrix edges) {
     if (nv < 1) stop("nv must be at least 1");
     int ne = edges.nrow();
     if (edges.ncol() != 2) stop("edges must be a 2-column matrix of 0-based or 1-based vertex pairs");
-    std::vector<int64_t> flat(static_cast<size_t>(2) * ne, 0);
     int min_v = (ne > 0) ? edges(0, 0) : 0;
     for (int i = 0; i < ne; ++i) {
         min_v = std::min({min_v, edges(i, 0), edges(i, 1)});
     }
     int offset = (min_v >= 1) ? 1 : 0;
+    const size_t n = static_cast<size_t>(nv);
+    std::vector<int64_t> deg(n, 0), adj(n * n, 0);
     for (int i = 0; i < ne; ++i) {
-        flat[2 * i] = edges(i, 0) - offset;
-        flat[2 * i + 1] = edges(i, 1) - offset;
+        const int u = edges(i, 0) - offset, v = edges(i, 1) - offset;
+        if (u < 0 || u >= nv || v < 0 || v >= nv) stop("edges must join vertices 1..nv (or 0..nv - 1)");
+        const size_t us = static_cast<size_t>(u), vs = static_cast<size_t>(v);
+        deg[us] += 1;
+        deg[vs] += 1;                                        // a loop adds two to its vertex, here and in adj
+        adj[us * n + vs] += 1;
+        adj[vs * n + us] += 1;
     }
-    std::vector<int64_t> coeffs(static_cast<size_t>(2) * ne + 1, 0);
-    int32_t n_written = sg_ihara_zeta(nv, ne, flat.data(), coeffs.data());
-    if (n_written < 0) stop("sg_ihara_zeta failed");
-    NumericVector out(n_written);
-    for (int32_t i = 0; i < n_written; ++i) out[i] = static_cast<double>(coeffs[i]);
+    std::vector<BigInt> coeffs;
+    try {
+        coeffs = bass_reciprocal<Int64Ring>(nv, ne, deg, adj);
+    } catch (const CoefficientOverflow&) {
+        coeffs = bass_reciprocal<BigIntRing>(nv, ne, deg, adj);
+    }
+    coeffs.resize(2 * static_cast<size_t>(ne) + 1, BigInt::zero());
+    NumericVector out(static_cast<R_xlen_t>(coeffs.size()));
+    CharacterVector out_str(static_cast<R_xlen_t>(coeffs.size()));
+    for (size_t i = 0; i < coeffs.size(); ++i) {
+        out[static_cast<R_xlen_t>(i)] = to_double(coeffs[i]);
+        out_str[static_cast<R_xlen_t>(i)] = to_string(coeffs[i]);
+    }
     return List::create(
-        Named("coefficients") = out
+        Named("coefficients") = out,
+        Named("coefficients_str") = out_str
     );
 }
 

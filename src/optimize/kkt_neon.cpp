@@ -1,22 +1,22 @@
 // simplexgame: the vector loops are those of sg_simd.h, which gives NEON on every ARM machine,
 // SSE2 or AVX2 on x86-64, and the scalar loop elsewhere.
-// kkt_neon.cpp — NEON-vectorised dense LU solve and the KKT assembly for
-// equality-constrained QPs (Lagrange multipliers + sensitivity). The hot loop is
-// the elimination AXPY  row_i ← row_i − f·row_k, vectorised two doubles at a
-// time with vfmsq_f64; a scalar tail and a non-NEON fallback keep it portable.
+// kkt_neon.cpp: dense LU solve and the KKT assembly for equality-constrained QPs
+// (Lagrange multipliers and sensitivity). The hot loop is the elimination row_i <- row_i - f * row_k.
 
 #include "optimize/optimize_capi.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstring>
+#include <utility>
 #include <vector>
 
 #include "sg_simd.h"
 
 namespace {
 
-// Gaussian elimination with partial pivoting on an n×n row-major system A|b,
-// solving in place; b holds the solution on return. false ⇒ singular.
+// Gaussian elimination with partial pivoting on an n x n row-major system A|b,
+// solving in place; b holds the solution on return. false when singular.
 bool lu_solve(int n, std::vector<double> &A, std::vector<double> &b) {
     for (int k = 0; k < n; ++k) {
         // partial pivot: largest |A[i][k]| in column k
@@ -78,7 +78,7 @@ int32_t sgk_qp_kkt_solve(int32_t n, int32_t m, const double *Q,
         for (int j = 0; j < n; ++j)
             K[(size_t)i * N + j] = Q[(size_t)i * n + j];
 
-    // Top-right −Aᵀ and bottom-left A (sign convention ⇒ λ = ∂f*/∂b).
+    // Top-right -A' and bottom-left A (the sign convention that makes lambda = d f* / d b).
     for (int r = 0; r < m; ++r) {
         for (int j = 0; j < n; ++j) {
             const double a = A[(size_t)r * n + j];
@@ -87,7 +87,7 @@ int32_t sgk_qp_kkt_solve(int32_t n, int32_t m, const double *Q,
         }
     }
 
-    // rhs = [ −c ; b ].
+    // rhs = [ -c ; b ].
     for (int i = 0; i < n; ++i) rhs[i] = -c[i];
     for (int r = 0; r < m; ++r) rhs[n + r] = b[r];
 

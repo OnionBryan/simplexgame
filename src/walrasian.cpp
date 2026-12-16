@@ -1,10 +1,6 @@
 #include "kernels/gametheory.h"
 #include <vector>
 
-#if defined(__aarch64__)
-#include <arm_neon.h>
-#endif
-
 // Evaluates the derivative for the Networked Walrasian Tatonnement (Damped Wave Equation)
 // state is [p, v] of size 2n.
 // dstate is [dp/dt, dv/dt] of size 2n.
@@ -85,10 +81,6 @@ int sgk_network_tatonnement_rk4_f64(int n, double* p_inout, double* v_inout, con
     }
     
     return 0;
-}
-
-int32_t sgk_network_tatonnement_rk4(int32_t n, double* p_inout, double* v_inout, const double* Z, const double* L, double alpha, double beta, double gamma, double dt, int32_t steps) {
-    return sgk_network_tatonnement_rk4_f64(n, p_inout, v_inout, Z, L, alpha, beta, gamma, dt, steps);
 }
 
 } // extern "C"

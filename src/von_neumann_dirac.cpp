@@ -87,8 +87,4 @@ int sgk_von_neumann_dirac_growth_f64(int n, const double* D, const double* M, do
     return 0;
 }
 
-int32_t sgk_von_neumann_dirac_growth(int32_t n, const double* D, const double* M, double* psi_inout, double* alpha_out, double lr, int32_t steps) {
-    return sgk_von_neumann_dirac_growth_f64(n, D, M, psi_inout, alpha_out, lr, steps);
-}
-
 } // extern "C"

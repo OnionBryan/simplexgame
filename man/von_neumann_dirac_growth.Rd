@@ -28,11 +28,11 @@ von_neumann_dirac_growth(
 \item{tol}{Convergence tolerance on residual norm (default 1e-7).}
 
 \item{mode}{Optimization mode: "rayleigh_ascent" (default, maximizes growth rate)
-or "lagrangian_descent" (C++ exact residual minimization).}
+or "lagrangian_descent" (minimizes the squared residual).}
 }
 \value{
 A list containing:
-- alpha: The optimal Von Neumann expansion rate (growth factor).
+- alpha: The Von Neumann expansion rate (growth factor) at the returned psi.
 - psi: The normalized equilibrium production activity ray (sum(psi^2) == 1, psi >= 0).
 - residual_norm: || M * psi - alpha * D * psi ||_2.
 - convergence_history: data.frame of step, alpha, and residual_norm.
@@ -43,7 +43,8 @@ over a broker network using the Dirac operator D (square root of graph Laplacian
 and mass/production matrix M via:
 \enumerate{
 \item Rayleigh quotient gradient ascent (mode = "rayleigh_ascent") for maximal expansion rate.
-\item Lagrangian action descent (mode = "lagrangian_descent").
+\item Gradient descent on the squared residual ||M psi - alpha D psi||^2 / 2 (mode =
+"lagrangian_descent"), which stops at whichever growth ray is near the starting point.
 }
 }
 \examples{

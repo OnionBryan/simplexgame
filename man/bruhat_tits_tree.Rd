@@ -19,8 +19,8 @@ bruhat_tits_tree(p, r, q_num, q_den, g = 1L)
 }
 \value{
 A list containing \code{valence}, \code{sphere} and \code{ball} (the number of vertices
-at distance exactly \code{r} and at most \code{r} from a base vertex), \code{translation_length},
-\code{genus} and \code{prime}.
+at distance exactly \code{r} and at most \code{r} from a base vertex, exact up to 2^53 and rounded to
+double precision beyond), \code{translation_length}, \code{genus} and \code{prime}.
 }
 \description{
 Bruhat-Tits tree of PGL_2(Q_p): valence, sphere, ball, translation length

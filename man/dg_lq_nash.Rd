@@ -2,7 +2,7 @@
 % Please edit documentation in R/differential_games.R
 \name{dg_lq_nash}
 \alias{dg_lq_nash}
-\title{Three-player linear-quadratic Nash equilibrium}
+\title{Symmetric linear-quadratic Nash equilibrium}
 \usage{
 dg_lq_nash(
   x0 = 1,
@@ -31,8 +31,8 @@ A list of gains, values, and costs recomputed by integrating the
 closed-loop trajectory.
 }
 \description{
-Scalar state, \eqn{x' = a x + \sum_{i=1}^{3} b u_i}, each player paying
-\eqn{\int_0^\infty (q x^2 + r u_i^2)\,dt}, with \eqn{a = -1}, \eqn{b = r = q = 1}.
+Scalar state, \eqn{x' = a x + \sum_{i=1}^{n} b u_i}, each of n identical players paying
+\eqn{\int_0^\infty (q x^2 + r u_i^2)\,dt}; by default three players with \eqn{a = -1}, \eqn{b = r = q = 1}.
 Feedback gains solve the coupled algebraic Riccati equation by backward
 integration. Open-loop gains are the stable eigenspace of the Hamiltonian
 system. The two gains are not the same.

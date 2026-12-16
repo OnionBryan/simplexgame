@@ -18,8 +18,9 @@ An S3 object of class \code{zerosum_solution}.
 }
 \description{
 Simulates discrete no-regret learning dynamics where both players track
-cumulative counterfactual regrets and play proportionally to positive regret.
-Time-averaged empirical strategy distributions strictly converge to the minimax equilibrium.
+cumulative regrets and play proportionally to positive regret. The time-averaged strategies
+approach a minimax equilibrium, with an error that falls like one over the square root of the number
+of iterations, so the result is approximate; \code{\link[=solve_zerosum_matrix]{solve_zerosum_matrix()}} is exact.
 }
 \examples{
 A <- matrix(c(0, -1, 1, 1, 0, -1, -1, 1, 0), 3, byrow = TRUE)  # rock-paper-scissors

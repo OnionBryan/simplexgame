@@ -3,24 +3,27 @@
 #' Product-Mix Linear Program with Shadow Prices
 #'
 #' max c'x subject to A x <= b, x >= 0, with b >= 0 so the origin is feasible, by a compiled
-#' single-phase tableau simplex (vectorized on arm64, the same scalar loop elsewhere). The shadow prices (the optimal dual variables, d objective / d b_i) come from the
+#' single-phase tableau simplex (vectorized where the processor allows, see [simd_backend()]). The shadow
+#' prices (the optimal dual variables, d objective / d b_i) come from the
 #' package's second tableau and its optimum is returned as a cross-check. For general programs
 #' (equalities, >= rows, free variables) use [lp_solve()].
 #'
 #' @param objective Coefficients c (length n).
 #' @param A Constraint matrix (m x n).
 #' @param rhs Right-hand side b >= 0 (length m).
-#' @return A list with `status` (0 optimal, -1 unbounded), `objective`, `solution`, `shadow_prices`
-#'   and `objective_check`.
+#' @return A list with `status` (0 optimal, -1 unbounded, -2 iteration limit), `objective`, `solution`,
+#'   `shadow_prices` and `objective_check`; the objective and the solution are NA unless `status` is 0.
 #' @examples
 #' # Maximize 3*x1 + 2*x2 s.t. x1 + x2 <= 4, 2*x1 + x2 <= 5, x >= 0
 #' lp_max_le(c(3, 2), matrix(c(1, 1, 2, 1), nrow = 2, byrow = TRUE), c(4, 5))
 #' @export
 lp_max_le <- function(objective, A, rhs) {
   A <- as.matrix(A)
+  if (anyNA(A) || anyNA(rhs) || anyNA(objective)) stop("the linear program has missing values")
   if (any(rhs < 0)) stop("rhs must be nonnegative; use lp_solve() for a general program")
   r <- c_lp_max_le(as.numeric(objective), A, as.numeric(rhs))
-  list(status = r$status, objective = if (r$status == 0) r$objective else NA_real_, solution = r$x,
+  ok <- r$status == 0
+  list(status = r$status, objective = if (ok) r$objective else NA_real_, solution = if (ok) r$x else rep(NA_real_, ncol(A)),
        shadow_prices = r$dual, objective_check = r$objective_check)
 }
 
@@ -63,7 +66,8 @@ qp_equality <- function(Q, c, A = matrix(0, 0, length(c)), b = numeric(0)) {
 #' dp_knapsack(c(2, 3, 4, 5), c(3, 4, 5, 6), capacity = 5)
 #' @export
 dp_knapsack <- function(weights, values, capacity) {
-  if (any(weights < 0) || any(weights != round(weights)) || capacity != round(capacity)) stop("weights and capacity must be nonnegative whole numbers")
+  if (anyNA(weights) || anyNA(values) || anyNA(capacity)) stop("weights, values and capacity must not be missing")
+  if (any(weights < 0) || any(weights != round(weights)) || capacity < 0 || capacity != round(capacity)) stop("weights and capacity must be nonnegative whole numbers")
   c_dp_knapsack(as.integer(weights), as.numeric(values), as.integer(capacity))
 }
 
@@ -81,6 +85,7 @@ dp_knapsack <- function(weights, values, capacity) {
 #' @export
 dp_allocate <- function(returns, budget) {
   returns <- as.matrix(returns)
+  if (anyNA(returns) || anyNA(budget)) stop("returns and budget must not be missing")
   if (budget < 0 || budget != round(budget)) stop("budget must be a nonnegative whole number")
   c_dp_allocate(returns, as.integer(budget))
 }

@@ -18,7 +18,9 @@ quasi-random sequence mapped uniformly onto the face without altering R's RNG).}
 \item{tol}{Numerical tolerance.}
 }
 \value{
-A list containing \code{is_nash}, \code{is_ess}, and \code{min_invasion_margin}.
+A list with \code{is_nash}, \code{is_ess} and \code{min_invasion_margin}: the smallest value of
+x*^T A y - y^T A y over the mutants tried or, when x* is a strict pure equilibrium, the payoff gap
+to the next best reply.
 }
 \description{
 Tests Maynard Smith & Price (1973) conditions for a candidate strategy x*:
@@ -28,8 +30,19 @@ Tests Maynard Smith & Price (1973) conditions for a candidate strategy x*:
 then x*^T A y > y^T A y.
 }
 }
+\details{
+The second condition concerns the mutants y on the face of best responses to x*. When x* gives
+positive weight to all of them, it holds exactly when the payoff form is negative definite on the
+tangent space of that face (Haigh 1975), and that eigenvalue test decides. Otherwise it is tested
+on the pure best responses and on \code{n_perturbations} sampled mutants: \code{is_ess = FALSE} then comes
+with a mutant that invades, while \code{is_ess = TRUE} means that none of the mutants tried does.
+}
 \examples{
 # Hawk-Dove game (V = 2, C = 4): mixed ESS at (0.5, 0.5)
 A <- matrix(c(-1, 2, 0, 1), nrow = 2, byrow = TRUE)
 check_ess(c(0.5, 0.5), A)
+}
+\references{
+Maynard Smith, J., and Price, G. R. (1973). The logic of animal conflict. Nature 246,
+15-18. Haigh, J. (1975). Game theory and evolution. Advances in Applied Probability 7, 8-11.
 }

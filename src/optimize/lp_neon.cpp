@@ -1,10 +1,9 @@
 // simplexgame: the vector loops are those of sg_simd.h, which gives NEON on every ARM machine,
 // SSE2 or AVX2 on x86-64, and the scalar loop elsewhere.
-// lp_neon.cpp — NEON tableau simplex for the product-mix LP (item 3):
-//   maximise cᵀx  subject to  A x ≤ b (b ≥ 0),  x ≥ 0.
-// With b ≥ 0 the origin is feasible, so a single-phase Dantzig simplex (Bland's
-// rule for anti-cycling) solves it — no artificial variables. The hot loop is
-// the pivot-row elimination, vectorised two doubles at a time with vfmsq_f64.
+// lp_neon.cpp: tableau simplex for the product-mix LP
+//   maximise c'x  subject to  A x <= b (b >= 0),  x >= 0.
+// With b >= 0 the origin is feasible, so a single-phase simplex under Bland's rule, which
+// cannot cycle, solves it without artificial variables. The hot loop is the pivot-row elimination.
 
 #include "optimize/optimize_capi.h"
 
@@ -27,16 +26,17 @@ extern "C" double sgk_lp_max_le(int32_t n, int32_t m, const double *c,
         T[(size_t)i * W + cols] = b[i];
         basis[i] = n + i;
     }
-    // Objective row holds −c; pivot until no negative reduced cost (⇒ max cᵀx).
+    // Objective row holds -c; pivot until no reduced cost is negative.
     for (int j = 0; j < n; ++j) T[(size_t)m * W + j] = -c[j];
 
     const double eps = 1e-9;
+    bool optimal = false;
     for (int iter = 0; iter < 100000; ++iter) {
         int enter = -1;
         for (int j = 0; j < cols; ++j) {
             if (T[(size_t)m * W + j] < -eps) { enter = j; break; } // Bland
         }
-        if (enter == -1) break; // optimal
+        if (enter == -1) { optimal = true; break; }
 
         int leave = -1;
         double best = std::numeric_limits<double>::infinity();
@@ -66,7 +66,7 @@ extern "C" double sgk_lp_max_le(int32_t n, int32_t m, const double *c,
         basis[leave] = enter;
     }
 
-    if (status) *status = 0;
+    if (status) *status = optimal ? 0 : -2;
     for (int j = 0; j < n; ++j) x[j] = 0.0;
     for (int i = 0; i < m; ++i)
         if (basis[i] < n) x[basis[i]] = T[(size_t)i * W + cols];

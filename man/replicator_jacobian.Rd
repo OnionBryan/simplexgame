@@ -10,9 +10,9 @@ replicator_jacobian(x, game, eps = 1e-07)
 \item{x}{State vector on the simplex.}
 
 \item{game}{Payoff matrix A (n x n). For nonlinear fitness functions,
-a forward-difference numerical Jacobian is computed.}
+a central-difference numerical Jacobian is computed.}
 
-\item{eps}{Step size for finite-difference fallback.}
+\item{eps}{Step size of the central differences.}
 }
 \value{
 n x n Jacobian matrix.

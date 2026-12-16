@@ -1,9 +1,7 @@
 #pragma once
-// Cooperative TU games: prenucleolus by Maschler sequential LPs,
-// Owen value under a coalition structure, and
-// weighted-voting power indices. The Shapley value and least-core
-// have their own kernels (sgk_shapley_value_f64 / sgk_least_core_f64); this
-// header calls them for the sub-pieces those solutions provide.
+// Cooperative TU games: least core and prenucleolus by linear programs (the
+// Maschler-Peleg-Shapley sequence), Owen value under a coalition structure, and
+// weighted-voting power indices.
 #include <cmath>
 #include <cstddef>
 #include <map>
@@ -194,7 +192,7 @@ inline bool solve_max_xs(int n, const std::vector<double>& vs, double C,
     return true;
 }
 
-// Least-core point (cooperative.go LeastCore): maximise the minimum coalition
+// Least-core point: maximise the minimum coalition
 // surplus. Scale to max|v|=1, shift all variables by C=4 so the equality-form
 // LP stays non-negative; layout a[0..n) g surplus[0..K).
 inline bool least_core_point(int n, const std::vector<double>& v, std::vector<double>* alloc) {
@@ -242,10 +240,11 @@ inline bool least_core_point(int n, const std::vector<double>& v, std::vector<do
 
 }  // namespace nucdetail
 
-// Prenucleolus of the n-player game v (length 2^n, v[0]=0). LP-budgeted; on a
-// hard/degenerate instance it returns the least-core point (level-1) instead.
+// Prenucleolus of the n-player game v (length 2^n, v[0]=0). LP-budgeted: if the
+// sequence cannot be finished, *complete is false and *out is the least-core point (level 1).
 inline bool nucleolus(int n, const std::vector<double>& v, std::vector<double>* out,
-                      std::string* err) {
+                      bool* complete, std::string* err) {
+    *complete = true;
     if (n <= 0 || int(v.size()) != (1 << n) || v[0] != 0) {
         *err = "need v of length 2^n with v(empty)=0";
         return false;
@@ -327,6 +326,7 @@ inline bool nucleolus(int n, const std::vector<double>& v, std::vector<double>* 
     }
 
     if (!completed || last_x.empty()) {
+        *complete = false;
         if (have_fallback) {
             *out = fallback;
             return true;

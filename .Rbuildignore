@@ -10,3 +10,5 @@
 ^.*\.tar\.gz$
 ^\.DS_Store$
 ^llms\.txt$
+^tests/test_dual_ad\.cpp$
+^src/dual_number\.h$

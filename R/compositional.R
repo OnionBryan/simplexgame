@@ -1,29 +1,37 @@
-# Rigorous Compositional Zero-Replacement and Transformations
+# Compositional Zero Replacement and Log-Ratio Transformations
 #
-# Implementation of the Martin-Fernandez et al. (2003) Bayesian Multiplicative
-# Replacement algorithm for compositions containing zeros.
-# Preserves the exact log-ratio sub-compositional geometry among non-zero parts.
+# Implementation of the multiplicative replacement of Martin-Fernandez et al. (2003)
+# for compositions containing zeros, which preserves the log-ratios among the
+# non-zero parts.
 
-#' Bayesian Multiplicative Zero Replacement
+#' Multiplicative Zero Replacement
 #'
 #' Replaces zeros in a compositional vector or matrix while preserving all pairwise
-#' log-ratios between non-zero components:
-#' r_j = delta_j  for x_j == 0
-#' r_j = x_j * (1 - sum_\{k in Z\} delta_k)  for x_j > 0
-#' followed by simplex closure.
+#' log-ratios between non-zero components (Martin-Fernandez, Barcelo-Vidal and
+#' Pawlowsky-Glahn 2003). The composition is closed to sum to one; each of its z zero parts becomes
+#' `delta`, and each positive part x_j becomes `x_j * (1 - z * delta)`.
 #'
-#' @param x Compositional vector or matrix containing non-negative values.
-#' @param delta Positive replacement value on the closed (proportion) scale
-#'   (default half the smallest closed positive part).
-#' @return Composition with zeros replaced, strictly preserving log-ratios.
+#' @param x Compositional vector or matrix (one composition per row) of finite, non-negative values.
+#' @param delta Positive replacement value on the closed (proportion) scale; the number of zeros times
+#'   `delta` must stay below 1. The default is half the smallest closed positive part of each
+#'   composition, or a tenth of that part divided by the number of zeros when the zeros would
+#'   otherwise take the whole unit.
+#' @return Composition summing to 1 with zeros replaced and the log-ratios of the positive parts kept.
+#' @references Martin-Fernandez, J. A., Barcelo-Vidal, C., and Pawlowsky-Glahn, V. (2003). Dealing with
+#'   zeros and missing values in compositional data sets using nonparametric imputation. Mathematical
+#'   Geology 35, 253-278.
 #' @examples
 #' multiplicative_zero_replacement(c(0, 0.4, 0.6))
 #' @export
 multiplicative_zero_replacement <- function(x, delta = NULL) {
+  if (!is.null(delta) && !(is.numeric(delta) && length(delta) == 1 && is.finite(delta) && delta > 0)) {
+    stop("delta must be one positive number")
+  }
   replace_vec <- function(v) {
     v <- as.numeric(v)
+    if (any(!is.finite(v)) || any(v < 0)) stop("compositions must be finite and non-negative", call. = FALSE)
     d <- length(v)
-    is_zero <- (v <= 0 | is.na(v))
+    is_zero <- v == 0
     n_zeros <- sum(is_zero)
     if (n_zeros == 0) return(v / sum(v))
     if (n_zeros == d) stop("Composition contains only zeros; cannot impute")
@@ -32,9 +40,15 @@ multiplicative_zero_replacement <- function(x, delta = NULL) {
     # 2003): close the positive parts first, so counts and unclosed inputs work.
     v_pos <- v[!is_zero] / sum(v[!is_zero])
     min_pos <- min(v_pos)
-    d_val <- if (is.null(delta)) 0.5 * min_pos else delta
-    if (d_val * n_zeros >= 1) {
-      d_val <- 0.1 * min_pos / n_zeros
+    if (is.null(delta)) {
+      d_val <- 0.5 * min_pos
+      if (d_val * n_zeros >= 1) d_val <- 0.1 * min_pos / n_zeros
+    } else {
+      d_val <- delta
+      if (d_val * n_zeros >= 1) {
+        stop("delta = ", delta, " for ", n_zeros, " zeros leaves nothing for the positive parts; use a smaller delta",
+             call. = FALSE)
+      }
     }
 
     out <- numeric(d)
@@ -117,8 +131,9 @@ aitchison_powering <- function(alpha, x) {
 #' clr(x)_i = ln(x_i / g(x)), where g(x) is the geometric mean.
 #'
 #' @param x Vector or matrix of compositions.
-#' @param zero_handling Character string: "multiplicative" (Martín-Fernández 2003) or "none".
-#' @param delta Detection threshold for zero replacement.
+#' @param zero_handling Character string: "multiplicative" (see [multiplicative_zero_replacement()]) or
+#'   "none".
+#' @param delta Replacement value for zeros, passed to [multiplicative_zero_replacement()].
 #' @return Vector or matrix in CLR coordinates.
 #' @examples
 #' z <- clr_transform(c(0.2, 0.3, 0.5))
@@ -165,9 +180,10 @@ clr_inverse <- function(z) {
   stop("Input must be vector, matrix, or data.frame")
 }
 
-#' Aitchison Fréchet Center (Geometric Mean Barycenter)
+#' Aitchison Center (Geometric Mean Barycenter)
 #'
-#' Computes the true compositional mean of a sample of observations on S^D:
+#' Computes the mean of a sample of compositions in the Aitchison geometry, the closed vector of
+#' geometric means:
 #' x_bar_A = C( exp( mean(log(x_1)) ), ..., exp( mean(log(x_D)) ) )
 #'
 #' @param data Matrix or data.frame with D columns where each row is an observation.
@@ -209,11 +225,14 @@ aitchison_distance <- function(x, y) {
 
 #' Compositional Variation Matrix
 #'
-#' Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)).
-#' In compositional data, this replaces the flawed standard covariance matrix.
+#' Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)), the measure of
+#' dependence between parts that Aitchison (1982) proposes in place of the covariances of the raw
+#' proportions, which the unit-sum constraint distorts.
 #'
 #' @param data Matrix or data.frame of compositional observations.
 #' @return D x D symmetric matrix of pairwise log-ratio variances.
+#' @references Aitchison, J. (1982). The statistical analysis of compositional data. Journal of the Royal
+#'   Statistical Society Series B 44, 139-177.
 #' @examples
 #' X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4), c(0.25, 0.25, 0.5))
 #' compositional_variation_matrix(X)

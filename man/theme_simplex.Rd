@@ -10,7 +10,9 @@ theme_simplex()
 A \code{ggplot2} theme object.
 }
 \description{
-Minimalist publication theme with strict 1:1 isometric aspect ratio.
+Minimalist publication theme: no axes or background, narrow margins and a small legend on the right.
+The equal scales an equilateral triangle needs are a coordinate setting, which \code{\link[=plot_simplex_phase]{plot_simplex_phase()}}
+adds with \code{ggplot2::coord_fixed()}.
 }
 \examples{
 p <- plot_simplex_phase() + theme_simplex()

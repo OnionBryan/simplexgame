@@ -1,10 +1,6 @@
 #include "kernels/gametheory.h"
 #include <vector>
 
-#if defined(__aarch64__)
-#include <arm_neon.h>
-#endif
-
 // Helper to compute Replicator Dynamics derivative: dx/dt = x_i * ((Ax)_i - x^T A x)
 // Ax buffer is passed in to eliminate dynamic heap allocations in inner loops.
 static inline void replicator_deriv(int n, const double* A, const double* x, double* dxdt, double* Ax) {
@@ -77,10 +73,6 @@ int sgk_replicator_dynamics_rk4_f64(int n, const double* A, double* x_inout, dou
     }
     
     return 0;
-}
-
-int32_t sgk_replicator_dynamics_rk4(int32_t n, const double* A, double* x_inout, double dt, int32_t steps) {
-    return sgk_replicator_dynamics_rk4_f64(n, A, x_inout, dt, steps);
 }
 
 } // extern "C"

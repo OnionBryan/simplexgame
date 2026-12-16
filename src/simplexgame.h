@@ -32,22 +32,13 @@ int32_t sg_hodge_split(int32_t n, const double *x, double *harmonic,
                        double *coexact);
 
 /* Betti numbers of the 1-skeleton K_n and edge cycle/cut split dimensions.
- * Returns 0 on success, -1 if n < 2. */
+ * Returns 0 on success, -1 if n < 2 or n > 65536 (the edge count must fit 32 bits). */
 int32_t sg_simplex_betti(int32_t n, int32_t *b0, int32_t *b1, int32_t *edges,
                          int32_t *cut_dim, int32_t *splits_edges);
 
 /* Poles {0, n} and residue ranks {1, n-1} of the resolvent (L - z I)^{-1}.
  * Returns 0 on success, -1 if n < 2. */
 int32_t sg_laplacian_poles(int32_t n, double *poles, int32_t *residue_rank);
-
-/* Bass reciprocal Ihara zeta Z_{K_n}(u)^{-1} from the Laplacian spectrum.
- * Writes degree + 1 integer coefficients (low degree first) to out_coeffs
- * (capacity >= n*(n-1) + 1) and sets *out_len. Returns 0 on success, -1 if n < 3. */
-int32_t sg_ihara_from_spectrum(int32_t n, int32_t *out_len, int64_t *out_coeffs);
-
-/* Sato-Tate k-th moment on [-2, 2]: 0 for odd k, Catalan number C_{k/2} for even k.
- * Returns 0 on success, -1 if k < 0. */
-int32_t sg_sato_tate_moment(int32_t k, int64_t *out);
 
 /* Newton slopes of a Dieudonne isocrystal on Bun_{GL_2} from Frobenius trace ap mod p:
  * (0, 1) when ordinary (splits = 1), (1/2, 1/2) when supersingular (splits = 0).
@@ -71,10 +62,6 @@ int32_t sg_fiber_hamiltonian(int32_t d, int32_t n, int32_t m,
  * ========================================================================== */
 
 int64_t sg_ec_ap(int64_t a, int64_t b, int64_t p);
-int32_t sg_bruhat_tits(int64_t p, int64_t r, int64_t q_num, int64_t q_den,
-                       int64_t g, int64_t *out6);
-int32_t sg_ihara_zeta(int32_t nv, int32_t ne, const int64_t *edges,
-                      int64_t *out_coeffs);
 int32_t sg_nilpotent_flow(int64_t x1, int64_t x2, int64_t t_num,
                           int64_t t_den, int64_t *out4);
 int32_t sg_critical_group(int32_t n, int32_t ne, const int64_t *edges,

@@ -4,7 +4,7 @@
 \name{simplexgame-package}
 \alias{simplexgame-package}
 \alias{simplexgame}
-\title{simplexgame: Simplex Dynamics, Compositional Geometry, and Game Theoretic Solutions}
+\title{simplexgame: Simplex Dynamics, Compositional Geometry, and Game Theory}
 \description{
 High-precision continuous replicator dynamics (RK4, Cash-Karp 5(4)),
 equilateral simplex projection, Aitchison compositional geometry (ILR/CLR),

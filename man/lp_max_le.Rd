@@ -14,12 +14,13 @@ lp_max_le(objective, A, rhs)
 \item{rhs}{Right-hand side b >= 0 (length m).}
 }
 \value{
-A list with \code{status} (0 optimal, -1 unbounded), \code{objective}, \code{solution}, \code{shadow_prices}
-and \code{objective_check}.
+A list with \code{status} (0 optimal, -1 unbounded, -2 iteration limit), \code{objective}, \code{solution},
+\code{shadow_prices} and \code{objective_check}; the objective and the solution are NA unless \code{status} is 0.
 }
 \description{
 max c'x subject to A x <= b, x >= 0, with b >= 0 so the origin is feasible, by a compiled
-single-phase tableau simplex (vectorized on arm64, the same scalar loop elsewhere). The shadow prices (the optimal dual variables, d objective / d b_i) come from the
+single-phase tableau simplex (vectorized where the processor allows, see \code{\link[=simd_backend]{simd_backend()}}). The shadow
+prices (the optimal dual variables, d objective / d b_i) come from the
 package's second tableau and its optimum is returned as a cross-check. For general programs
 (equalities, >= rows, free variables) use \code{\link[=lp_solve]{lp_solve()}}.
 }

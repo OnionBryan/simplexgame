@@ -1,10 +1,9 @@
 #pragma once
-// Dense simplex solvers for the gametheory port: a single-phase tableau for
-// max c'y s.t. Ay <= b (b >= 0, origin feasible) returning primal + duals
-// (matrixgame.go), and a two-phase equality-form solver for min c'x s.t.
-// Ax = b, x >= 0 (the least-core / nucleolus level LPs).
-// Optimized with contiguous FlatTableau buffer for L1/L2 cache locality,
-// pointer restrict vectorization, and Dantzig steepest-edge pricing with Bland anti-cycling.
+// Dense simplex solvers: a single-phase tableau for max c'y s.t. Ay <= b (b >= 0, origin
+// feasible) returning primal and duals, and a two-phase equality-form solver for min c'x s.t.
+// Ax = b, x >= 0 (the least-core and nucleolus LPs, and lp_solve()).
+// The tableau is one contiguous row-major buffer. Pricing is Dantzig's most negative reduced cost,
+// switching to Bland's rule after a fixed number of pivots so that the method cannot cycle.
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -22,21 +21,15 @@ struct FlatTableau {
 
     FlatTableau() = default;
     FlatTableau(int r, int c, double val = 0.0)
-        : rows(r), cols(c), data(static_cast<std::size_t>(r * c), val) {}
+        : rows(r), cols(c), data(static_cast<std::size_t>(r) * static_cast<std::size_t>(c), val) {}
 
-    inline double* row(int r) {
-        return data.data() + static_cast<std::size_t>(r * cols);
+    inline std::size_t offset(int r) const {
+        return static_cast<std::size_t>(r) * static_cast<std::size_t>(cols);
     }
-    inline const double* row(int r) const {
-        return data.data() + static_cast<std::size_t>(r * cols);
-    }
-
-    inline double& at(int r, int c) {
-        return data[static_cast<std::size_t>(r * cols + c)];
-    }
-    inline double at(int r, int c) const {
-        return data[static_cast<std::size_t>(r * cols + c)];
-    }
+    inline double* row(int r) { return data.data() + offset(r); }
+    inline const double* row(int r) const { return data.data() + offset(r); }
+    inline double& at(int r, int c) { return data[offset(r) + static_cast<std::size_t>(c)]; }
+    inline double at(int r, int c) const { return data[offset(r) + static_cast<std::size_t>(c)]; }
 };
 
 inline void pivot(FlatTableau& T, int r, int c) {
@@ -59,7 +52,7 @@ inline void pivot(FlatTableau& T, int r, int c) {
 
 }  // namespace lpdetail
 
-// max c'y s.t. Ay <= b, y >= 0, b >= 0. Dantzig steepest-edge pricing with Bland
+// max c'y s.t. Ay <= b, y >= 0, b >= 0. Dantzig pricing with Bland's
 // anti-cycling fallback. Returns optimum, y, duals (shadow prices), pivot count.
 inline bool simplex_max_le(const std::vector<std::vector<double>>& A, const std::vector<double>& b,
                            const std::vector<double>& c, double* opt, std::vector<double>* y,
@@ -92,7 +85,7 @@ inline bool simplex_max_le(const std::vector<std::vector<double>>& A, const std:
         const double* obj_ptr = T.row(m);
 
         if (it < bland_threshold) {
-            // Dantzig's rule: most negative reduced cost (steepest descent)
+            // Dantzig's rule: most negative reduced cost
             double min_val = -eps;
             for (int j = 0; j < cols; ++j) {
                 if (obj_ptr[j] < min_val) {
@@ -163,7 +156,7 @@ inline bool simplex_max_le(const std::vector<std::vector<double>>& A, const std:
 }
 
 // min c'x s.t. Ax = b, x >= 0 (rows made b >= 0 internally). Two-phase dense
-// tableau with Bland's rule. false when infeasible/unbounded/stalled.
+// tableau with the same pricing. false when infeasible/unbounded/stalled.
 inline bool simplex_eq(std::vector<std::vector<double>> A, std::vector<double> b,
                        const std::vector<double>& c, double* opt, std::vector<double>* x) {
     const int m = static_cast<int>(A.size());

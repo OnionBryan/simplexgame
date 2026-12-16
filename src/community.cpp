@@ -1,11 +1,9 @@
 // Community detection by modularity optimization.
 //
-// One-level local moving follows an independent Go reference implementation
-// (Louvain and LouvainDirected): nodes are visited in index order, candidate communities in increasing label
-// order, and a node moves only on a strict gain, so the result is identical to the Go reference on the same
-// edge list. On top of it: the aggregation phase of Blondel et al. (2008), which the Go version leaves out
-// ("one level suffices for v1"), and the refinement phase of Traag, Waltman and van Eck (2019) that turns
-// Louvain into Leiden and guarantees connected communities.
+// Local moving visits nodes in index order and candidate communities in increasing label order, and
+// moves a node only on a strict gain, so the result is a function of the edge list. On top of it: the
+// aggregation phase of Blondel et al. (2008), and the refinement phase of Traag, Waltman and van Eck (2019)
+// that turns Louvain into Leiden and guarantees connected communities.
 //
 // Undirected modularity (Newman and Girvan 2004; resolution gamma of Reichardt and Bornholdt 2006):
 //   Q = sum_c [ L_c / m - gamma (D_c / 2m)^2 ]
@@ -26,7 +24,7 @@ struct WEdge { int u, v; double w; };
 struct UGraph {
     int n = 0;
     std::vector<WEdge> edges;
-    std::vector<std::vector<std::pair<int, double>>> adj;   // a self-loop appears twice, as in the Go reference
+    std::vector<std::vector<std::pair<int, double>>> adj;   // a self-loop appears twice
     std::vector<double> deg;
     double m2 = 0.0;                                        // 2m
     void build(int n_, const std::vector<WEdge>& e) {
@@ -239,7 +237,7 @@ double modularity_directed(const DGraph& G, const std::vector<int>& comm, double
 
 }  // namespace
 
-// method: 0 = one level of local moving (the Go reference), 1 = Louvain (with aggregation), 2 = Leiden.
+// method: 0 = one level of local moving, 1 = Louvain (with aggregation), 2 = Leiden.
 // U, V are 0-based node indices. Returns community labels (node indices, not renumbered), Q, and the level count.
 // [[Rcpp::export]]
 List c_community(int n, IntegerVector U, IntegerVector V, NumericVector W, bool directed, int method, double gamma) {

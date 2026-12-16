@@ -5,6 +5,8 @@
 // (sgk_ky_fan_minimax_f64) cross-checks these.
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <limits>
 #include <string>
 #include <vector>
 

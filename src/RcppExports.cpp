@@ -515,7 +515,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // c_gt_nucleolus
-NumericVector c_gt_nucleolus(NumericVector v, int n);
+List c_gt_nucleolus(NumericVector v, int n);
 RcppExport SEXP _simplexgame_c_gt_nucleolus(SEXP vSEXP, SEXP nSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -617,7 +617,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // c_sg_sato_tate_moment
-int c_sg_sato_tate_moment(int k);
+double c_sg_sato_tate_moment(int k);
 RcppExport SEXP _simplexgame_c_sg_sato_tate_moment(SEXP kSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -652,7 +652,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // c_sg_ec_point_count
-int c_sg_ec_point_count(int a, int b, int p);
+double c_sg_ec_point_count(int a, int b, int p);
 RcppExport SEXP _simplexgame_c_sg_ec_point_count(SEXP aSEXP, SEXP bSEXP, SEXP pSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;

@@ -7,7 +7,8 @@
 graph_modularity(graph, membership, resolution = 1, directed = FALSE, n = NULL)
 }
 \arguments{
-\item{graph}{Numeric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight), nodes 1..n.}
+\item{graph}{Numeric adjacency matrix, or an edge matrix with columns (u, v) or (u, v, weight), nodes 1..n.
+A 2 x 2 or 3 x 3 matrix is read as an adjacency matrix unless \code{n} is given and differs from its size.}
 
 \item{membership}{Community label of each node.}
 

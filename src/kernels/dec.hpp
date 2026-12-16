@@ -13,8 +13,10 @@
 #ifndef SG_DEC_HPP
 #define SG_DEC_HPP
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
+#include <utility>
 #include <vector>
 
 namespace sgdec {

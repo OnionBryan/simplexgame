@@ -13,6 +13,8 @@
 
 #include <Rcpp.h>
 #include <algorithm>
+#include <cmath>
+#include <utility>
 #include <vector>
 
 using namespace Rcpp;
@@ -41,6 +43,7 @@ struct Search {
         }
         nodes += 1.0;
         if (nodes > node_limit) { complete = false; return; }
+        if (std::fmod(nodes, 262144.0) == 0.0) checkUserInterrupt();
         double bound = cur + diag_rest[static_cast<std::size_t>(t)] + 2.0 * rest_pos[static_cast<std::size_t>(t)];
         for (int u = t; u < n; ++u) {
             double mx = 0.0;

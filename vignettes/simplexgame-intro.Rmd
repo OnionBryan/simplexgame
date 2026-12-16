@@ -52,8 +52,8 @@ tail(smith$trajectory, 3)
 ## 2. Aitchison Compositional Geometry
 
 For compositional data on the simplex (including raw counts or compositions with structural zeros),
-`multiplicative_zero_replacement()` applies Martin-Fernandez et al. (2003) Bayesian multiplicative
-imputation while preserving log-ratios among positive parts. `clr_transform()` and `ilr_transform()`
+`multiplicative_zero_replacement()` applies the multiplicative replacement of Martin-Fernandez et al.
+(2003) while preserving log-ratios among positive parts. `clr_transform()` and `ilr_transform()`
 map isometrically to Euclidean space.
 
 ```{r compositional}

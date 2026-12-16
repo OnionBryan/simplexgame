@@ -2,24 +2,33 @@
 #
 # Implementation of:
 # 1. Exact Zero-Sum Matrix Game Minimax Solver via compiled C++ Simplex Tableau LP
-#    with Bland's rule.
-# 2. Ky Fan Minimax Bilinear Saddle-Point Solver via Korpelevich Extragradient Method.
+#    with Bland's rule against cycling.
+# 2. Ky Fan Minimax Bilinear Saddle-Point Solver, by the same LP or by the Korpelevich
+#    Extragradient Method.
 # 3. Regret-Matching Self-Play (Hart & Mas-Colell 2000).
 
 #' Ky Fan Minimax Saddle-Point Solver (Exact LP & Korpelevich Extragradient)
 #'
 #' Solves the continuous bilinear saddle-point minimax problem:
 #' \eqn{\min_{x \in \Delta_n} \max_{y \in \Delta_m} [ x^T A y + c^T x - b^T y ]}
-#' over probability simplices \eqn{\Delta_n} and \eqn{\Delta_m}. Supports exact linear programming
-#' simplex tableau ("exact"), native compiled C++ ("native"), and pure R extragradient ("r").
+#' over probability simplices \eqn{\Delta_n} and \eqn{\Delta_m}. On the simplices this is the matrix game
+#' with entries \eqn{A_{ij} + c_i - b_j}, so it can be solved exactly as a linear program; the
+#' extragradient iteration (Korpelevich 1976) reaches the same saddle point approximately.
 #'
 #' @param A Bilinear payoff matrix (n x m).
 #' @param c Linear cost vector for row minimizer x (length n, default 0).
 #' @param b Linear payoff vector for column maximizer y (length m, default 0).
-#' @param max_iter Maximum iterations for iterative engines (default 10000).
-#' @param tol Convergence tolerance on strategy updates (default 1e-6).
-#' @param engine Execution engine: "exact" (LP simplex tableau), "native" (compiled C++), or "r".
-#' @return An S3 object of class `zerosum_solution` with optimal strategies and value.
+#' @param max_iter Maximum number of extragradient iterations (default 10000).
+#' @param tol The extragradient iteration stops when the strategies change by less than this in one
+#'   step (default 1e-6).
+#' @param engine "exact" (the linear program, the default), "native" (the same linear program entirely
+#'   in compiled code, with extragradient iterations only if it fails) or "r" (the extragradient
+#'   iteration in R, with a warning if `max_iter` steps do not reach `tol`).
+#' @return An S3 object of class `zerosum_solution`: `row_strategy` (x), `col_strategy` (y), `value`,
+#'   `iterations` (simplex pivots, or extragradient iterations) and `engine`.
+#' @references Korpelevich, G. M. (1976). The extragradient method for finding saddle points and other
+#'   problems. Ekonomika i Matematicheskie Metody 12, 747-756 (in Russian; English translation in
+#'   Matekon 13, 35-49, 1977).
 #' @examples
 #' # Matching Pennies: value 0, uniform equilibrium
 #' A <- matrix(c(1, -1, -1, 1), nrow = 2, byrow = TRUE)
@@ -36,6 +45,8 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
   if (is.null(b)) b <- rep(0.0, m)
   c <- as.numeric(c)
   b <- as.numeric(b)
+  if (length(c) != n || length(b) != m) stop("c must have length nrow(A) and b length ncol(A)")
+  if (any(!is.finite(A)) || any(!is.finite(c)) || any(!is.finite(b))) stop("A, c and b must be finite")
 
   if (engine == "exact") {
     M <- matrix(0.0, nrow = n, ncol = m)
@@ -62,7 +73,7 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
       row_strategy = res$x,
       col_strategy = res$y,
       value = res$value,
-      iterations = max_iter,
+      iterations = res$iterations,
       engine = "native_cpp"
     )
     class(out) <- "zerosum_solution"
@@ -72,10 +83,16 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
   x <- rep(1 / n, n)
   y <- rep(1 / m, m)
 
-  L <- max(abs(A))
-  step <- if (L > 0) (0.5 / L) else 1.0
+  # The iteration converges for steps below 1 / L, with L the Lipschitz constant of the gradients on
+  # the two simplices. Strategies differ by vectors that sum to zero and the projection ignores a
+  # constant added to a gradient, so L is the spectral norm of the doubly centred matrix.
+  A_centred <- sweep(A, 1, rowMeans(A))
+  A_centred <- sweep(A_centred, 2, colMeans(A_centred))
+  L <- norm(A_centred, "2")
+  step <- if (L > 1e-12 * max(abs(A))) 0.9 / L else 1.0
 
   actual_iters <- 0
+  converged <- FALSE
 
   for (iter in seq_len(max_iter)) {
     actual_iters <- iter
@@ -96,7 +113,14 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
     x <- x_new
     y <- y_new
 
-    if (diff < tol && iter > 10) break
+    if (diff < tol && iter > 10) {
+      converged <- TRUE
+      break
+    }
+  }
+  if (!converged) {
+    warning("the extragradient iteration did not reach tol = ", tol, " in ", max_iter,
+            " iterations; engine = \"exact\" solves the game as a linear program", call. = FALSE)
   }
 
   game_val <- as.numeric(t(x) %*% A %*% y + sum(c * x) - sum(b * y))
@@ -115,8 +139,9 @@ ky_fan_minimax <- function(A, c = NULL, b = NULL, max_iter = 10000, tol = 1e-6,
 #' Regret-Matching Self-Play for Zero-Sum Games (Hart & Mas-Colell 2000)
 #'
 #' Simulates discrete no-regret learning dynamics where both players track
-#' cumulative counterfactual regrets and play proportionally to positive regret.
-#' Time-averaged empirical strategy distributions strictly converge to the minimax equilibrium.
+#' cumulative regrets and play proportionally to positive regret. The time-averaged strategies
+#' approach a minimax equilibrium, with an error that falls like one over the square root of the number
+#' of iterations, so the result is approximate; [solve_zerosum_matrix()] is exact.
 #'
 #' @param payoff Payoff matrix for row player (n x m).
 #' @param iters Number of self-play iterations (default 25000).
@@ -195,7 +220,7 @@ regret_matching_zerosum <- function(payoff, iters = 25000, engine = c("native", 
 #' Exact Zero-Sum Matrix Game Minimax Solver (Native C++ Linear Programming)
 #'
 #' Solves two-player zero-sum matrix games by formulating von Neumann's minimax
-#' theorem as a linear program using Bland's anti-cycling rule.
+#' theorem as a linear program, on a compiled tableau simplex with Bland's rule against cycling.
 #'
 #' @param payoff Payoff matrix for row player (m x n).
 #' @return An S3 object of class `zerosum_solution` with optimal strategies and value.

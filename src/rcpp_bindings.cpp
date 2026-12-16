@@ -158,8 +158,9 @@ List c_ky_fan_extragradient(NumericMatrix A, NumericVector c, NumericVector b, i
         }
     }
 
+    int iterations = 0;
     int res = sgk_ky_fan_minimax_f64(n, m, A_row_major.data(), c.begin(), b.begin(),
-                                        x_out.begin(), y_out.begin(), max_iter, tol);
+                                     x_out.begin(), y_out.begin(), max_iter, tol, &iterations);
     if (res != 0) {
         stop("Ky Fan minimax failed in native kernel");
     }
@@ -179,7 +180,8 @@ List c_ky_fan_extragradient(NumericMatrix A, NumericVector c, NumericVector b, i
     return List::create(
         Named("x") = x_out,
         Named("y") = y_out,
-        Named("value") = val
+        Named("value") = val,
+        Named("iterations") = iterations
     );
 }
 
@@ -251,12 +253,13 @@ NumericVector c_gt_least_core(NumericVector v, int n) {
 }
 
 // [[Rcpp::export]]
-NumericVector c_gt_nucleolus(NumericVector v, int n) {
+List c_gt_nucleolus(NumericVector v, int n) {
     if (v.size() != (1 << n)) stop("v must have size 2^n");
     std::vector<double> vv(v.begin(), v.end()), out;
     std::string err;
-    if (!gt::nucleolus(n, vv, &out, &err)) stop(err);
-    return NumericVector(out.begin(), out.end());
+    bool complete = false;
+    if (!gt::nucleolus(n, vv, &out, &complete, &err)) stop(err);
+    return List::create(_["allocation"] = NumericVector(out.begin(), out.end()), _["complete"] = complete);
 }
 
 // General linear program on the package's own two-phase simplex tableau (gt/lp.hpp):

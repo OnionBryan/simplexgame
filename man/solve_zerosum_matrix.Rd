@@ -14,7 +14,7 @@ An S3 object of class \code{zerosum_solution} with optimal strategies and value.
 }
 \description{
 Solves two-player zero-sum matrix games by formulating von Neumann's minimax
-theorem as a linear program using Bland's anti-cycling rule.
+theorem as a linear program, on a compiled tableau simplex with Bland's rule against cycling.
 }
 \examples{
 # Matching Pennies: value 0, uniform equilibrium

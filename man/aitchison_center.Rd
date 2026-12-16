@@ -2,7 +2,7 @@
 % Please edit documentation in R/compositional.R
 \name{aitchison_center}
 \alias{aitchison_center}
-\title{Aitchison Fréchet Center (Geometric Mean Barycenter)}
+\title{Aitchison Center (Geometric Mean Barycenter)}
 \usage{
 aitchison_center(data, zero_handling = c("multiplicative", "none"))
 }
@@ -15,7 +15,8 @@ aitchison_center(data, zero_handling = c("multiplicative", "none"))
 Compositional mean vector of length D.
 }
 \description{
-Computes the true compositional mean of a sample of observations on S^D:
+Computes the mean of a sample of compositions in the Aitchison geometry, the closed vector of
+geometric means:
 x_bar_A = C( exp( mean(log(x_1)) ), ..., exp( mean(log(x_D)) ) )
 }
 \examples{

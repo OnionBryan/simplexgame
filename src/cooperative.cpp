@@ -1,17 +1,11 @@
-//go:build darwin && m5native
-
-/* The build constraint above is consumed by the Go toolchain: this file is symlinked
- * into a Go package (so that editing it correctly invalidates Go's build cache), and
- * without the constraint the Go build sees an orphaned C++ source whenever the cgo
- * bindings are tagged out. C and C++ compilers treat it as a comment; CMake is
- * unaffected. */
+// Shapley value by enumeration and the bilinear saddle point on two simplices.
 
 #include "kernels/gametheory.h"
 #include "gt/zerosum.hpp"
-#include <cmath>
-#include <vector>
 #include <algorithm>
-#include <stdexcept>
+#include <cmath>
+#include <functional>
+#include <vector>
 
 #if defined(__aarch64__)
 #include <arm_neon.h>
@@ -30,7 +24,7 @@ static inline int popcount_u32(uint32_t x) {
 extern "C" {
 
 int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
-                                   double* x_out, double* y_out, int max_iter, double tol);
+                                 double* x_out, double* y_out, int max_iter, double tol, int* iterations);
 
 // Fast exact Shapley value computation
 int sgk_shapley_value_f64(int n, const double* v, double* phi) {
@@ -55,10 +49,6 @@ int sgk_shapley_value_f64(int n, const double* v, double* phi) {
         weight[s] = (fact[s] * fact[n - s - 1]) / fact[n];
     }
 
-    // Outer loop over coalitions (parallelizable)
-    #ifdef _OPENMP
-    #pragma omp parallel for
-    #endif
     for (uint32_t S = 0; S < num_coalitions; ++S) {
         int sSize = popcount_u32(S);
         if (sSize == n) continue; // Full coalition has no one to add
@@ -70,10 +60,6 @@ int sgk_shapley_value_f64(int n, const double* v, double* phi) {
             if ((S & (1u << i)) == 0) {
                 uint32_t S_union_i = S | (1u << i);
                 double marg = v[S_union_i] - current_v;
-                
-                #ifdef _OPENMP
-                #pragma omp atomic
-                #endif
                 phi[i] += current_weight * marg;
             }
         }
@@ -171,7 +157,7 @@ static void gemv_at(double* g, const double* A, const double* x, int n, int m) {
 // Reverse sweep of f = x' A y + c' x - b' y. The output cotangent is 1.
 // cot_x and cot_y are the duals of the two strategy blocks: the vectors
 // that pair with a tangent (dx, dy) to give the directional derivative.
-extern "C" void bilinear_cotangents_f64(const double* A, const double* c, const double* b,
+void bilinear_cotangents_f64(const double* A, const double* c, const double* b,
                                        const double* x, const double* y,
                                        double* cot_x, double* cot_y, int n, int m) {
     for (int i = 0; i < n; ++i)
@@ -180,11 +166,11 @@ extern "C" void bilinear_cotangents_f64(const double* A, const double* c, const 
     gemv_at(cot_y, A, x, n, m);
 }
 
-// Solves a continuous zero-sum game (Ky Fan minimax inequality)
-// using the Extragradient Method for a bilinear saddle point problem:
+// Bilinear saddle point (Ky Fan minimax inequality)
 // min_x max_y (x^T A y + c^T x - b^T y)
-// over the standard simplices Delta_n and Delta_m.
-int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol) {
+// over the standard simplices Delta_n and Delta_m, by the linear program of the equivalent
+// matrix game, with extragradient iterations only if that fails.
+int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol, int* iterations) {
     if (n <= 0 || m <= 0) return -1;
 
     // Bilinear saddle on simplices Delta_n x Delta_m:
@@ -206,17 +192,18 @@ int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const
         if (sol.ok && sol.col.size() == static_cast<size_t>(n) && sol.row.size() == static_cast<size_t>(m)) {
             for (int i = 0; i < n; ++i) x_out[i] = sol.col[i];
             for (int j = 0; j < m; ++j) y_out[j] = sol.row[j];
+            if (iterations) *iterations = sol.iterations;
             return 0;
         }
     }
 
-    return sgk_ky_fan_extragradient_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
+    return sgk_ky_fan_extragradient_f64(n, m, A, c, b, x_out, y_out, max_iter, tol, iterations);
 }
 
 // Extragradient fallback (Korpelevich). Returns 0 when the projected step
 // falls below tol, and 1 if the iteration budget runs out.
-extern "C" int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
-                                              double* x_out, double* y_out, int max_iter, double tol) {
+int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const double* c, const double* b,
+                                 double* x_out, double* y_out, int max_iter, double tol, int* iterations) {
     std::vector<double> x(n, 1.0 / n);
     std::vector<double> y(m, 1.0 / m);
     std::vector<double> x_bar(n, 0.0);
@@ -236,7 +223,9 @@ extern "C" int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const
 
     std::vector<double> next_x(n), next_y(m);
     bool converged = false;
+    int used = 0;
     for (int iter = 0; iter < max_iter; ++iter) {
+        used = iter + 1;
         bilinear_cotangents_f64(A, c, b, x.data(), y.data(), grad_x.data(), grad_y.data(), n, m);
         
         // Extrapolation step
@@ -266,18 +255,8 @@ extern "C" int sgk_ky_fan_extragradient_f64(int n, int m, const double* A, const
 
     for (int i = 0; i < n; ++i) x_out[i] = x[i];
     for (int j = 0; j < m; ++j) y_out[j] = y[j];
+    if (iterations) *iterations = used;
     return converged ? 0 : 1;
-}
-
-int32_t sgk_shapley_value(int32_t n, const double *v, double *phi) {
-    return sgk_shapley_value_f64(n, v, phi);
-}
-
-int32_t sgk_ky_fan_minimax(int32_t n, int32_t m, const double *A,
-                              const double *c, const double *b,
-                              double *x_out, double *y_out,
-                              int32_t max_iter, double tol) {
-    return sgk_ky_fan_minimax_f64(n, m, A, c, b, x_out, y_out, max_iter, tol);
 }
 
 } // extern "C"

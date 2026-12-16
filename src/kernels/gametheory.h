@@ -14,17 +14,13 @@ extern "C" {
 // Returns 0 on success, non-zero on failure.
 int sgk_shapley_value_f64(int n, const double* v, double* phi);
 
-// Computes the Aubin Core (Fuzzy Core) / Least Core minimum surplus.
-// Returns the epsilon value.
-double sgk_least_core_f64(int n, const double* v, double* alloc_out);
-
-// Solves a continuous zero-sum game (Ky Fan minimax inequality)
-// using the Extragradient Method for a bilinear saddle point problem:
+// Bilinear saddle point (Ky Fan minimax inequality)
 // min_x max_y (x^T A y + c^T x - b^T y)
-// over the standard simplices Delta_n and Delta_m (the same convention as the
-// pure-Go reference gametheory.AubinKyFanMinimax).
-// A is a flattened n x m matrix in row-major order.
-int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol);
+// over the standard simplices Delta_n and Delta_m, by the linear program of the equivalent matrix
+// game, with extragradient iterations (at most max_iter, to tolerance tol) only if that fails.
+// A is a flattened n x m matrix in row-major order. *iterations, when not null, receives the number
+// of simplex pivots or extragradient iterations. Returns 0 on success.
+int sgk_ky_fan_minimax_f64(int n, int m, const double* A, const double* c, const double* b, double* x_out, double* y_out, int max_iter, double tol, int* iterations);
 
 // Simulates the Replicator Dynamics ODE using explicit Runge-Kutta 4 (RK4).
 // dx_i/dt = x_i * ((Ax)_i - x^T A x)

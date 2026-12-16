@@ -110,7 +110,7 @@ project_to_simplex <- function(v) {
 #'
 #' @param data Matrix or data.frame with K columns where rows represent compositions.
 #' @param clusters Named list of 3 integer vectors or character vectors specifying column membership.
-#' @return A matrix with 3 columns (summing to 1 per row) named after the cluster list.
+#' @return A data.frame with 3 columns (summing to 1 per row) named after the cluster list.
 #' @examples
 #' X <- rbind(c(0.1, 0.2, 0.3, 0.4), c(0.4, 0.3, 0.2, 0.1))
 #' simplex_cluster_reduce(X, clusters = list(low = 1, mid = c(2, 3), high = 4))
@@ -126,13 +126,7 @@ simplex_cluster_reduce <- function(data, clusters) {
   colnames(res) <- c_names
 
   for (i in 1:3) {
-    cols <- clusters[[i]]
-    if (is.character(cols)) {
-      sub_mat <- as.matrix(df[, cols, drop = FALSE])
-    } else {
-      sub_mat <- as.matrix(df[, cols, drop = FALSE])
-    }
-    res[, i] <- rowSums(sub_mat)
+    res[, i] <- rowSums(as.matrix(df[, clusters[[i]], drop = FALSE]))
   }
 
   # Normalize rows

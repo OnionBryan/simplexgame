@@ -12,11 +12,13 @@ ihara_zeta(nv, edges)
 \item{edges}{Two-column integer matrix of endpoints (0- or 1-based).}
 }
 \value{
-A list with \code{coefficients}, the integer polynomial coefficients of
-\eqn{Z(u)^{-1}}, low degree first.
+A list with the integer coefficients of \eqn{Z(u)^{-1}}, low degree first: \code{coefficients}
+(double precision, so exact up to 2^53) and \code{coefficients_str} (exact decimal strings).
 }
 \description{
-Reciprocal Ihara zeta of a graph (Bass determinant)
+Bass's formula \eqn{Z(u)^{-1} = (1 - u^2)^{m - n} \det(I - A u + (D - I) u^2)} for a graph with n
+vertices, m edges, adjacency matrix A and degree matrix D, by fraction-free elimination in exact
+integer arithmetic.
 }
 \examples{
 # Triangle K_3

@@ -13,10 +13,15 @@ compositional_variation_matrix(data)
 D x D symmetric matrix of pairwise log-ratio variances.
 }
 \description{
-Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)).
-In compositional data, this replaces the flawed standard covariance matrix.
+Computes the matrix of log-ratio variances tau_ij = Var(ln(x_i / x_j)), the measure of
+dependence between parts that Aitchison (1982) proposes in place of the covariances of the raw
+proportions, which the unit-sum constraint distorts.
 }
 \examples{
 X <- rbind(c(0.2, 0.3, 0.5), c(0.1, 0.6, 0.3), c(0.3, 0.3, 0.4), c(0.25, 0.25, 0.5))
 compositional_variation_matrix(X)
+}
+\references{
+Aitchison, J. (1982). The statistical analysis of compositional data. Journal of the Royal
+Statistical Society Series B 44, 139-177.
 }
